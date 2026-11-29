@@ -95,4 +95,5 @@ DEFAULT_SETTINGS = {
     "report_settimanale": True,
     "reset_conto": False,
     "strategia_prova": True,
+    "blocco_perdite": False,     # stop dopo -3% al giorno / -6% a settimana: spento sul conto finto
 }

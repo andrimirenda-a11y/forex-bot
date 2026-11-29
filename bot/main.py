@@ -299,6 +299,15 @@ class Bot:
 
     # ------------------------------------------------------------- freni di sicurezza
     def check_limits(self):
+        if not self.settings.get("blocco_perdite", False):
+            # conto finto: niente blocco per le perdite, così il test della strategia è completo
+            # (da riattivare con "blocco_perdite": true quando si useranno soldi veri)
+            if self.state.get("trading_halted_until"):
+                self.state["trading_halted_until"], self.state["halt_reason"] = None, None
+                self.log("Blocco per le perdite tolto: sul conto finto il bot continua sempre a operare")
+                self.tell("🔓 Ho tolto il blocco per le perdite: visto che è una simulazione, il bot continua a operare "
+                          "anche nelle settimane negative. Lo rimetteremo quando si passerà ai soldi veri.")
+            return True
         halted = parse(self.state.get("trading_halted_until"))
         if halted and halted > self.now:
             return False
