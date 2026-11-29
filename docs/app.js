@@ -722,6 +722,28 @@
     });
   }
 
+  /* ================= PREZZI IN DIRETTA (widget TradingView, si aggiorna da solo in tempo reale) ================= */
+  function loadLiveQuotes() {
+    var box = $("liveQuotes");
+    if (!box || box.getAttribute("data-on")) return;
+    box.setAttribute("data-on", "1");
+    var active = arr(data.settings && data.settings.coppie_attive);
+    var list = (active.length ? active : C.PAIRS).filter(function (p) { return TV_SYMBOLS[p]; });
+    var w = document.createElement("div");
+    w.className = "tradingview-widget-container";
+    w.innerHTML = '<div class="tradingview-widget-container__widget"></div>';
+    var sc = document.createElement("script");
+    sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js";
+    sc.async = true;
+    sc.text = JSON.stringify({
+      width: "100%", height: Math.max(300, 46 * list.length + 70), locale: "it", colorTheme: "dark",
+      isTransparent: true, showSymbolLogo: true,
+      symbolsGroups: [{ name: "I tuoi strumenti", symbols: list.map(function (p) { return { name: TV_SYMBOLS[p], displayName: C.fmtPair(p) }; }) }]
+    });
+    w.appendChild(sc);
+    box.appendChild(w);
+  }
+
   /* ================= GRAFICI (TradingView) ================= */
   function renderPairSelector() {
     var sel = $("pairSelector");
@@ -1145,6 +1167,7 @@
     setInterval(function () { if (document.visibilityState !== "hidden") loadAll(false); }, REFRESH_MS);
     setInterval(renderHeader, 5000);
     startLive();
+    setTimeout(loadLiveQuotes, 800);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
