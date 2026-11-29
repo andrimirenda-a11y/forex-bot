@@ -70,6 +70,20 @@ jobs:
               df.to_csv(f"research/h1_{name}.csv.gz", compression="gzip")
               print(name, len(df), df.index[0], df.index[-1], "divisore", div)
           EOF
+      - name: Incroci di valute (Dukascopy)
+        run: |
+          python - <<'EOF'
+          from bot import duka
+          for sym in ["EURJPY", "GBPJPY", "AUDJPY", "CADJPY", "CHFJPY", "EURCHF", "GBPCHF", "EURAUD", "GBPAUD", "NZDUSD", "AUDNZD", "EURCAD"]:
+              try:
+                  df = duka.candles(sym, "1h", days=730)
+              except Exception as e:
+                  print(sym, "errore", e); continue
+              if df is None or len(df) < 100:
+                  print(sym, "pochi dati"); continue
+              df[["open", "high", "low", "close"]].round(6).to_csv(f"research/h1_{sym}.csv.gz", compression="gzip")
+              print(sym, len(df), df.index[0], df.index[-1], round(float(df["close"].iloc[-1]), 4))
+          EOF
       - name: Salva
         run: |
           git config user.name "forex-bot"
