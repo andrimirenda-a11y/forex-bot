@@ -20,7 +20,11 @@ import pandas as pd
 TZ = "Europe/London"
 RANGE_START, RANGE_END, TRADE_END, EXIT_HOUR = 0, 7, 11, 20
 WMAX = 0.5
-TP_R = 3.0
+TP_R = 4.0          # obiettivo finale
+# tre obiettivi: 1/3 a 1,5R (poi stop a pareggio), 1/3 a 2,5R, l'ultimo terzo a 4R.
+# Sui 2 anni: risultato quasi uguale al vecchio "tutto a 3R" (+126R contro +131R) ma calo massimo
+# più basso (18R contro 25R) e più operazioni chiuse in guadagno (49% contro 46%).
+TARGETS = [(1.5, 1 / 3), (2.5, 1 / 3), (4.0, 1 / 3)]
 NAME = "Breakout di Londra (in prova)"
 
 

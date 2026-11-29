@@ -30,9 +30,42 @@ def open_position(state, pair, side, entry, sl, tp, sizing, score, reason, when,
         "score": int(score), "reason": reason, "be_moved": False,
         "breakeven_r": params.get("breakeven_r", 1.0),
         "last_price": round(entry, 6), "unrealized_eur": 0.0, "unrealized_pips": 0.0,
+        "lots_initial": sizing["lots"], "realized_eur": 0.0, "realized_r": 0.0,
     }
+    targets = params.get("targets")      # es. [(1.5, 1/3), (2.5, 1/3), (4.0, 1/3)]
+    if targets:
+        d = 1 if side == "BUY" else -1
+        risk = abs(fill - sl)
+        pos["targets"] = [{"r": r, "frac": f, "price": round(fill + d * r * risk, 6), "done": False}
+                          for r, f in targets]
+        pos["tp"] = pos["targets"][-1]["price"]
+        pos["be_after_target"] = params.get("be_after_target", True)
     state["open_positions"].append(pos)
     return pos
+
+
+def _partial(pos, target, when, eur_rates):
+    """Chiude una parte della posizione all'obiettivo `target`. Restituisce False se la quota è troppo piccola."""
+    pair = pos["pair"]
+    step = 0.0001 if pos.get("studio") else 0.01
+    chunk = round(round(pos["lots_initial"] * target["frac"] / step) * step, 4)
+    remaining_after = round(pos["lots"] - chunk, 4)
+    if chunk <= 0 or remaining_after < 0:
+        return False
+    spread = PAIRS[pair]["spread"] * PAIRS[pair]["pip"]
+    direction = 1 if pos["side"] == "BUY" else -1
+    exit_fill = target["price"] - spread / 2 if direction == 1 else target["price"] + spread / 2
+    pips = _pips(pair, exit_fill, pos["entry"]) * direction
+    eur = pips * pip_value_eur(pair, eur_rates, chunk)
+    risk_pips = abs(_pips(pair, pos["entry"], pos["sl_initial"])) or 1
+    pos["realized_eur"] = round(pos.get("realized_eur", 0.0) + eur, 2)
+    pos["realized_r"] = round(pos.get("realized_r", 0.0) + pips / risk_pips * chunk / pos["lots_initial"], 3)
+    pos["lots"] = remaining_after
+    pos["pip_value_eur"] = round(pip_value_eur(pair, eur_rates, remaining_after), 4) if remaining_after else 0.0
+    pos["risk_eur"] = round(pos["risk_eur"] * (remaining_after / (remaining_after + chunk)), 2) if remaining_after + chunk else 0
+    pos.setdefault("partials", []).append({"t": iso(when), "r": target["r"], "lots": chunk, "eur": round(eur, 2)})
+    pos.setdefault("events", []).append({"t": iso(when), "msg": f"Obiettivo {target['r']}R: incassati {eur:+.2f} €"})
+    return True
 
 
 def _close(pos, price, when, result, eur_rates):
@@ -44,13 +77,20 @@ def _close(pos, price, when, result, eur_rates):
     pv = pip_value_eur(pair, eur_rates, pos["lots"])
     pnl = pips * pv
     risk_pips = abs(_pips(pair, pos["entry"], pos["sl_initial"]))
+    lots0 = pos.get("lots_initial") or pos["lots"]
+    share = pos["lots"] / lots0 if lots0 else 1.0
+    r_total = (pips / risk_pips * share if risk_pips else 0.0) + pos.get("realized_r", 0.0)
+    pnl = pnl + pos.get("realized_eur", 0.0)
+    if pos.get("partials") and result in ("BE", "SL", "TEMPO", "STOP_MANUALE"):
+        result = {"BE": "PARZIALE", "SL": "PARZIALE"}.get(result, result)
     return {
         "id": pos["id"], "pair": pair, "side": pos["side"],
         "entry": pos["entry"], "exit": round(exit_fill, 6),
-        "sl_initial": pos["sl_initial"], "tp": pos["tp"], "lots": pos["lots"],
+        "sl_initial": pos["sl_initial"], "tp": pos["tp"], "lots": lots0,
         "opened_at": pos["opened_at"], "closed_at": iso(when), "result": result,
         "pnl_eur": round(pnl, 2), "pnl_pips": round(pips, 1),
-        "r_multiple": round(pips / risk_pips, 2) if risk_pips else 0.0,
+        "r_multiple": round(r_total, 2),
+        **({"partials": pos["partials"]} if pos.get("partials") else {}),
         "score": pos["score"],
         **{k: pos[k] for k in ("ctx", "strategy", "lesson") if pos.get(k) is not None},
     }
@@ -83,6 +123,26 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
             if hit_sl:  # caso peggiore se tocca entrambi
                 result = ("BE" if pos["be_moved"] else "SL", pos["sl"], t + pd.Timedelta(minutes=15))
                 break
+            if pos.get("targets"):
+                when_t = min(t + pd.Timedelta(minutes=15), pd.Timestamp(now))
+                for k, tg in enumerate(pos["targets"]):
+                    if tg["done"]:
+                        continue
+                    reached = c["high"] >= tg["price"] if long else c["low"] <= tg["price"]
+                    if not reached:
+                        break
+                    if k == len(pos["targets"]) - 1:      # ultimo obiettivo: chiude tutto il resto
+                        tg["done"] = True
+                        result = ("TP", tg["price"], t + pd.Timedelta(minutes=15))
+                        break
+                    tg["done"] = _partial(pos, tg, when_t, eur_rates) or True
+                    if pos.get("be_after_target") and not pos["be_moved"]:
+                        pos["sl"] = pos["entry"]
+                        pos["be_moved"] = True
+                        pos.setdefault("events", []).append({"t": iso(t), "msg": "Stop spostato a pareggio"})
+                if result:
+                    break
+                continue
             if hit_tp:
                 result = ("TP", pos["tp"], t + pd.Timedelta(minutes=15))
                 break
@@ -106,7 +166,7 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
             pips = _pips(pair, exit_now, pos["entry"]) * direction
             pos["last_price"] = round(last, 6)
             pos["unrealized_pips"] = round(pips, 1)
-            pos["unrealized_eur"] = round(pips * pv, 2)
+            pos["unrealized_eur"] = round(pips * pv + pos.get("realized_eur", 0.0), 2)
             if len(df):
                 pos["last_check"] = iso(df.index[-1])
             still_open.append(pos)

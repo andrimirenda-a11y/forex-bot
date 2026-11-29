@@ -1,6 +1,6 @@
 /* Service worker: mette in cache SOLO la "scocca" dell'app (HTML/CSS/JS/icone).
    I dati del bot (raw.githubusercontent.com, sample-data/) e l'API GitHub non vengono mai messi in cache. */
-var CACHE = "forexbot-shell-v8";
+var CACHE = "forexbot-shell-v10";
 var SHELL = [
   "./",
   "index.html",
@@ -15,7 +15,7 @@ var SHELL = [
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); })); }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -41,7 +41,7 @@ self.addEventListener("fetch", function (event) {
   var url = new URL(req.url);
   if (!isShell(url)) return;
   event.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: "no-cache" }).then(function (res) {
       if (res && res.ok && res.type === "basic") {
         var copy = res.clone();
         var key = req.mode === "navigate" ? "index.html" : req;

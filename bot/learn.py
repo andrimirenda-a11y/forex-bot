@@ -126,19 +126,25 @@ def replay(h1: pd.DataFrame, pair: str) -> list[dict]:
         risk = abs(entry - stop)
         if risk <= 0 or (s == 1 and entry <= stop) or (s == -1 and entry >= stop):
             continue
-        tp = entry + s * london.TP_R * risk
-        px = None
+        targets = list(getattr(london, "TARGETS", [(london.TP_R, 1.0)]))
+        left, res, hit, stop_r, done = 1.0, 0.0, 0, -1.0, False
         for j in range(i, len(idx)):
             if idx[j] >= row["exit_at"]:
-                px = float(b["open"].iloc[j]); break
+                res += left * (float(b["open"].iloc[j]) - entry) * s / risk; done = True; break
             lo, hi, op = float(b["low"].iloc[j]), float(b["high"].iloc[j]), float(b["open"].iloc[j])
-            if (s == 1 and lo <= stop) or (s == -1 and hi >= stop):
-                px = min(op, stop) if s == 1 else max(op, stop); break
-            if (s == 1 and hi >= tp) or (s == -1 and lo <= tp):
-                px = tp; break
-        if px is None:
+            adv = ((lo - entry) if s == 1 else (entry - hi)) / risk
+            fav = ((hi - entry) if s == 1 else (entry - lo)) / risk
+            if adv <= stop_r:                     # prudente: prima lo stop
+                res += left * min(stop_r, (op - entry) * s / risk); done = True; break
+            while hit < len(targets) and fav >= targets[hit][0]:
+                res += targets[hit][1] * targets[hit][0]; left -= targets[hit][1]; hit += 1
+                stop_r = max(stop_r, 0.0)        # dopo il primo obiettivo: pareggio
+            if left <= 1e-9:
+                done = True; break
+        if not done:
             continue
-        out.append({"time": idx[i], "r": ((px - entry) * s - spread / 2) / risk, "ctx": context(row, pair, idx[i])})
+        r_val = res - spread / 2 / risk
+        out.append({"time": idx[i], "r": r_val, "ctx": context(row, pair, idx[i])})
     return out
 
 

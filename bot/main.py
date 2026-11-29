@@ -178,6 +178,22 @@ class Bot:
                                                    "time": iso(df.index[-1])}
             except Exception as e:  # noqa: BLE001
                 self.warn_once(f"m15-{pair}", f"{label(pair)}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
+        # prezzo di ADESSO (Swissquote): aggiunto come ultima mini-candela, così stop e obiettivi
+        # vengono controllati in pochi secondi invece di aspettare i file orari di Dukascopy
+        for pair in list(self.m15):
+            q = data.live_quote(pair)
+            if not q:
+                continue
+            price, t = q
+            df = self.m15[pair]
+            slot = t.floor("15min")
+            if len(df) and slot <= df.index[-1]:
+                slot = df.index[-1] + pd.Timedelta(seconds=1)   # dopo l'ultima candela vera
+            live = pd.DataFrame({"open": [price], "high": [price], "low": [price], "close": [price]}, index=[slot])
+            self.m15[pair] = pd.concat([df, live])
+            self.state["last_prices"][pair] = {"price": round(price, 6), "time": iso(t), "live": True}
+            if pair in ("EURUSD",):
+                self.rates["USD"] = price
         # se manca qualche cambio lo ricaviamo dalle coppie
         if "USD" in self.rates:
             usd = self.rates["USD"]
@@ -240,12 +256,23 @@ class Bot:
         self.manage_study()
         if not self.state["open_positions"]:
             return
+        seen = {p["id"]: len(p.get("partials", [])) for p in self.state["open_positions"]}
         closed = broker.manage(self.state, self.m15, self.rates, self.now)
+        for p in self.state["open_positions"]:
+            for part in p.get("partials", [])[seen.get(p["id"], 0):]:
+                n_done = p["partials"].index(part) + 1
+                msg = (f"🎯 <b>{label(p['pair'])}: obiettivo {n_done} raggiunto</b>\n"
+                       f"Incassati <b>{signed_eur(part['eur'])}</b> chiudendo 1/3 dell'operazione."
+                       + ("\nLo stop è a pareggio: il resto dell'operazione non può più andare in perdita." if n_done == 1 else ""))
+                self.log(f"{p['pair']}: obiettivo {n_done} raggiunto ({part['eur']:+.2f} €)")
+                if self.settings.get("notifiche_chiusura", True):
+                    self.tell(msg)
         for tr in closed:
             self.history.append(tr)
-            emoji = {"TP": "🎯", "SL": "🛑", "BE": "⚖️", "TEMPO": "⏰"}.get(tr["result"], "✖️")
+            emoji = {"TP": "🎯", "SL": "🛑", "BE": "⚖️", "TEMPO": "⏰", "PARZIALE": "✅"}.get(tr["result"], "✖️")
             label = {"TP": "Take profit raggiunto", "SL": "Stop loss", "BE": "Chiuso a pareggio",
-                     "TEMPO": "Chiuso a fine giornata"}.get(tr["result"], tr["result"])
+                     "TEMPO": "Chiuso a fine giornata",
+                     "PARZIALE": "Chiuso a pareggio dopo aver incassato i primi obiettivi"}.get(tr["result"], tr["result"])
             self.log(f"Chiuso {tr['pair']} {tr['side']}: {label}, {signed_eur(tr['pnl_eur'])}", "trade")
             if self.settings.get("notifiche_chiusura", True):
                 self.tell(
@@ -361,7 +388,8 @@ class Bot:
                 continue
             mode = self.strategy_for(pair)
             mod = london if mode == "prova" else strategy
-            params = {"breakeven_r": 0, "rr": london.TP_R} if mode == "prova" else self.params_for(pair)
+            params = ({"breakeven_r": 0, "rr": london.TP_R, "targets": london.TARGETS, "be_after_target": True}
+                      if mode == "prova" else self.params_for(pair))
             built = mod.build(h1, params)
             row = built.iloc[-1]
             if row["signal"] == 0:
@@ -372,6 +400,7 @@ class Bot:
             study_ok = False
             if not can_trade:
                 note = self.state.get("halt_reason") or "bot in pausa"
+                study_ok = True      # il conto è fermo per sicurezza, ma la strategia va comunque misurata
             elif self.settings.get("pausa"):
                 note = "bot in pausa dalle impostazioni"
             elif any(p["pair"] == pair for p in self.state["open_positions"]):
@@ -446,11 +475,15 @@ class Bot:
             "",
             f"Ingresso: <b>{px(pair, pos['entry'])}</b>",
             f"Stop loss: <b>{px(pair, pos['sl'])}</b>  ({sl_pips:.1f} {unit(pair)})",
-            f"Take profit: <b>{px(pair, pos['tp'])}</b>  ({tp_pips:.1f} {unit(pair)})",
+            *([f"🎯 Obiettivo {k + 1}: <b>{px(pair, tg['price'])}</b> → incassa 1/3 "
+               f"(+{eur(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'])})"
+               for k, tg in enumerate(pos.get("targets", []))]
+              or [f"Take profit: <b>{px(pair, pos['tp'])}</b>  ({tp_pips:.1f} {unit(pair)})"]),
+            *(["   dopo il 1° obiettivo lo stop va a pareggio: da lì in poi non può più perdere"] if pos.get("targets") else []),
             "",
             f"Lotti: <b>{pos['lots']:.2f}</b>  ·  1 {'punto' if unit(pair) == 'punti' else 'pip'} = {eur(pos['pip_value_eur'])}",
             f"Se tocca lo stop: <b>-{eur(pos['risk_eur'])}</b> ({pos['risk_eur'] / eq * 100:.1f}% del conto)",
-            f"Se tocca il target: <b>+{eur(gain)}</b>  (rapporto 1:{params['rr']:g})",
+            f"Se arriva a tutti gli obiettivi: <b>+{eur(sum(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'] for tg in pos.get('targets', [])) or gain)}</b>",
             f"Margine bloccato (leva 1:{leverage_for(pair, self.settings['leva']):g}): {eur(pos['margin_eur'])}",
             "",
             f"📈 {pos['reason']}",
@@ -791,6 +824,31 @@ class Bot:
                 self.state["last_error_notice"] = iso(self.now)
                 self.tell(f"⚠️ Problema tecnico: {e}. Riprovo da solo al prossimo giro.")
 
+    def quick_check(self):
+        """Controllo veloce (ogni pochi secondi): solo prezzo in tempo reale delle operazioni aperte,
+        così stop, obiettivi e chiusure scattano subito. Le analisi complete restano nel giro normale."""
+        pairs = {p["pair"] for p in self.state["open_positions"] + self.study["open_positions"]}
+        if not pairs or not self.m15:
+            return False
+        moved = False
+        for pair in pairs:
+            q = data.live_quote(pair)
+            if not q or pair not in self.m15:
+                continue
+            price, t = q
+            df = self.m15[pair]
+            slot = t.floor("15min")
+            if len(df) and slot <= df.index[-1]:
+                slot = df.index[-1] + pd.Timedelta(seconds=1)
+            self.m15[pair] = pd.concat([df, pd.DataFrame({"open": [price], "high": [price], "low": [price],
+                                                          "close": [price]}, index=[slot])])
+            self.state["last_prices"][pair] = {"price": round(price, 6), "time": iso(t), "live": True}
+            moved = True
+        if moved:
+            self.now = now_utc()
+            self.manage_positions()
+        return moved
+
     def scan_due(self) -> bool:
         """La ricerca segnali serve solo quando si è appena chiusa una candela oraria non ancora analizzata."""
         t = pd.Timestamp(now_utc())
@@ -812,8 +870,10 @@ class Bot:
         deadline = start + listen_minutes * 60
         next_cycle = time.time() + cycle_seconds
         last_push = time.time()
+        fast = float(os.environ.get("FAST_SECONDS", "0") or 0)
+        next_fast = time.time() + fast if fast else float("inf")
         while time.time() < deadline:
-            wait = int(max(1, min(25, next_cycle - time.time(), deadline - time.time())))
+            wait = int(max(1, min(25, next_cycle - time.time(), deadline - time.time(), next_fast - time.time())))
             before = self.state.get("tg_offset")
             res = telegram.call("getUpdates", offset=self.state.get("tg_offset", 0), timeout=wait,
                                 allowed_updates=["message"]) if telegram.enabled() else None
@@ -824,6 +884,13 @@ class Bot:
                 self.save_all()
             elif res is None:
                 time.sleep(min(wait, 5))
+            if time.time() >= next_fast:
+                try:
+                    if self.quick_check():
+                        self.save_all()
+                except Exception as e:  # noqa: BLE001
+                    print("controllo veloce non riuscito:", e)
+                next_fast = time.time() + fast
             if time.time() >= next_cycle:
                 self.cycle(full=self.scan_due())
                 self.save_all()

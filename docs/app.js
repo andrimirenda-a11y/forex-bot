@@ -73,7 +73,7 @@
     var t = Date.now();
     if (DEMO) return "sample-data/" + name + ".json?t=" + t;
     return "https://raw.githubusercontent.com/" + encodeURIComponent(CFG.owner || "") + "/" +
-      encodeURIComponent(CFG.repo || "") + "/" + encodeURIComponent(branchOverride || CFG.dataBranch || CFG.branch || "main") +
+      encodeURIComponent(CFG.repo || "") + "/" + encodeURIComponent(branchOverride || CFG.dataBranch || "data") +
       "/data/" + name + ".json?t=" + t;
   }
 
@@ -169,7 +169,51 @@
     if (m === null || m <= STALE_MIN) return null;
     return { minutes: m, weekend: isWeekendMarketClosed() };
   }
+  /* ===== prezzi in diretta (ogni 2 secondi, direttamente dal telefono) ===== */
+  var LIVE = {}, liveOk = null, liveTimer = null;
+  var LIVE_SYM = { EURUSD: "EUR/USD", GBPUSD: "GBP/USD", EURGBP: "EUR/GBP", USDJPY: "USD/JPY", USDCHF: "USD/CHF",
+    AUDUSD: "AUD/USD", USDCAD: "USD/CAD", XAUUSD: "XAU/USD", XAGUSD: "XAG/USD" };
+  function liveFetch(pair) {
+    return fetch("https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/" + LIVE_SYM[pair], { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var best = null;
+        arr(j).forEach(function (pl) {
+          arr(pl.spreadProfilePrices).forEach(function (q) {
+            if (q.bid && q.ask && (!best || q.ask - q.bid < best.sp)) best = { p: (q.bid + q.ask) / 2, sp: q.ask - q.bid, t: pl.ts };
+          });
+        });
+        if (best) { LIVE[pair] = { price: best.p, t: Date.now() }; liveOk = true; }
+      });
+  }
+  function liveTick() {
+    if (document.visibilityState === "hidden" || liveOk === false) return;
+    var st = data.state;
+    var pairs = arr(st && st.open_positions).map(function (p) { return p.pair; }).filter(function (p) { return LIVE_SYM[p]; });
+    if (!pairs.length) return;
+    Promise.all(pairs.map(function (p) { return liveFetch(p).catch(function () { return null; }); })).then(function () {
+      if (liveOk === null) { liveOk = false; return; }   // il feed non risponde dal telefono: restano i dati del bot
+      if (currentTab === "conto") renderConto();
+      else if (currentTab === "posizioni") renderPositions();
+    });
+  }
+  function startLive() { if (!liveTimer) { liveTimer = setInterval(liveTick, 2000); liveTick(); } }
+  /* posizione con prezzo e risultato ricalcolati sul prezzo in diretta */
+  function withLive(p) {
+    var L = LIVE[p.pair];
+    if (!L || Date.now() - L.t > 15000) return p;
+    var q = {}; for (var k in p) q[k] = p[k];
+    var buy = String(p.side).toUpperCase() === "BUY";
+    var pip = C.pipSize(p.pair), pv = n(p.pip_value_eur), entry = n(p.entry);
+    if (pv === null || entry === null) return p;
+    q.last_price = L.price;
+    q.unrealized_eur = (L.price - entry) / pip * (buy ? 1 : -1) * pv + (n(p.realized_eur) || 0);
+    q.live = true;
+    return q;
+  }
+
   function lastPrice(pair) {
+    if (LIVE[pair] && Date.now() - LIVE[pair].t < 15000) return LIVE[pair].price;
     var lp = obj(data.state && data.state.last_prices)[pair];
     if (lp === null || lp === undefined) return null;
     if (typeof lp === "number") return lp;
@@ -183,7 +227,8 @@
     lbl.classList.remove("stale");
     if (!everLoaded) { lbl.textContent = "caricamento…"; return; }
     if (!st || !st.last_run) { lbl.textContent = "bot non ancora avviato"; return; }
-    lbl.textContent = "aggiornato " + C.timeAgo(st.last_run);
+    var anyLive = Object.keys(LIVE).some(function (k) { return Date.now() - LIVE[k].t < 15000; });
+    lbl.textContent = anyLive ? "🔴 prezzi in diretta" : "aggiornato " + C.timeAgo(st.last_run);
     if (staleInfo()) lbl.classList.add("stale");
     var cnt = arr(st.open_positions).length;
     var badge = $("posBadge");
@@ -204,6 +249,12 @@
       return;
     }
     var equity = n(st.equity);
+    if (equity !== null) {   // conto aggiornato con i prezzi in diretta
+      arr(st.open_positions).forEach(function (p) {
+        var q = withLive(p);
+        if (q.live) equity += (n(q.unrealized_eur) || 0) - (n(p.unrealized_eur) || 0);
+      });
+    }
     var start = n(st.start_balance) || n(s.capitale_iniziale);
     var pnl = equity !== null && start ? equity - start : null;
     var pnlPct = pnl !== null && start ? pnl / start * 100 : null;
@@ -228,7 +279,7 @@
       (st.status_line ? '<div class="now-text">' + esc(st.status_line) + "</div>" : "") + "</div>";
 
     // 2) operazioni aperte
-    var open = arr(st.open_positions);
+    var open = arr(st.open_positions).map(withLive);
     html += '<div class="card"><h3 class="card-title">Operazioni aperte' + (open.length ? " (" + open.length + ")" : "") + "</h3>";
     if (!open.length) {
       html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : " Il bot cerca occasioni ogni mattina tra le 9 e le 12.") + "</div>";
@@ -258,7 +309,7 @@
     drawEquityChart();
   }
 
-  var RESULT_TXT = { TP: ["🎯", "obiettivo raggiunto"], SL: ["🛑", "stop"], BE: ["⚖️", "chiusa a pareggio"],
+  var RESULT_TXT = { PARZIALE: ["✅", "incassati i primi obiettivi, resto a pareggio"], TP: ["🎯", "tutti gli obiettivi raggiunti"], SL: ["🛑", "stop"], BE: ["⚖️", "chiusa a pareggio"],
     TEMPO: ["⏰", "chiusa a fine giornata"], STOP_MANUALE: ["✋", "chiusa da te"] };
   function simpleRow(side, name, sub, right, extraCls) {
     var buy = String(side).toUpperCase() === "BUY";
@@ -437,7 +488,7 @@
   function renderPositions() {
     var st = data.state;
     var listBox = $("positionsList"), sigBox = $("signalsList");
-    var positions = arr(st && st.open_positions);
+    var positions = arr(st && st.open_positions).map(withLive);
     $("posCount").textContent = st ? positions.length : "";
     if (!everLoaded) { listBox.innerHTML = '<div class="skeleton" style="height:200px"></div>'; sigBox.innerHTML = ""; return; }
     if (!st) {
@@ -482,9 +533,17 @@
       '<div class="pos-pnl"><div class="pos-pnl-label">adesso</div><div class="big ' + cls(eur) + '">' + C.fmtEur(eur, { sign: true }) + "</div></div></div>";
 
     // i tre finali possibili, in parole semplici
-    h += '<div class="outcomes">' +
-      '<div class="oc good"><span>🎯 Se arriva a ' + C.fmtPrice(tp, pair) + "</span><b>" + C.fmtEur(win, { sign: true }) + "</b></div>" +
-      '<div class="oc bad"><span>🛑 Se scende a ' + C.fmtPrice(sl, pair) + "</span><b>" + C.fmtEur(loss !== null ? -loss : null, { sign: true }) + "</b></div>" +
+    var tgs = arr(p.targets);
+    var lots0 = n(p.lots_initial) || n(p.lots);
+    var pvFull = pv !== null && n(p.lots) ? pv / n(p.lots) * lots0 : pv;   // valore di 1 pip sull'operazione intera
+    var tgHtml = tgs.length ? tgs.map(function (tg, k) {
+      var g = pvFull !== null ? Math.abs(n(tg.price) - entry) / pip * pvFull * n(tg.frac) : null;
+      return '<div class="oc good' + (tg.done ? " done" : "") + '"><span>' + (tg.done ? "✅" : "🎯") + " Obiettivo " + (k + 1) + " a " +
+        C.fmtPrice(n(tg.price), pair) + " (1/3)</span><b>" + C.fmtEur(g, { sign: true }) + "</b></div>";
+    }).join("") : '<div class="oc good"><span>🎯 Se arriva a ' + C.fmtPrice(tp, pair) + "</span><b>" + C.fmtEur(win, { sign: true }) + "</b></div>";
+    h += '<div class="outcomes">' + tgHtml +
+      (p.be_moved ? '<div class="oc"><span>🛡️ Stop a pareggio: il resto non può più andare in perdita</span><b>' + C.fmtEur(n(p.realized_eur) || 0, { sign: true }) + " già incassati</b></div>"
+        : '<div class="oc bad"><span>🛑 Se scende a ' + C.fmtPrice(sl, pair) + "</span><b>" + C.fmtEur(loss !== null ? -loss : null, { sign: true }) + "</b></div>") +
       (p.exit_at ? '<div class="oc"><span>⏰ Se nessuno dei due, chiude da sola alle ' + esc(C.fmtTime(p.exit_at)) + "</span><b>quel che c'è</b></div>" : "") +
       "</div>";
     if (!buy) h = h.replace("🛑 Se scende a", "🛑 Se sale a");
@@ -1084,11 +1143,21 @@
     renderAll();
     loadAll(false);
     setInterval(function () { if (document.visibilityState !== "hidden") loadAll(false); }, REFRESH_MS);
-    setInterval(renderHeader, 30000);
+    setInterval(renderHeader, 5000);
+    startLive();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("Service worker non registrato", e); });
+        navigator.serviceWorker.register("sw.js").then(function (reg) {
+          // controlla subito (e ogni 10 minuti) se c'è una versione nuova dell'app
+          reg.update().catch(function () {});
+          setInterval(function () { reg.update().catch(function () {}); }, 600000);
+        }).catch(function (e) { console.warn("Service worker non registrato", e); });
+        // quando la versione nuova è pronta, ricarica una volta da sola
+        var reloaded = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (reloaded) return; reloaded = true; window.location.reload();
+        });
       });
     }
   }

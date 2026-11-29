@@ -50,7 +50,8 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           LISTEN_MINUTES: "50"
-          CYCLE_SECONDS: "60"
+          CYCLE_SECONDS: "60"          # analisi completa del mercato
+          FAST_SECONDS: "5"            # controllo operazioni aperte con il prezzo in tempo reale
           PUSH_DURING_RUN: "1"
         run: python -m bot.main
 

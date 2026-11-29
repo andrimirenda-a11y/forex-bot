@@ -145,3 +145,41 @@ def news_calendar() -> list[dict]:
         except Exception:  # noqa: BLE001
             continue
     return []
+
+
+# ------------------------------------------------------------------ prezzo in tempo reale
+# Dukascopy pubblica i file con i tick solo a ora finita: per sapere il prezzo di ADESSO usiamo il
+# feed pubblico di Swissquote (gratuito, senza chiave). Se non risponde, si resta sui dati Dukascopy.
+LIVE_URL = "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/{base}/{quote}"
+LIVE_SYMBOLS = {"EURUSD": ("EUR", "USD"), "GBPUSD": ("GBP", "USD"), "EURGBP": ("EUR", "GBP"),
+                "USDJPY": ("USD", "JPY"), "USDCHF": ("USD", "CHF"), "AUDUSD": ("AUD", "USD"),
+                "USDCAD": ("USD", "CAD"), "XAUUSD": ("XAU", "USD"), "XAGUSD": ("XAG", "USD")}
+_live_fail_until: dict[str, float] = {}
+
+
+def live_quote(pair: str) -> tuple[float, pd.Timestamp] | None:
+    """(prezzo medio bid/ask, ora UTC) oppure None se non disponibile."""
+    sym = LIVE_SYMBOLS.get(pair)
+    if not sym or time.time() < _live_fail_until.get(pair, 0):
+        return None
+    try:
+        r = requests.get(LIVE_URL.format(base=sym[0], quote=sym[1]), timeout=6,
+                         headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        best = None
+        for plat in r.json():
+            ts = plat.get("ts")
+            for pr in plat.get("spreadProfilePrices", []):
+                bid, ask = pr.get("bid"), pr.get("ask")
+                if bid and ask and (best is None or (ask - bid) < best[2]):
+                    best = ((bid + ask) / 2, ts, ask - bid)
+        if not best:
+            raise ValueError("nessun prezzo")
+        t = pd.Timestamp(best[1], unit="ms", tz="UTC") if best[1] else pd.Timestamp.now(tz="UTC")
+        if pd.Timestamp.now(tz="UTC") - t > pd.Timedelta(minutes=10):
+            return None            # mercato chiuso o feed fermo
+        return float(best[0]), t
+    except Exception as e:  # noqa: BLE001
+        print("prezzo live non disponibile per", pair, e)
+        _live_fail_until[pair] = time.time() + 300
+        return None
