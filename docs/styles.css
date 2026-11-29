@@ -393,3 +393,6 @@ details.tech[open] summary { margin-bottom: 10px; }
 .lessons b { display: block; margin-bottom: 4px; }
 .oc.done { opacity: .6; }
 .live-quotes { min-height: 300px; margin: 0 -8px; }
+.live-tickers-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 4px 2px 6px; }
+.live-ticker { margin-bottom: 6px; min-height: 80px; }
+.live-tickers:empty { display: none; }

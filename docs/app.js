@@ -744,6 +744,39 @@
     box.appendChild(w);
   }
 
+  /* prezzo in tempo reale (scatta a ogni movimento) delle operazioni aperte: widget TradingView,
+     ricreato solo quando cambiano le operazioni aperte, così non si ricarica a ogni aggiornamento */
+  function renderLiveTickers() {
+    var st = data.state;
+    var pairs = arr(st && st.open_positions).map(function (p) { return p.pair; }).filter(function (p, i, a) {
+      return TV_SYMBOLS[p] && a.indexOf(p) === i;
+    });
+    ["liveTickersHome", "liveTickersOps"].forEach(function (id) {
+      var box = $(id);
+      if (!box) return;
+      var key = pairs.join(",");
+      if (box.getAttribute("data-key") === key) return;
+      box.setAttribute("data-key", key);
+      box.innerHTML = "";
+      if (!pairs.length) return;
+      var title = document.createElement("div");
+      title.className = "live-tickers-title";
+      title.textContent = "🔴 Prezzo in tempo reale delle operazioni aperte";
+      box.appendChild(title);
+      pairs.forEach(function (p) {
+        var w = document.createElement("div");
+        w.className = "tradingview-widget-container live-ticker";
+        w.innerHTML = '<div class="tradingview-widget-container__widget"></div>';
+        var sc = document.createElement("script");
+        sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js";
+        sc.async = true;
+        sc.text = JSON.stringify({ symbol: TV_SYMBOLS[p], width: "100%", colorTheme: "dark", isTransparent: true, locale: "it" });
+        w.appendChild(sc);
+        box.appendChild(w);
+      });
+    });
+  }
+
   /* ================= GRAFICI (TradingView) ================= */
   function renderPairSelector() {
     var sel = $("pairSelector");
@@ -1072,6 +1105,7 @@
   function renderAll() {
     renderHeader();
     try { renderTechLog(); } catch (e) { console.error(e); }
+    try { renderLiveTickers(); } catch (e) { console.error(e); }
     try { renderConto(); } catch (e) { console.error(e); $("contoBody").innerHTML = emptyState("Errore di visualizzazione", "I dati del conto hanno un formato inatteso.", ICONS.clock); }
     try { renderPositions(); } catch (e) { console.error(e); }
     try { renderStats(); } catch (e) { console.error(e); }
