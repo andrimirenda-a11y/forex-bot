@@ -253,6 +253,10 @@ class Bot:
                       "La seguo lo stesso sulla carta, così il test della strategia resta completo.")
 
     def manage_positions(self):
+        try:
+            self.news_shield()
+        except Exception as e:  # noqa: BLE001
+            print("scudo notizie non riuscito:", e)
         self.manage_study()
         if not self.state["open_positions"]:
             return
@@ -361,11 +365,52 @@ class Bot:
         })
         self.signals = self.signals[-500:]
 
+    def news_events(self):
+        """Calendario notizie importanti, riscaricato al massimo ogni 30 minuti."""
+        if not hasattr(self, "_events") or time.time() - getattr(self, "_events_t", 0) > 1800:
+            try:
+                self._events = data.news_calendar()
+            except Exception:  # noqa: BLE001
+                self._events = getattr(self, "_events", [])
+            self._events_t = time.time()
+        return self._events
+
+    def news_shield(self):
+        """Come farebbe un trader: se sta per uscire una notizia importante (entro 15 minuti) sulle valute
+        di un'operazione che è già in guadagno di almeno mezzo rischio, sposta lo stop a pareggio.
+        In prova dal vivo: non si può verificare sul passato (manca lo storico delle notizie)."""
+        events = self.news_events()
+        if not events:
+            return
+        now = pd.Timestamp(self.now)
+        for book, real in ((self.state, True), (self.study, False)):
+            for pos in book["open_positions"]:
+                if pos.get("be_moved"):
+                    continue
+                info = PAIRS[pos["pair"]]
+                ev = next((e for e in events if e["currency"] in (info["base"], info["quote"])
+                           and pd.Timedelta(0) <= e["time"] - now <= pd.Timedelta(minutes=15)), None)
+                if not ev:
+                    continue
+                price = (book["last_prices"].get(pos["pair"], {}) if real else self.state["last_prices"].get(pos["pair"], {})).get("price")
+                risk = abs(pos["entry"] - pos["sl_initial"])
+                if not price or not risk:
+                    continue
+                r_now = (price - pos["entry"]) / risk * (1 if pos["side"] == "BUY" else -1)
+                if r_now < 0.5:
+                    continue
+                pos["sl"] = pos["entry"]
+                pos["be_moved"] = True
+                pos["news_shield"] = True
+                pos.setdefault("events", []).append({"t": iso(self.now), "msg": f"Stop a pareggio prima della notizia {ev['title']}"})
+                if real:
+                    self.log(f"{pos['pair']}: stop a pareggio prima della notizia {ev['title']} ({ev['currency']})")
+                    self.tell(f"📰🛡️ <b>{label(pos['pair'])}</b>: alle {rome(ev['time'])} esce una notizia importante "
+                              f"({ev['title']}, {ev['currency']}). L'operazione è in guadagno, quindi ho spostato lo stop a "
+                              "pareggio: se la notizia fa saltare il prezzo, non perdiamo niente.")
+
     def scan(self, can_trade: bool):
-        try:
-            events = data.news_calendar()
-        except Exception:  # noqa: BLE001
-            events = []
+        events = self.news_events()
         for pair, info in PAIRS.items():
             ok, why = self.pair_enabled(pair)
             if not ok:

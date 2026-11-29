@@ -92,7 +92,7 @@ def _close(pos, price, when, result, eur_rates):
         "r_multiple": round(r_total, 2),
         **({"partials": pos["partials"]} if pos.get("partials") else {}),
         "score": pos["score"],
-        **{k: pos[k] for k in ("ctx", "strategy", "lesson") if pos.get(k) is not None},
+        **{k: pos[k] for k in ("ctx", "strategy", "lesson", "news_shield") if pos.get(k) is not None},
     }
 
 

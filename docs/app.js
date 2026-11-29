@@ -97,7 +97,7 @@
     if (loading) return Promise.resolve();
     loading = true;
     $("refreshBtn").classList.add("spinning");
-    return Promise.all(FILES.map(fetchJson)).then(function (results) {
+    return Promise.all(FILES.map(function (f) { return fetchJson(f); })).then(function (results) {
       var networkFails = 0;
       results.forEach(function (res) {
         if (res.err === "network") {
