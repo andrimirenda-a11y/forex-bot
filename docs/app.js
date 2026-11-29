@@ -169,35 +169,69 @@
     if (m === null || m <= STALE_MIN) return null;
     return { minutes: m, weekend: isWeekendMarketClosed() };
   }
-  /* ===== prezzi in diretta (ogni 2 secondi, direttamente dal telefono) ===== */
-  var LIVE = {}, liveOk = null, liveTimer = null;
-  var LIVE_SYM = { EURUSD: "EUR/USD", GBPUSD: "GBP/USD", EURGBP: "EUR/GBP", USDJPY: "USD/JPY", USDCHF: "USD/CHF",
-    AUDUSD: "AUD/USD", USDCAD: "USD/CAD", XAUUSD: "XAU/USD", XAGUSD: "XAG/USD" };
-  function liveFetch(pair) {
-    return fetch("https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/" + LIVE_SYM[pair], { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (j) {
-        var best = null;
-        arr(j).forEach(function (pl) {
-          arr(pl.spreadProfilePrices).forEach(function (q) {
-            if (q.bid && q.ask && (!best || q.ask - q.bid < best.sp)) best = { p: (q.bid + q.ask) / 2, sp: q.ask - q.bid, t: pl.ts };
-          });
-        });
-        if (best) { LIVE[pair] = { price: best.p, t: Date.now() }; liveOk = true; }
-      });
-  }
+  /* ===== guadagno in diretta, ogni secondo, direttamente dal telefono =====
+     Fonte: Kraken (pubblica, senza chiave, funziona dal browser). Il suo prezzo si "allinea" a quello
+     del bot (si toglie la piccola differenza tra le due fonti), così il guadagno mostrato è coerente. */
+  var LIVE = {}, LIVE_OFF = {}, liveTimer = null, liveBusy = false;
+  var KRAKEN = { EURUSD: "ZEURZUSD", GBPUSD: "ZGBPZUSD", EURGBP: "EURGBP", USDCHF: "USDCHF", AUDUSD: "AUDUSD",
+    USDCAD: "ZUSDZCAD", USDJPY: "ZUSDZJPY", XAUUSD: "PAXGUSD" };
+  var KRAKEN_Q = { EURUSD: "EURUSD", GBPUSD: "GBPUSD", EURGBP: "EURGBP", USDCHF: "USDCHF", AUDUSD: "AUDUSD",
+    USDCAD: "USDCAD", USDJPY: "USDJPY", XAUUSD: "PAXGUSD" };
   function liveTick() {
-    if (document.visibilityState === "hidden" || liveOk === false) return;
+    if (liveBusy || document.visibilityState === "hidden") return;
     var st = data.state;
-    var pairs = arr(st && st.open_positions).map(function (p) { return p.pair; }).filter(function (p) { return LIVE_SYM[p]; });
+    var pairs = arr(st && st.open_positions).map(function (p) { return p.pair; })
+      .filter(function (p, i, a) { return KRAKEN[p] && a.indexOf(p) === i; });
     if (!pairs.length) return;
-    Promise.all(pairs.map(function (p) { return liveFetch(p).catch(function () { return null; }); })).then(function () {
-      if (liveOk === null) { liveOk = false; return; }   // il feed non risponde dal telefono: restano i dati del bot
-      if (currentTab === "conto") renderConto();
-      else if (currentTab === "posizioni") renderPositions();
-    });
+    liveBusy = true;
+    fetch("https://api.kraken.com/0/public/Ticker?pair=" + pairs.map(function (p) { return KRAKEN_Q[p]; }).join(","), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var res = obj(j && j.result);
+        pairs.forEach(function (p) {
+          var q = res[KRAKEN[p]];
+          if (!q) return;
+          var ask = +q.a[0], bid = +q.b[0], mid = (ask + bid) / 2;
+          if (!(mid > 0) || (ask - bid) / mid > 0.0006) return;     // mercato sottile: non affidabile
+          var lp = obj(obj(st.last_prices)[p]);
+          var botT = C.parseTime(lp.time);
+          // allineamento alla fonte del bot quando il suo prezzo è fresco
+          // (calcolato una volta sola per ogni nuovo prezzo del bot, poi il prezzo segue Kraken secondo per secondo)
+          var o = LIVE_OFF[p];
+          if (n(lp.price) && botT && Date.now() - botT < 180000 && (!o || o.botT !== botT)) LIVE_OFF[p] = o = { off: n(lp.price) - mid, botT: botT };
+          LIVE[p] = { price: mid + (o ? o.off : 0), t: Date.now() };
+        });
+        updateLiveNumbers();
+      })
+      .catch(function () {})
+      .then(function () { liveBusy = false; });
   }
-  function startLive() { if (!liveTimer) { liveTimer = setInterval(liveTick, 2000); liveTick(); } }
+  function startLive() { if (!liveTimer) { liveTimer = setInterval(liveTick, 1000); liveTick(); } }
+  /* aggiorna solo i numeri (senza ridisegnare la pagina) */
+  function updateLiveNumbers() {
+    var st = data.state;
+    if (!st) return;
+    var extra = 0;
+    arr(st.open_positions).forEach(function (p) {
+      var q = withLive(p);
+      if (!q.live) return;
+      extra += (n(q.unrealized_eur) || 0) - (n(p.unrealized_eur) || 0);
+      var eurTxt = C.fmtEur(n(q.unrealized_eur), { sign: true });
+      document.querySelectorAll('[data-live-eur="' + p.id + '"]').forEach(function (el) {
+        el.textContent = eurTxt;
+        el.classList.remove("pos", "neg");
+        var c = cls(n(q.unrealized_eur)); if (c) el.classList.add(c);
+      });
+      document.querySelectorAll('[data-live-price="' + p.id + '"]').forEach(function (el) {
+        el.textContent = C.fmtPrice(q.last_price, p.pair);
+      });
+    });
+    var eq = n(st.equity);
+    var heroEl = document.querySelector(".hero .hero-value");
+    if (heroEl && eq !== null) heroEl.textContent = C.fmtEur(eq + extra);
+    var lbl = document.querySelector("[data-live-label]");
+    if (lbl) lbl.textContent = "🔴 in diretta";
+  }
   /* posizione con prezzo e risultato ricalcolati sul prezzo in diretta */
   function withLive(p) {
     var L = LIVE[p.pair];
@@ -288,7 +322,7 @@
         var eur = n(p.unrealized_eur);
         return simpleRow(p.side, C.fmtPair(p.pair),
           p.exit_at ? "chiude da sola alle " + C.fmtTime(p.exit_at) : "aperta " + C.timeAgo(p.opened_at),
-          '<span class="' + cls(eur) + '">' + C.fmtEur(eur, { sign: true }) + "</span>", "goto-op");
+          '<span data-live-eur="' + esc(p.id) + '" class="' + cls(eur) + '">' + C.fmtEur(eur, { sign: true }) + "</span>", "goto-op");
       }).join("");
     }
     html += "</div>";
@@ -530,7 +564,7 @@
       '<div class="pos-head"><div><div class="pos-pair">' + esc(C.fmtPair(pair)) +
       '<span class="side ' + (buy ? "buy" : "sell") + '">' + (buy ? "COMPRA" : "VENDI") + "</span></div>" +
       '<div class="pos-meta">aperta ' + esc(C.timeAgo(p.opened_at)) + " · scommette " + bet + "</div></div>" +
-      '<div class="pos-pnl"><div class="pos-pnl-label">adesso</div><div class="big ' + cls(eur) + '">' + C.fmtEur(eur, { sign: true }) + "</div></div></div>";
+      '<div class="pos-pnl"><div class="pos-pnl-label" data-live-label>adesso</div><div class="big ' + cls(eur) + '" data-live-eur="' + esc(p.id) + '">' + C.fmtEur(eur, { sign: true }) + "</div></div></div>";
 
     // i tre finali possibili, in parole semplici
     var tgs = arr(p.targets);
@@ -552,7 +586,7 @@
       h += '<div class="track"><div class="track-bar">' +
         (fe !== null ? '<div class="track-entry" style="left:' + (fe * 100).toFixed(1) + '%"></div>' : "") +
         '<div class="track-dot ' + cls(eur) + '" style="left:' + (f * 100).toFixed(1) + '%"></div></div>' +
-        '<div class="track-labels"><span class="sl">stop</span><span class="muted">prezzo ora ' + C.fmtPrice(price, pair) +
+        '<div class="track-labels"><span class="sl">stop</span><span class="muted">prezzo ora <span data-live-price="' + esc(p.id) + '">' + C.fmtPrice(price, pair) + "</span>" +
         '</span><span class="tp">obiettivo</span></div></div>';
     }
     if (p.reason) {
