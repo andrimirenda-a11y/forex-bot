@@ -316,7 +316,7 @@
     var open = arr(st.open_positions).map(withLive);
     html += '<div class="card"><h3 class="card-title">Operazioni aperte' + (open.length ? " (" + open.length + ")" : "") + "</h3>";
     if (!open.length) {
-      html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : " Il bot cerca occasioni ogni mattina tra le 9 e le 12.") + "</div>";
+      html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : " Il bot cerca occasioni ogni mattina tra le 9 e le 14.") + "</div>";
     } else {
       html += open.map(function (p) {
         var eur = n(p.unrealized_eur);
@@ -343,7 +343,7 @@
     drawEquityChart();
   }
 
-  var RESULT_TXT = { PARZIALE: ["✅", "incassati i primi obiettivi, resto a pareggio"], TP: ["🎯", "tutti gli obiettivi raggiunti"], SL: ["🛑", "stop"], BE: ["⚖️", "chiusa a pareggio"],
+  var RESULT_TXT = { PARZIALE: ["✅", "incassati i primi obiettivi, resto a pareggio"], TP: ["🎯", "tutti gli obiettivi raggiunti"], SL: ["🛑", "stop"], BE: ["⚖️", "chiusa a pareggio"], PROTETTO: ["🔒", "chiusa col guadagno bloccato"],
     TEMPO: ["⏰", "chiusa a fine giornata"], STOP_MANUALE: ["✋", "chiusa da te"] };
   function simpleRow(side, name, sub, right, extraCls) {
     var buy = String(side).toUpperCase() === "BUY";
@@ -530,7 +530,7 @@
     } else if (!positions.length) {
       var status = botStatus();
       var msg = status.cls === "on"
-        ? "Il bot cerca occasioni ogni mattina tra le 9 e le 12 e le apre da solo."
+        ? "Il bot cerca occasioni ogni mattina tra le 9 e le 14 e le apre da solo."
         : (status.cls === "paused" ? "Il bot è in pausa: non apre nuovi trade." : (status.note || "Nessuna posizione aperta."));
       listBox.innerHTML = emptyState("Nessuna posizione aperta", msg, ICONS.radar);
     } else {
@@ -570,24 +570,62 @@
     var tgs = arr(p.targets);
     var lots0 = n(p.lots_initial) || n(p.lots);
     var pvFull = pv !== null && n(p.lots) ? pv / n(p.lots) * lots0 : pv;   // valore di 1 pip sull'operazione intera
-    var tgHtml = tgs.length ? tgs.map(function (tg, k) {
-      var g = pvFull !== null ? Math.abs(n(tg.price) - entry) / pip * pvFull * n(tg.frac) : null;
-      return '<div class="oc good' + (tg.done ? " done" : "") + '"><span>' + (tg.done ? "✅" : "🎯") + " Obiettivo " + (k + 1) + " a " +
-        C.fmtPrice(n(tg.price), pair) + " (1/3)</span><b>" + C.fmtEur(g, { sign: true }) + "</b></div>";
-    }).join("") : '<div class="oc good"><span>🎯 Se arriva a ' + C.fmtPrice(tp, pair) + "</span><b>" + C.fmtEur(win, { sign: true }) + "</b></div>";
-    h += '<div class="outcomes">' + tgHtml +
-      (p.be_moved ? '<div class="oc"><span>🛡️ Stop a pareggio: il resto non può più andare in perdita</span><b>' + C.fmtEur(n(p.realized_eur) || 0, { sign: true }) + " già incassati</b></div>"
-        : '<div class="oc bad"><span>🛑 Se scende a ' + C.fmtPrice(sl, pair) + "</span><b>" + C.fmtEur(loss !== null ? -loss : null, { sign: true }) + "</b></div>") +
-      (p.exit_at ? '<div class="oc"><span>⏰ Se nessuno dei due, chiude da sola alle ' + esc(C.fmtTime(p.exit_at)) + "</span><b>quel che c'è</b></div>" : "") +
+    // quanti lotti chiude davvero ogni obiettivo (come fa il bot: passi da 0,01; l'ultimo chiude tutto il resto)
+    var step = p.studio ? 0.0001 : 0.01, rest = lots0, cum = 0;
+    var parts = tgs.map(function (tg, k) {
+      var c = k === tgs.length - 1 ? rest : Math.round(lots0 * n(tg.frac) / step) * step;
+      if (c > rest + 1e-9) c = 0;
+      c = Math.round(c * 10000) / 10000; rest = Math.round((rest - c) * 10000) / 10000;
+      return c;
+    });
+    var dirWord = buy ? "sale" : "scende", backWord = buy ? "scende" : "sale";
+    function pipsTo(x) { return price !== null && x !== null ? Math.max(0, Math.round(Math.abs(x - price) / pip)) : null; }
+    function shareTxt(c) { return c >= lots0 - 1e-9 ? "tutto quello che resta" : (Math.abs(c * 2 - lots0) < 1e-9 ? "metà posizione" : Math.round(c / lots0 * 100) + "% della posizione"); }
+    var steps = [], first = true;
+    tgs.forEach(function (tg, k) {
+      var c = parts[k];
+      if (!c && !tg.done) return;
+      var g = pvFull !== null && lots0 ? Math.abs(n(tg.price) - entry) / pip * pvFull * c / lots0 : null;
+      if (g !== null) cum += g;
+      if (tg.done) {
+        steps.push('<div class="oc good done"><span>✅ <b>Fatto:</b> il prezzo è arrivato a ' + C.fmtPrice(n(tg.price), pair) + " e ha chiuso " + shareTxt(c) + "</span><b>" + C.fmtEur(g, { sign: true }) + " incassati</b></div>");
+        return;
+      }
+      var miss = pipsTo(n(tg.price));
+      steps.push('<div class="oc good"><span>🎯 ' + (first ? "Se " : "Se poi ") + dirWord +
+        " a <b>" + C.fmtPrice(n(tg.price), pair) + "</b>" + (miss !== null ? ' <small class="muted">(mancano ' + miss + " pip)</small>" : "") +
+        "<br>chiude " + shareTxt(c) + " e incassi " + C.fmtEur(g, { sign: true }) +
+        (first && !p.be_moved ? "<br><small class=\"muted\">da lì lo stop va al prezzo di entrata: il resto non può più perdere</small>" : "") +
+        (cum - (g || 0) < 0.005 ? "" : '<br><small class="muted">in tasca in totale: ' + C.fmtEur(cum, { sign: true }) + "</small>") + "</span></div>");
+      first = false;
+    });
+    if (!tgs.length) steps.push('<div class="oc good"><span>🎯 Se ' + dirWord + " a <b>" + C.fmtPrice(tp, pair) + "</b>, chiude tutto</span><b>" + C.fmtEur(win, { sign: true }) + "</b></div>");
+    var lockedEur = null;
+    if (p.be_moved && sl !== null && entry !== null && pv !== null) {
+      var lockPips = (sl - entry) / pip * (buy ? 1 : -1);
+      if (lockPips > 0.05) lockedEur = (n(p.realized_eur) || 0) + lockPips * pv;
+    }
+    var trailTxt = p.trail && !p.be_moved ? '<div class="oc"><span>🔒 Quando il guadagno arriva a ' + C.fmtEur(pvFull !== null && n(p.sl_initial) !== null ? Math.abs(entry - n(p.sl_initial)) / pip * pvFull * n(p.trail[0]) : null) +
+      " lo stop comincia a <b>seguire il prezzo</b>: se poi torna indietro, chiude tenendosi buona parte del guadagno</span></div>" : "";
+    var stopHtml = lockedEur !== null
+      ? '<div class="oc good"><span>🔒 <b>Guadagno bloccato.</b> Lo stop segue il prezzo ed è a ' + C.fmtPrice(sl, pair) + (pipsTo(sl) !== null ? ' <small class="muted">(' + pipsTo(sl) + " pip da qui)</small>" : "") +
+        ": se ci torna, chiude e ti restano almeno</span><b>" + C.fmtEur(lockedEur, { sign: true }) + "</b></div>"
+      : p.be_moved
+      ? '<div class="oc"><span>🛡️ Se torna al prezzo di entrata (' + C.fmtPrice(sl, pair) + "), chiude il resto a zero: <b>non perdi niente</b> di quanto già incassato</span><b>" + C.fmtEur(n(p.realized_eur) || 0, { sign: true }) + " già in tasca</b></div>"
+      : '<div class="oc bad"><span>🛑 Se invece ' + backWord + " a <b>" + C.fmtPrice(sl, pair) + "</b>" + (pipsTo(sl) !== null ? ' <small class="muted">(mancano ' + pipsTo(sl) + " pip)</small>" : "") + "<br>chiude tutto in perdita</span><b>" + C.fmtEur(loss !== null ? -loss : null, { sign: true }) + "</b></div>";
+    stopHtml += trailTxt;
+    h += '<div class="outcomes"><div class="oc-title">Come si chiude</div>' +
+      '<div class="muted oc-note">Il numero grande in alto è quanto guadagni o perdi <b>se chiudesse adesso</b>. Sotto, cosa succede dopo:</div>' +
+      steps.join("") + stopHtml +
+      (p.exit_at ? '<div class="oc"><span>⏰ Alle ' + esc(C.fmtTime(p.exit_at)) + " chiude da sola quello che è rimasto, al prezzo di quel momento</span></div>" : "") +
       "</div>";
-    if (!buy) h = h.replace("🛑 Se scende a", "🛑 Se sale a");
 
     if (f !== null) {
       h += '<div class="track"><div class="track-bar">' +
         (fe !== null ? '<div class="track-entry" style="left:' + (fe * 100).toFixed(1) + '%"></div>' : "") +
         '<div class="track-dot ' + cls(eur) + '" style="left:' + (f * 100).toFixed(1) + '%"></div></div>' +
         '<div class="track-labels"><span class="sl">stop</span><span class="muted">prezzo ora <span data-live-price="' + esc(p.id) + '">' + C.fmtPrice(price, pair) + "</span>" +
-        '</span><span class="tp">obiettivo</span></div></div>';
+        '</span><span class="tp">ultimo obiettivo</span></div></div>';
     }
     if (p.reason) {
       h += '<div class="pos-reason"><b>Perché l\'ho aperta:</b> ' + esc(p.reason) + "</div>";
