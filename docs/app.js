@@ -316,7 +316,7 @@
     var open = arr(st.open_positions).map(withLive);
     html += '<div class="card"><h3 class="card-title">Operazioni aperte' + (open.length ? " (" + open.length + ")" : "") + "</h3>";
     if (!open.length) {
-      html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : " Il bot cerca occasioni ogni mattina tra le 9 e le 14.") + "</div>";
+      html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : " Il bot cerca occasioni ogni mattina tra le 9 e le 15.") + "</div>";
     } else {
       html += open.map(function (p) {
         var eur = n(p.unrealized_eur);
@@ -530,7 +530,7 @@
     } else if (!positions.length) {
       var status = botStatus();
       var msg = status.cls === "on"
-        ? "Il bot cerca occasioni ogni mattina tra le 9 e le 14 e le apre da solo."
+        ? "Il bot cerca occasioni ogni mattina tra le 9 e le 15 e le apre da solo."
         : (status.cls === "paused" ? "Il bot è in pausa: non apre nuovi trade." : (status.note || "Nessuna posizione aperta."));
       listBox.innerHTML = emptyState("Nessuna posizione aperta", msg, ICONS.radar);
     } else {
