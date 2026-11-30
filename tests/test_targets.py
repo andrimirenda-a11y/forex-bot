@@ -64,3 +64,34 @@ def test_tiny_position_cannot_split():
     df = mk([(1.1001, tp1 + 0.0001, 1.0999, tp1), (tp1, tp1, pos["entry"] - 0.0001, pos["entry"])])
     tr = broker.manage(st, {"EURUSD": df}, RATES, pd.Timestamp("2026-11-30 09:00", tz="UTC"))[0]
     assert tr["result"] == "BE"          # 0,01 lotti non si dividono: solo lo stop a pareggio
+
+
+def test_trailing_locks_profit():
+    st, pos = new_state()
+    pos["trail"] = [1.5, 1.0]
+    risk = pos["entry"] - pos["sl_initial"]
+    e = pos["entry"]
+    # sale fino a +2.2R, poi crolla: lo stop seguiva a 1R sotto il massimo -> chiude a circa +1.2R
+    df = mk([(e, e + 1.0 * risk, e - 0.2 * risk, e + 0.9 * risk),
+             (e + 0.9 * risk, e + 2.2 * risk, e + 0.8 * risk, e + 2.1 * risk),
+             (e + 2.1 * risk, e + 2.1 * risk, e - 0.5 * risk, e - 0.5 * risk)])
+    closed = broker.manage(st, {"EURUSD": df}, RATES, pd.Timestamp("2026-11-30 09:00", tz="UTC"))
+    assert len(closed) == 1
+    tr = closed[0]
+    assert tr["result"] == "PROTETTO"
+    assert abs((tr["exit"] - e) / risk - 1.2) < 0.1    # stop a +1,2R (meno lo spread)
+    assert tr["pnl_eur"] > 0
+    assert tr["r_multiple"] > 0.7                 # 1/3 a 1,5R + 2/3 a 1,2R = 1,3R
+
+
+def test_stop_moved_in_same_candle_uses_last_price():
+    st, pos = new_state()
+    pos["trail"] = [1.5, 1.0]
+    risk = pos["entry"] - pos["sl_initial"]
+    e = pos["entry"]
+    # candela in corso: minimo +0.2R (prima), massimo +2R (dopo), ultimo prezzo +1.8R: non deve chiudere
+    df = mk([(e, e + 2.0 * risk, e + 0.2 * risk, e + 1.8 * risk)])
+    for _ in range(2):                            # la stessa candela viene ricontrollata
+        closed = broker.manage(st, {"EURUSD": df}, RATES, pd.Timestamp("2026-11-30 08:10", tz="UTC"))
+        assert closed == []
+    assert st["open_positions"][0]["sl"] > e      # guadagno bloccato
