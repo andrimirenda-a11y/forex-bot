@@ -6,7 +6,7 @@ Regole (orari di Londra, con ora legale):
 2. FILTRO AMPIEZZA: se il range è più largo di metà del movimento medio giornaliero
    (ATR giornaliero a 14 giorni) il giorno si salta: la notte si è già mossa troppo.
 3. TREND DEL GIORNO: segno di (chiusura di ieri - media delle ultime 20 chiusure giornaliere).
-4. SEGNALE: la PRIMA candela oraria tra le 07:00 e le 10:59 che chiude fuori dal range.
+4. SEGNALE: la PRIMA candela oraria tra le 07:00 e le 12:59 che chiude fuori dal range.
    Se esce nel verso del trend si entra all'apertura successiva; se esce contro trend
    quel giorno non si fa nulla. Massimo un'operazione al giorno per coppia.
 5. STOP dall'altro lato del range, TARGET a 3 volte il rischio, uscita a tempo alle 20:00 di Londra.
@@ -18,13 +18,16 @@ import numpy as np
 import pandas as pd
 
 TZ = "Europe/London"
-RANGE_START, RANGE_END, TRADE_END, EXIT_HOUR = 0, 7, 11, 20
+RANGE_START, RANGE_END, TRADE_END, EXIT_HOUR = 0, 7, 13, 20
 WMAX = 0.5
 TP_R = 4.0          # obiettivo finale
 # tre obiettivi: 1/3 a 1,5R (poi stop a pareggio), 1/3 a 2,5R, l'ultimo terzo a 4R.
 # Sui 2 anni: risultato quasi uguale al vecchio "tutto a 3R" (+126R contro +131R) ma calo massimo
 # più basso (18R contro 25R) e più operazioni chiuse in guadagno (49% contro 46%).
 TARGETS = [(1.5, 1 / 3), (2.5, 1 / 3), (4.0, 1 / 3)]
+# blocca il guadagno: quando il prezzo è arrivato a +1.5R, lo stop lo segue a 1R di distanza dal punto migliore
+# (provato su 2 anni: prova +67.1R -> +69.6R, verifica +88.2R -> +91.1R, calo max 19.5R -> 17.8R)
+TRAIL = (1.5, 1.0)
 NAME = "Breakout di Londra (in prova)"
 
 
