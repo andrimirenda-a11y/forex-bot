@@ -40,6 +40,8 @@ def open_position(state, pair, side, entry, sl, tp, sizing, score, reason, when,
                           for r, f in targets]
         pos["tp"] = pos["targets"][-1]["price"]
         pos["be_after_target"] = params.get("be_after_target", True)
+    if params.get("trail"):
+        pos["trail"] = list(params["trail"])
     state["open_positions"].append(pos)
     return pos
 
@@ -96,6 +98,31 @@ def _close(pos, price, when, result, eur_rates):
     }
 
 
+def _trail(pos, c, long, risk, t):
+    """Stop che segue il prezzo: arrivato a +start R, lo stop resta a `dist` R dal punto migliore toccato."""
+    tr = pos.get("trail")
+    if not tr or risk <= 0:
+        return
+    start, dist = tr
+    best_px = c["high"] if long else c["low"]
+    prev = pos.get("best_price")
+    if prev is not None:
+        best_px = max(best_px, prev) if long else min(best_px, prev)
+    pos["best_price"] = round(float(best_px), 6)
+    d = 1 if long else -1
+    best_r = (best_px - pos["entry"]) * d / risk
+    if best_r < start:
+        return
+    new_sl = round(float(pos["entry"] + d * (best_r - dist) * risk), 6)
+    if (new_sl - pos["sl"]) * d > 0:
+        first = (pos["sl"] - pos["entry"]) * d <= 0
+        pos["sl"] = new_sl
+        pos["be_moved"] = True
+        pos["sl_bar"] = iso(t)
+        if first:
+            pos.setdefault("events", []).append({"t": iso(t), "msg": "Guadagno bloccato: lo stop ora segue il prezzo"})
+
+
 def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
     """Controlla ogni posizione aperta sulle candele (15 min) arrivate dall'ultimo controllo.
     Restituisce la lista dei trade chiusi (e aggiorna state)."""
@@ -118,10 +145,16 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
             if exit_at is not None and t >= exit_at:  # uscita a tempo all'apertura della candela
                 result = ("TEMPO", float(c["open"]), t)
                 break
-            hit_sl = c["low"] <= pos["sl"] if long else c["high"] >= pos["sl"]
+            if pos.get("sl_bar") == iso(t):
+                # lo stop è stato spostato durante questa candela: non sappiamo se il minimo/massimo è venuto prima,
+                # quindi controlliamo solo l'ultimo prezzo
+                hit_sl = c["close"] <= pos["sl"] if long else c["close"] >= pos["sl"]
+            else:
+                hit_sl = c["low"] <= pos["sl"] if long else c["high"] >= pos["sl"]
             hit_tp = c["high"] >= pos["tp"] if long else c["low"] <= pos["tp"]
             if hit_sl:  # caso peggiore se tocca entrambi
-                result = ("BE" if pos["be_moved"] else "SL", pos["sl"], t + pd.Timedelta(minutes=15))
+                locked = (pos["sl"] - pos["entry"]) * (1 if long else -1) > 0
+                result = ("PROTETTO" if locked else "BE" if pos["be_moved"] else "SL", pos["sl"], t + pd.Timedelta(minutes=15))
                 break
             if pos.get("targets"):
                 when_t = min(t + pd.Timedelta(minutes=15), pd.Timestamp(now))
@@ -139,9 +172,11 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
                     if pos.get("be_after_target") and not pos["be_moved"]:
                         pos["sl"] = pos["entry"]
                         pos["be_moved"] = True
+                        pos["sl_bar"] = iso(t)
                         pos.setdefault("events", []).append({"t": iso(t), "msg": "Stop spostato a pareggio"})
                 if result:
                     break
+                _trail(pos, c, long, risk, t)
                 continue
             if hit_tp:
                 result = ("TP", pos["tp"], t + pd.Timedelta(minutes=15))
