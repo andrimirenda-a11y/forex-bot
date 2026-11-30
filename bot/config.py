@@ -82,6 +82,8 @@ DAILY_LOSS_LIMIT_PCT = 3.0   # se il conto perde il 3% in un giorno, stop fino a
 WEEKLY_LOSS_LIMIT_PCT = 6.0
 NEWS_BLOCK_MINUTES = 60      # nessun nuovo trade +-60 minuti da una notizia ad alto impatto
 SIGNAL_VALID_MINUTES = 30
+# una fonte prezzi che rifiuta va negli eventi solo se non risponde da almeno questi minuti di fila
+WARN_AFTER_MIN = 30
 
 DEFAULT_SETTINGS = {
     "capitale_iniziale": 10000.0,
