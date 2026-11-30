@@ -20,7 +20,7 @@ from . import broker, data, evaluate, learn, london, strategy, telegram
 from .config import (
     BACKTEST_FILE, CALIBRATION_FILE, DAILY_LOSS_LIMIT_PCT, DEFAULT_PARAMS, DEFAULT_SETTINGS,
     EQUITY_FILE, EUR_CROSSES, HISTORY_FILE, LESSONS_FILE, LOG_FILE, STUDY_FILE, MAX_OPEN_POSITIONS, MAX_PER_CURRENCY,
-    NEWS_BLOCK_MINUTES, PAIRS, SETTINGS_FILE, SIGNAL_VALID_MINUTES, SIGNALS_FILE, STATE_FILE,
+    NEWS_BLOCK_MINUTES, PAIRS, WARN_AFTER_MIN, SETTINGS_FILE, SIGNAL_VALID_MINUTES, SIGNALS_FILE, STATE_FILE,
     WEEKLY_LOSS_LIMIT_PCT, CFD_PAIRS, label,
 )
 from . import risk as risk_mod
@@ -153,9 +153,18 @@ class Bot:
             self.log(f"Capitale cambiato: {signed_eur(diff)} sul conto (nuovo capitale iniziale {eur(cap)})")
 
     # ------------------------------------------------------------- prezzi
-    def warn_once(self, key, msg, err=None, hours=3):
-        """Intoppi passeggeri: li scrivo negli eventi al massimo una volta ogni `hours` ore."""
+    def warn_once(self, key, msg, err=None, hours=3, after_min=WARN_AFTER_MIN):
+        """Intoppi passeggeri: li scrivo negli eventi solo se la fonte non risponde da almeno
+        `after_min` minuti di fila (i rifiuti di un minuto si risolvono da soli e riempivano il registro),
+        e comunque al massimo una volta ogni `hours` ore."""
         print("avviso:", key, err)
+        fails = self.state.setdefault("fail_since", {})
+        first = parse(fails.get(key))
+        if first is None:
+            fails[key] = iso(self.now)
+            return
+        if self.now - first < timedelta(minutes=after_min):
+            return
         seen = self.state.setdefault("warn_times", {})
         last = parse(seen.get(key))
         if last and self.now - last < timedelta(hours=hours):
@@ -163,17 +172,24 @@ class Bot:
         seen[key] = iso(self.now)
         self.log(msg, "warn")
 
+    def source_ok(self, key):
+        """La fonte ha risposto: azzero il conteggio dei rifiuti."""
+        self.state.setdefault("fail_since", {}).pop(key, None)
+
     def load_prices(self):
+        rate_err = {}
         for cur, sym in EUR_CROSSES.items():
             try:
                 df = data.candles(sym, "15m", "5d")
                 self.rates[cur] = float(df["close"].iloc[-1])
+                self.source_ok(f"rate-{cur}")
             except Exception as e:  # noqa: BLE001
-                self.warn_once(f"rate-{cur}", f"Cambio EUR/{cur}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
+                rate_err[cur] = e
         for pair, info in PAIRS.items():
             try:
                 df = data.candles(info["yahoo"], "15m", "5d")
                 self.m15[pair] = df
+                self.source_ok(f"m15-{pair}")
                 self.state["last_prices"][pair] = {"price": round(float(df["close"].iloc[-1]), 6),
                                                    "time": iso(df.index[-1])}
             except Exception as e:  # noqa: BLE001
@@ -202,6 +218,12 @@ class Bot:
                                    ("CAD", "USDCAD", False), ("AUD", "AUDUSD", True), ("GBP", "GBPUSD", True)):
                 if cur not in self.rates and pair in lp:
                     self.rates[cur] = usd / lp[pair] if inv else usd * lp[pair]
+        # cambio ricavato dalle coppie: nessun problema da segnalare
+        for cur, e in rate_err.items():
+            if cur in self.rates:
+                self.source_ok(f"rate-{cur}")
+            else:
+                self.warn_once(f"rate-{cur}", f"Cambio EUR/{cur}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
         return len(self.m15) > 0 and "USD" in self.rates
 
     # ------------------------------------------------------------- posizioni
@@ -430,6 +452,7 @@ class Bot:
             except Exception as e:  # noqa: BLE001
                 self.warn_once(f"h1-{pair}", f"{label(pair)}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
                 continue
+            self.source_ok(f"h1-{pair}")
             h1 = data.closed_only(h1, pd.Timedelta(hours=1), self.now)
             if len(h1) < 900:
                 self.log(f"{pair}: storico troppo corto ({len(h1)} ore)", "warn")
@@ -829,7 +852,7 @@ class Bot:
         names = ', '.join(label(a) for a in active)
         if all(self.strategy_for(a) == "prova" for a in active):
             return (f"Sta provando la strategia «{london.NAME}» con soldi finti su {names}. "
-                    "Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra).")
+                    "Cerca occasioni ogni mattina tra le 9 e le 15 italiane (mercato di Londra).")
         return f"Sta osservando {names}: entra solo quando trova un'occasione valida."
 
     def maybe_daily(self):
