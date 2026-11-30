@@ -127,7 +127,8 @@ def replay(h1: pd.DataFrame, pair: str) -> list[dict]:
         if risk <= 0 or (s == 1 and entry <= stop) or (s == -1 and entry >= stop):
             continue
         targets = list(getattr(london, "TARGETS", [(london.TP_R, 1.0)]))
-        left, res, hit, stop_r, done = 1.0, 0.0, 0, -1.0, False
+        trail = getattr(london, "TRAIL", None)
+        left, res, hit, stop_r, done, best = 1.0, 0.0, 0, -1.0, False, 0.0
         for j in range(i, len(idx)):
             if idx[j] >= row["exit_at"]:
                 res += left * (float(b["open"].iloc[j]) - entry) * s / risk; done = True; break
@@ -141,6 +142,9 @@ def replay(h1: pd.DataFrame, pair: str) -> list[dict]:
                 stop_r = max(stop_r, 0.0)        # dopo il primo obiettivo: pareggio
             if left <= 1e-9:
                 done = True; break
+            best = max(best, fav)
+            if trail and best >= trail[0]:
+                stop_r = max(stop_r, best - trail[1])
         if not done:
             continue
         r_val = res - spread / 2 / risk
