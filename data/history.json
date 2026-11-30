@@ -187,5 +187,63 @@
    "strength": 0.378
   },
   "strategy": "prova"
+ },
+ {
+  "id": "AUDUSD-20261130T0900",
+  "pair": "AUDUSD",
+  "side": "SELL",
+  "entry": 0.66233,
+  "exit": 0.661185,
+  "sl_initial": 0.66476,
+  "tp": 0.65261,
+  "lots": 0.02,
+  "opened_at": "2026-11-30T09:00:14Z",
+  "closed_at": "2026-11-30T20:00:00Z",
+  "result": "TEMPO",
+  "pnl_eur": 2.1,
+  "pnl_pips": 11.5,
+  "r_multiple": 0.47,
+  "score": 50,
+  "ctx": {
+   "pair": "AUDUSD",
+   "weekday": 0,
+   "hour": 9,
+   "width": 0.454,
+   "strength": 1.861
+  },
+  "strategy": "prova"
+ },
+ {
+  "id": "GBPUSD-20261130T1000",
+  "pair": "GBPUSD",
+  "side": "SELL",
+  "entry": 1.30645,
+  "exit": 1.304195,
+  "sl_initial": 1.30957,
+  "tp": 1.29397,
+  "lots": 0.02,
+  "opened_at": "2026-11-30T10:00:27Z",
+  "closed_at": "2026-11-30T20:00:00Z",
+  "result": "TEMPO",
+  "pnl_eur": 6.31,
+  "pnl_pips": 22.5,
+  "r_multiple": 1.1,
+  "partials": [
+   {
+    "t": "2026-11-30T15:50:27Z",
+    "r": 1.5,
+    "lots": 0.01,
+    "eur": 4.24
+   }
+  ],
+  "score": 50,
+  "ctx": {
+   "pair": "GBPUSD",
+   "weekday": 0,
+   "hour": 10,
+   "width": 0.409,
+   "strength": 1.627
+  },
+  "strategy": "prova"
  }
 ]
