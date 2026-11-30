@@ -273,10 +273,11 @@ class Bot:
                     self.tell(msg)
         for tr in closed:
             self.history.append(tr)
-            emoji = {"TP": "🎯", "SL": "🛑", "BE": "⚖️", "TEMPO": "⏰", "PARZIALE": "✅"}.get(tr["result"], "✖️")
+            emoji = {"TP": "🎯", "SL": "🛑", "BE": "⚖️", "TEMPO": "⏰", "PARZIALE": "✅", "PROTETTO": "🔒"}.get(tr["result"], "✖️")
             label = {"TP": "Take profit raggiunto", "SL": "Stop loss", "BE": "Chiuso a pareggio",
                      "TEMPO": "Chiuso a fine giornata",
-                     "PARZIALE": "Chiuso a pareggio dopo aver incassato i primi obiettivi"}.get(tr["result"], tr["result"])
+                     "PARZIALE": "Chiuso a pareggio dopo aver incassato i primi obiettivi",
+                     "PROTETTO": "Chiuso col guadagno bloccato (lo stop seguiva il prezzo)"}.get(tr["result"], tr["result"])
             self.log(f"Chiuso {tr['pair']} {tr['side']}: {label}, {signed_eur(tr['pnl_eur'])}", "trade")
             if self.settings.get("notifiche_chiusura", True):
                 self.tell(
@@ -442,7 +443,8 @@ class Bot:
                 continue
             mode = self.strategy_for(pair)
             mod = london if mode == "prova" else strategy
-            params = ({"breakeven_r": 0, "rr": london.TP_R, "targets": london.TARGETS, "be_after_target": True}
+            params = ({"breakeven_r": 0, "rr": london.TP_R, "targets": london.TARGETS, "be_after_target": True,
+                       "trail": london.TRAIL}
                       if mode == "prova" else self.params_for(pair))
             built = mod.build(h1, params)
             row = built.iloc[-1]
@@ -827,7 +829,7 @@ class Bot:
         names = ', '.join(label(a) for a in active)
         if all(self.strategy_for(a) == "prova" for a in active):
             return (f"Sta provando la strategia «{london.NAME}» con soldi finti su {names}. "
-                    "Cerca occasioni ogni mattina tra le 9 e le 12 italiane (mercato di Londra).")
+                    "Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra).")
         return f"Sta osservando {names}: entra solo quando trova un'occasione valida."
 
     def maybe_daily(self):
