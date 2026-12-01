@@ -1,15 +1,5 @@
 [
  {
-  "t": "2026-11-24T08:01:27Z",
-  "level": "warn",
-  "msg": "Cambio EUR/USD: fonte prezzi momentaneamente occupata, riprovo da solo."
- },
- {
-  "t": "2026-11-24T09:05:38Z",
-  "level": "warn",
-  "msg": "USD/CAD: fonte prezzi momentaneamente occupata, riprovo da solo."
- },
- {
   "t": "2026-11-24T09:06:45Z",
   "level": "warn",
   "msg": "Oro: fonte prezzi momentaneamente occupata, riprovo da solo."
@@ -998,5 +988,15 @@
   "t": "2026-12-01T11:02:48Z",
   "level": "trade",
   "msg": "Aperto US500 BUY 0.17 lotti a 7376.8"
+ },
+ {
+  "t": "2026-12-01T15:06:18Z",
+  "level": "trade",
+  "msg": "Chiuso US30 BUY: Stop loss, -5,82 €"
+ },
+ {
+  "t": "2026-12-01T15:06:19Z",
+  "level": "info",
+  "msg": "🔎 Cosa è andato storto: lo stop è arrivato dopo 6.7 ore; il trend dei giorni prima era debole. Lo segno: se succede spesso, cambio le regole."
  }
 ]
