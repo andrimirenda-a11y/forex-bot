@@ -1,10 +1,10 @@
 {
  "balance": 282.3,
- "equity": 285.19,
+ "equity": 286.01,
  "margin_used": 57.42,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-01T15:58:29Z",
+ "last_run": "2026-12-01T16:02:51Z",
  "open_positions": [
   {
    "id": "US500-20261201T1100",
@@ -20,14 +20,14 @@
    "pip_value_eur": 0.1557,
    "margin_eur": 57.42,
    "opened_at": "2026-12-01T11:00:50Z",
-   "last_check": "2026-12-01T14:45:00Z",
+   "last_check": "2026-12-01T15:45:00Z",
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; se non tocca stop o obiettivo, si chiude da sola in serata.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 7395.666,
-   "unrealized_eur": 2.89,
-   "unrealized_pips": 18.5,
+   "last_price": 7400.875,
+   "unrealized_eur": 3.71,
+   "unrealized_pips": 23.7,
    "lots_initial": 0.17,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -65,61 +65,61 @@
     "width": 0.213,
     "strength": 0.069
    },
-   "best_price": 7400.924
+   "best_price": 7411.383
   }
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.087595,
-   "time": "2026-12-01T15:58:26Z",
+   "price": 1.08727,
+   "time": "2026-12-01T16:02:47Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.30291,
-   "time": "2026-12-01T15:58:27Z",
+   "price": 1.302615,
+   "time": "2026-12-01T16:02:47Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.834745,
-   "time": "2026-12-01T15:58:27Z",
+   "price": 0.834685,
+   "time": "2026-12-01T16:02:48Z",
    "live": true
   },
   "USDJPY": {
-   "price": 160.248,
-   "time": "2026-12-01T15:58:27Z",
+   "price": 160.2905,
+   "time": "2026-12-01T16:02:48Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.846045,
-   "time": "2026-12-01T15:58:28Z",
+   "price": 0.84609,
+   "time": "2026-12-01T16:02:48Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.663825,
-   "time": "2026-12-01T15:58:28Z",
+   "price": 0.66344,
+   "time": "2026-12-01T16:02:49Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.424875,
-   "time": "2026-12-01T15:58:28Z",
+   "price": 1.42531,
+   "time": "2026-12-01T16:02:49Z",
    "live": true
   },
   "US500": {
-   "price": 7395.666,
-   "time": "2026-12-01T14:45:00Z"
+   "price": 7400.875,
+   "time": "2026-12-01T15:45:00Z"
   },
   "US30": {
-   "price": 50904.775,
-   "time": "2026-12-01T14:45:00Z"
+   "price": 50977.251,
+   "time": "2026-12-01T15:45:00Z"
   },
   "XAUUSD": {
-   "price": 3608.745,
-   "time": "2026-12-01T15:58:29Z",
+   "price": 3602.365,
+   "time": "2026-12-01T16:02:50Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 43.31755,
-   "time": "2026-12-01T15:58:29Z",
+   "price": 43.25955,
+   "time": "2026-12-01T16:02:50Z",
    "live": true
   }
  },
@@ -128,23 +128,23 @@
  "halt_reason": null,
  "last_bar": {
   "EURUSD": "2026-12-01T14:00:00Z",
-  "GBPUSD": "2026-12-01T14:00:00Z",
+  "GBPUSD": "2026-12-01T15:00:00Z",
   "EURGBP": "2026-12-01T14:00:00Z",
-  "USDJPY": "2026-12-01T14:00:00Z",
-  "USDCHF": "2026-12-01T14:00:00Z",
-  "AUDUSD": "2026-12-01T14:00:00Z",
-  "USDCAD": "2026-12-01T14:00:00Z",
-  "XAUUSD": "2026-12-01T14:00:00Z",
-  "XAGUSD": "2026-12-01T14:00:00Z",
-  "US500": "2026-12-01T14:00:00Z",
-  "US30": "2026-12-01T14:00:00Z"
+  "USDJPY": "2026-12-01T15:00:00Z",
+  "USDCHF": "2026-12-01T15:00:00Z",
+  "AUDUSD": "2026-12-01T15:00:00Z",
+  "USDCAD": "2026-12-01T15:00:00Z",
+  "XAUUSD": "2026-12-01T15:00:00Z",
+  "XAGUSD": "2026-12-01T15:00:00Z",
+  "US500": "2026-12-01T15:00:00Z",
+  "US30": "2026-12-01T15:00:00Z"
  },
  "tg_offset": 615229878,
  "tg_chat_id": 794818610,
  "last_weekly_report": "2026-11-29T17:01:00Z",
  "last_error_notice": "2026-11-23T08:17:32Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Ha 1 operazione aperta (S&P 500): in questo momento +2,89 €.",
+ "status_line": "Ha 1 operazione aperta (S&P 500): in questo momento +3,71 €.",
  "market_open": true,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
