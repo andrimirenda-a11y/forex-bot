@@ -181,6 +181,7 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
             if hit_tp:
                 result = ("TP", pos["tp"], t + pd.Timedelta(minutes=15))
                 break
+            _trail(pos, c, long, risk, t)
             # sposta lo stop a pareggio
             be = pos.get("breakeven_r") or 0
             if be and not pos["be_moved"]:
