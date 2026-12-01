@@ -20,13 +20,12 @@ import pandas as pd
 TZ = "Europe/London"
 RANGE_START, RANGE_END, TRADE_END, EXIT_HOUR = 0, 7, 13, 20
 WMAX = 0.5
-TP_R = 4.0          # obiettivo finale
-# tre obiettivi: 1/3 a 1,5R (poi stop a pareggio), 1/3 a 2,5R, l'ultimo terzo a 4R.
-# Sui 2 anni: risultato quasi uguale al vecchio "tutto a 3R" (+126R contro +131R) ma calo massimo
-# più basso (18R contro 25R) e più operazioni chiuse in guadagno (49% contro 46%).
-TARGETS = [(1.5, 1 / 3), (2.5, 1 / 3), (4.0, 1 / 3)]
-# blocca il guadagno: quando il prezzo è arrivato a +1.5R, lo stop lo segue a 1R di distanza dal punto migliore
-# (provato su 2 anni: prova +67.1R -> +69.6R, verifica +88.2R -> +91.1R, calo max 19.5R -> 17.8R)
+TP_R = 20.0         # nessun obiettivo fisso: tetto di sicurezza lontanissimo, in pratica mai toccato
+# Nessun obiettivo fisso: la posizione corre finché lo stop che segue il prezzo o la chiusura serale la fermano.
+# Quando il prezzo arriva a +1,5R, lo stop lo segue a 1R di distanza dal punto migliore (guadagno bloccato).
+# Sui 2 anni (1.579 operazioni): prova +73.8R, verifica +103.3R, calo max 19.3R
+# contro 3 obiettivi 1,5/2,5/4R + stop che segue: +69.6R / +91.1R / 17.8R.
+TARGETS = []
 TRAIL = (1.5, 1.0)
 NAME = "Breakout di Londra (in prova)"
 
@@ -85,4 +84,4 @@ def describe(row: pd.Series, side: int) -> str:
     verso = "sopra il massimo" if side == 1 else "sotto il minimo"
     trend = "in salita" if side == 1 else "in discesa"
     return (f"All'apertura di Londra il prezzo è uscito {verso} della notte e il trend dei giorni scorsi è {trend}. "
-            f"Stop dall'altro lato del range notturno; se non tocca stop o obiettivo, si chiude da sola in serata.")
+            f"Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.")
