@@ -93,11 +93,36 @@
     }).catch(function () { return { name: name, value: null, err: "network" }; });
   }
 
+  // probabilità storiche (2 anni di dati) di toccare gli obiettivi: docs/probs.json, creato da research/probs.py
+  var PROBS = null;
+  function loadProbs() {
+    if (PROBS) return Promise.resolve();
+    return fetch("probs.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { PROBS = j; }).catch(function () {});
+  }
+  function posProbs(p, price, buy) {
+    if (!PROBS || !PROBS.table) return null;
+    var entry = n(p.entry), sl0 = n(p.sl_initial);
+    if (entry === null || sl0 === null || entry === sl0) return null;
+    var risk = Math.abs(entry - sl0), d = buy ? 1 : -1;
+    var best = 0;
+    [n(p.best_price), price].forEach(function (x) { if (x !== null) best = Math.max(best, (x - entry) * d / risk); });
+    var locked = p.be_moved && n(p.sl) !== null && (n(p.sl) - entry) * d > 0;
+    var pb = locked || best >= PROBS.trail[0] ? "L" : String(PROBS.prog.filter(function (x) { return best >= x; }).length);
+    var left = p.exit_at ? (new Date(p.exit_at) - Date.now()) / 3600000 : 99;
+    var hb = PROBS.hrs.filter(function (x) { return left >= x; }).length;
+    var row = PROBS.table[p.pair + ":" + pb + "|" + hb];          // prima i casi dello stesso strumento
+    if (row) { row.same = true; return row; }
+    row = PROBS.table[pb + "|" + hb];
+    return row && row.n >= 30 ? row : null;
+  }
+
   function loadAll(manual) {
     if (loading) return Promise.resolve();
     loading = true;
     $("refreshBtn").classList.add("spinning");
-    return Promise.all(FILES.map(function (f) { return fetchJson(f); })).then(function (results) {
+    return Promise.all(FILES.map(function (f) { return fetchJson(f); }).concat([loadProbs()])).then(function (results) {
+      results = results.filter(function (r) { return r && r.name; });
       var networkFails = 0;
       results.forEach(function (res) {
         if (res.err === "network") {
@@ -177,36 +202,84 @@
     USDCAD: "ZUSDZCAD", USDJPY: "ZUSDZJPY", XAUUSD: "PAXGUSD" };
   var KRAKEN_Q = { EURUSD: "EURUSD", GBPUSD: "GBPUSD", EURGBP: "EURGBP", USDCHF: "USDCHF", AUDUSD: "AUDUSD",
     USDCAD: "USDCAD", USDJPY: "USDJPY", XAUUSD: "PAXGUSD" };
+  // strumenti che Kraken non ha: Dow Jones e argento dal "scanner" pubblico di TradingView,
+  // S&P 500 da Hyperliquid (contratto xyz:SP500). Tutti leggibili dal browser, senza chiave.
+  var TVSYM = { US30: "OANDA:US30USD", XAGUSD: "TVC:SILVER" };
+  var HLSYM = { US500: "xyz:SP500" };
+  // allinea la fonte in diretta al prezzo del bot (una volta per ogni nuovo prezzo del bot), poi la segue secondo per secondo
+  function setLive(p, src, mode) {
+    var lp = obj(obj(data.state.last_prices)[p]);
+    var botT = C.parseTime(lp.time), botPx = n(lp.price);
+    var o = LIVE_OFF[p];
+    if (botPx && botT && Date.now() - botT < 180000 && (!o || o.botT !== botT)) LIVE_OFF[p] = o = { botT: botT, bot: botPx, src: src };
+    if (!o) { if (mode === "ratio") return; LIVE[p] = { price: src, t: Date.now() }; return; }
+    LIVE[p] = { price: mode === "ratio" ? o.bot * src / o.src : src + (o.bot - o.src), t: Date.now() };
+  }
   function liveTick() {
     if (liveBusy || document.visibilityState === "hidden") return;
     var st = data.state;
-    var pairs = arr(st && st.open_positions).map(function (p) { return p.pair; })
-      .filter(function (p, i, a) { return KRAKEN[p] && a.indexOf(p) === i; });
-    if (!pairs.length) return;
+    var open = arr(st && st.open_positions).map(function (p) { return p.pair; }).filter(function (p, i, a) { return a.indexOf(p) === i; });
+    var kp = open.filter(function (p) { return KRAKEN[p]; });
+    var tp = open.filter(function (p) { return !KRAKEN[p] && TVSYM[p]; });
+    var hp = open.filter(function (p) { return !KRAKEN[p] && HLSYM[p]; });
+    if (!kp.length && !tp.length && !hp.length) return;
     liveBusy = true;
-    fetch("https://api.kraken.com/0/public/Ticker?pair=" + pairs.map(function (p) { return KRAKEN_Q[p]; }).join(","), { cache: "no-store" })
+    var jobs = [];
+    if (kp.length) jobs.push(fetch("https://api.kraken.com/0/public/Ticker?pair=" + kp.map(function (p) { return KRAKEN_Q[p]; }).join(","), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var res = obj(j && j.result);
-        pairs.forEach(function (p) {
+        kp.forEach(function (p) {
           var q = res[KRAKEN[p]];
           if (!q) return;
           var ask = +q.a[0], bid = +q.b[0], mid = (ask + bid) / 2;
           if (!(mid > 0) || (ask - bid) / mid > 0.0006) return;     // mercato sottile: non affidabile
-          var lp = obj(obj(st.last_prices)[p]);
-          var botT = C.parseTime(lp.time);
-          // allineamento alla fonte del bot quando il suo prezzo è fresco
-          // (calcolato una volta sola per ogni nuovo prezzo del bot, poi il prezzo segue Kraken secondo per secondo)
-          var o = LIVE_OFF[p];
-          if (n(lp.price) && botT && Date.now() - botT < 180000 && (!o || o.botT !== botT)) LIVE_OFF[p] = o = { off: n(lp.price) - mid, botT: botT };
-          LIVE[p] = { price: mid + (o ? o.off : 0), t: Date.now() };
+          setLive(p, mid, "offset");
         });
-        updateLiveNumbers();
-      })
-      .catch(function () {})
-      .then(function () { liveBusy = false; });
+      }).catch(function () {}));
+    if (tp.length) jobs.push(fetch("https://scanner.tradingview.com/global/scan", { method: "POST", cache: "no-store",
+        body: JSON.stringify({ symbols: { tickers: tp.map(function (p) { return TVSYM[p]; }) }, columns: ["close"] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        arr(j && j.data).forEach(function (row) {
+          var val = +(row.d && row.d[0]);
+          tp.forEach(function (p) { if (TVSYM[p] === row.s && val > 0) setLive(p, val, "offset"); });
+        });
+      }).catch(function () {}));
+    if (hp.length) jobs.push(fetch("https://api.hyperliquid.xyz/info", { method: "POST", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "allMids", dex: "xyz" }) })
+      .then(function (r) { return r.json(); })
+      .then(function (m) { hp.forEach(function (p) { var val = +obj(m)[HLSYM[p]]; if (val > 0) setLive(p, val, "offset"); }); })
+      .catch(function () {}));
+    Promise.all(jobs).then(function () { updateLiveNumbers(); liveBusy = false; });
   }
   function startLive() { if (!liveTimer) { liveTimer = setInterval(liveTick, 1000); liveTick(); } }
+  /* un numero che cambia lampeggia verde se sale, rosso se scende */
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function flash(el, txt, val) {
+    if (el.textContent === txt) return;
+    var prev = parseFloat(el.dataset.v);
+    el.textContent = txt;
+    if (val === null || isNaN(val)) return;
+    el.dataset.v = val;
+    if (isNaN(prev) || REDUCED) return;
+    el.classList.remove("tick-up", "tick-down");
+    void el.offsetWidth;
+    el.classList.add(val > prev ? "tick-up" : "tick-down");
+  }
+  /* il saldo del conto "conta" fino al valore all'apertura dell'app (una volta sola) */
+  var counted = false;
+  function countUp(el, to) {
+    if (counted || REDUCED || to === null) return;
+    counted = true;
+    var from = to - Math.max(3, Math.abs(to) * 0.04), t0 = performance.now(), dur = 1100;
+    el.dataset.counting = "1";
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = C.fmtEur(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step); else { delete el.dataset.counting; el.dataset.v = to; }
+    })(t0);
+  }
   /* aggiorna solo i numeri (senza ridisegnare la pagina) */
   function updateLiveNumbers() {
     var st = data.state;
@@ -218,17 +291,17 @@
       extra += (n(q.unrealized_eur) || 0) - (n(p.unrealized_eur) || 0);
       var eurTxt = C.fmtEur(n(q.unrealized_eur), { sign: true });
       document.querySelectorAll('[data-live-eur="' + p.id + '"]').forEach(function (el) {
-        el.textContent = eurTxt;
+        flash(el, eurTxt, n(q.unrealized_eur));
         el.classList.remove("pos", "neg");
         var c = cls(n(q.unrealized_eur)); if (c) el.classList.add(c);
       });
       document.querySelectorAll('[data-live-price="' + p.id + '"]').forEach(function (el) {
-        el.textContent = C.fmtPrice(q.last_price, p.pair);
+        flash(el, C.fmtPrice(q.last_price, p.pair), n(q.last_price));
       });
     });
     var eq = n(st.equity);
     var heroEl = document.querySelector(".hero .hero-value");
-    if (heroEl && eq !== null) heroEl.textContent = C.fmtEur(eq + extra);
+    if (heroEl && eq !== null && !heroEl.dataset.counting) flash(heroEl, C.fmtEur(eq + extra), eq + extra);
     var lbl = document.querySelector("[data-live-label]");
     if (lbl) lbl.textContent = "🔴 in diretta";
   }
@@ -303,7 +376,16 @@
     }
 
     // 1) il conto
-    html += '<div class="card hero">' +
+    var hr = new Date().getHours();
+    var hello = hr < 6 ? "Notte fonda, Drew" : hr < 13 ? "Buongiorno, Drew" : hr < 18 ? "Buon pomeriggio, Drew" : "Buonasera, Drew";
+    var candles = "", seed = Math.round(equity * 100) || 7;
+    for (var ci = 0; ci < 16; ci++) {
+      seed = (seed * 9301 + 49297) % 233280;
+      var hgt = 30 + Math.round(seed / 233280 * 70), upc = (seed % 3) !== 0;
+      candles += '<i class="' + (upc ? "u" : "d") + '" style="height:' + hgt + '%;animation-delay:' + (ci * 0.045).toFixed(2) + 's,' + (ci * 0.37).toFixed(2) + 's"></i>';
+    }
+    html += '<div class="card hero"><div class="hero-candles" aria-hidden="true">' + candles + "</div>" +
+      '<div class="hero-hello">' + hello + "</div>" +
       '<div class="hero-top"><span class="hero-label">Il tuo conto finto</span>' +
       '<span class="status ' + pill.cls + '">' + esc(pill.label) + "</span></div>" +
       '<div class="hero-value">' + C.fmtEur(equity) + "</div>" +
@@ -340,6 +422,7 @@
     // 5) andamento
     html += '<div class="card chart-card"><h3 class="card-title">Andamento del conto</h3><div class="chart-box" id="eqChart"></div></div>';
     box.innerHTML = html;
+    var hv = box.querySelector(".hero-value"); if (hv) { hv.dataset.v = equity; countUp(hv, equity); }
     drawEquityChart();
   }
 
@@ -454,8 +537,8 @@
     var ticks = [g.max - (g.max - g.min) * 0.08 / 1.16, (g.max + g.min) / 2, g.min + (g.max - g.min) * 0.08 / 1.16];
     var svg = '<svg viewBox="0 0 ' + w + " " + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Grafico">' +
       '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="' + (up ? "#1fd18b" : "#ff5468") + '" stop-opacity=".28"/>' +
-      '<stop offset="1" stop-color="' + (up ? "#1fd18b" : "#ff5468") + '" stop-opacity="0"/></linearGradient></defs>';
+      '<stop offset="0" stop-color="' + (up ? "#45dba3" : "#ff6f86") + '" stop-opacity=".28"/>' +
+      '<stop offset="1" stop-color="' + (up ? "#45dba3" : "#ff6f86") + '" stop-opacity="0"/></linearGradient></defs>';
     ticks.forEach(function (tv) {
       var y = g.sy(tv).toFixed(1);
       svg += '<line class="chart-grid" x1="' + pad.l + '" x2="' + (w - pad.r + 4) + '" y1="' + y + '" y2="' + y + '"/>' +
@@ -466,9 +549,10 @@
       svg += '<line x1="' + pad.l + '" x2="' + (w - pad.r) + '" y1="' + ry + '" y2="' + ry + '" stroke="#aab2c5" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 4"/>';
     }
     svg += '<path d="' + g.area + '" fill="url(#' + gid + ')"/>' +
-      '<path d="' + g.path + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      '<path class="chart-line" pathLength="1" d="' + g.path + '" fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
     var lx = g.xs[g.xs.length - 1], ly = g.ys[g.ys.length - 1];
-    svg += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4" fill="' + color + '" stroke="#131823" stroke-width="2"/>';
+    svg += '<circle class="chart-ping" cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4" fill="' + color + '"/>' +
+      '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4" fill="' + color + '" stroke="#1f1b3b" stroke-width="2"/>';
     var d0 = new Date(vals[0].x), d1 = new Date(vals[vals.length - 1].x);
     var shortFmt = function (d) {
       try { return d.toLocaleDateString("it-IT", { day: "2-digit", month: "short" }); } catch (e) { return d.toISOString().slice(5, 10); }
@@ -547,89 +631,83 @@
   }
 
   function positionCard(p) {
-    var pair = p.pair, buy = String(p.side).toUpperCase() === "BUY";
-    var entry = n(p.entry), sl = n(p.sl), tp = n(p.tp);
+    var pair = p.pair, buy = String(p.side).toUpperCase() === "BUY", d = buy ? 1 : -1;
+    var entry = n(p.entry), sl = n(p.sl), sl0 = n(p.sl_initial);
     var price = n(p.last_price);
     if (price === null) price = lastPrice(pair);
-    var pv = n(p.pip_value_eur), pip = C.pipSize(pair);
+    var pv = n(p.pip_value_eur), pip = C.pipSize(pair), unit = C.unitName(pair);
     var eur = n(p.unrealized_eur);
-    if (eur === null && price !== null && entry !== null && pv !== null) eur = (price - entry) / pip * (buy ? 1 : -1) * pv;
-    var win = tp !== null && entry !== null && pv !== null ? Math.abs(tp - entry) / pip * pv : null;
-    var loss = n(p.risk_eur);
-    var f = C.slTpFraction(price, sl, tp);
-    var fe = C.slTpFraction(entry, sl, tp);
-    var bet = buy ? "che salga" : "che scenda";
-
-    var h = '<div class="card pos-card">' +
-      '<div class="pos-head"><div><div class="pos-pair">' + esc(C.fmtPair(pair)) +
-      '<span class="side ' + (buy ? "buy" : "sell") + '">' + (buy ? "COMPRA" : "VENDI") + "</span></div>" +
-      '<div class="pos-meta">aperta ' + esc(C.timeAgo(p.opened_at)) + " · scommette " + bet + "</div></div>" +
-      '<div class="pos-pnl"><div class="pos-pnl-label" data-live-label>adesso</div><div class="big ' + cls(eur) + '" data-live-eur="' + esc(p.id) + '">' + C.fmtEur(eur, { sign: true }) + "</div></div></div>";
-
-    // i tre finali possibili, in parole semplici
-    var tgs = arr(p.targets);
+    if (eur === null && price !== null && entry !== null && pv !== null) eur = (price - entry) / pip * d * pv;
     var lots0 = n(p.lots_initial) || n(p.lots);
-    var pvFull = pv !== null && n(p.lots) ? pv / n(p.lots) * lots0 : pv;   // valore di 1 pip sull'operazione intera
-    // quanti lotti chiude davvero ogni obiettivo (come fa il bot: passi da 0,01; l'ultimo chiude tutto il resto)
-    var step = p.studio ? 0.0001 : 0.01, rest = lots0, cum = 0;
-    var parts = tgs.map(function (tg, k) {
-      var c = k === tgs.length - 1 ? rest : Math.round(lots0 * n(tg.frac) / step) * step;
-      if (c > rest + 1e-9) c = 0;
-      c = Math.round(c * 10000) / 10000; rest = Math.round((rest - c) * 10000) / 10000;
-      return c;
-    });
-    var dirWord = buy ? "sale" : "scende", backWord = buy ? "scende" : "sale";
-    function pipsTo(x) { return price !== null && x !== null ? Math.max(0, Math.round(Math.abs(x - price) / pip)) : null; }
-    function shareTxt(c) { return c >= lots0 - 1e-9 ? "tutto quello che resta" : (Math.abs(c * 2 - lots0) < 1e-9 ? "metà posizione" : Math.round(c / lots0 * 100) + "% della posizione"); }
-    var steps = [], first = true;
-    tgs.forEach(function (tg, k) {
-      var c = parts[k];
-      if (!c && !tg.done) return;
-      var g = pvFull !== null && lots0 ? Math.abs(n(tg.price) - entry) / pip * pvFull * c / lots0 : null;
-      if (g !== null) cum += g;
-      if (tg.done) {
-        steps.push('<div class="oc good done"><span>✅ <b>Fatto:</b> il prezzo è arrivato a ' + C.fmtPrice(n(tg.price), pair) + " e ha chiuso " + shareTxt(c) + "</span><b>" + C.fmtEur(g, { sign: true }) + " incassati</b></div>");
-        return;
-      }
-      var miss = pipsTo(n(tg.price));
-      steps.push('<div class="oc good"><span>🎯 ' + (first ? "Se " : "Se poi ") + dirWord +
-        " a <b>" + C.fmtPrice(n(tg.price), pair) + "</b>" + (miss !== null ? ' <small class="muted">(mancano ' + miss + " pip)</small>" : "") +
-        "<br>chiude " + shareTxt(c) + " e incassi " + C.fmtEur(g, { sign: true }) +
-        (first && !p.be_moved ? "<br><small class=\"muted\">da lì lo stop va al prezzo di entrata: il resto non può più perdere</small>" : "") +
-        (cum - (g || 0) < 0.005 ? "" : '<br><small class="muted">in tasca in totale: ' + C.fmtEur(cum, { sign: true }) + "</small>") + "</span></div>");
-      first = false;
-    });
-    if (!tgs.length) steps.push('<div class="oc good"><span>🎯 Se ' + dirWord + " a <b>" + C.fmtPrice(tp, pair) + "</b>, chiude tutto</span><b>" + C.fmtEur(win, { sign: true }) + "</b></div>");
-    var lockedEur = null;
-    if (p.be_moved && sl !== null && entry !== null && pv !== null) {
-      var lockPips = (sl - entry) / pip * (buy ? 1 : -1);
-      if (lockPips > 0.05) lockedEur = (n(p.realized_eur) || 0) + lockPips * pv;
-    }
-    var trailTxt = p.trail && !p.be_moved ? '<div class="oc"><span>🔒 Quando il guadagno arriva a ' + C.fmtEur(pvFull !== null && n(p.sl_initial) !== null ? Math.abs(entry - n(p.sl_initial)) / pip * pvFull * n(p.trail[0]) : null) +
-      " lo stop comincia a <b>seguire il prezzo</b>: se poi torna indietro, chiude tenendosi buona parte del guadagno</span></div>" : "";
-    var stopHtml = lockedEur !== null
-      ? '<div class="oc good"><span>🔒 <b>Guadagno bloccato.</b> Lo stop segue il prezzo ed è a ' + C.fmtPrice(sl, pair) + (pipsTo(sl) !== null ? ' <small class="muted">(' + pipsTo(sl) + " pip da qui)</small>" : "") +
-        ": se ci torna, chiude e ti restano almeno</span><b>" + C.fmtEur(lockedEur, { sign: true }) + "</b></div>"
-      : p.be_moved
-      ? '<div class="oc"><span>🛡️ Se torna al prezzo di entrata (' + C.fmtPrice(sl, pair) + "), chiude il resto a zero: <b>non perdi niente</b> di quanto già incassato</span><b>" + C.fmtEur(n(p.realized_eur) || 0, { sign: true }) + " già in tasca</b></div>"
-      : '<div class="oc bad"><span>🛑 Se invece ' + backWord + " a <b>" + C.fmtPrice(sl, pair) + "</b>" + (pipsTo(sl) !== null ? ' <small class="muted">(mancano ' + pipsTo(sl) + " pip)</small>" : "") + "<br>chiude tutto in perdita</span><b>" + C.fmtEur(loss !== null ? -loss : null, { sign: true }) + "</b></div>";
-    stopHtml += trailTxt;
-    h += '<div class="outcomes"><div class="oc-title">Come si chiude</div>' +
-      '<div class="muted oc-note">Il numero grande in alto è quanto guadagni o perdi <b>se chiudesse adesso</b>. Sotto, cosa succede dopo:</div>' +
-      steps.join("") + stopHtml +
-      (p.exit_at ? '<div class="oc"><span>⏰ Alle ' + esc(C.fmtTime(p.exit_at)) + " chiude da sola quello che è rimasto, al prezzo di quel momento</span></div>" : "") +
-      "</div>";
+    var pvFull = pv !== null && n(p.lots) ? pv / n(p.lots) * lots0 : pv;
+    var good = buy ? "sale" : "scende", bad = buy ? "scende" : "sale";
+    var realized = n(p.realized_eur) || 0;
+    function eurAt(x) { return x === null || pv === null ? null : realized + (x - entry) / pip * d * pv; }
+    function dist(x) { return price !== null && x !== null ? Math.max(0, Math.round(Math.abs(x - price) / pip)) : null; }
+    var tgs = arr(p.targets);
+    var lockAt = p.trail && sl0 !== null && entry !== null ? entry + d * Math.abs(entry - sl0) * n(p.trail[0]) : null;
+    var slProfit = sl !== null && entry !== null ? (sl - entry) * d : null;
+    var safe = slProfit !== null && slProfit > 1e-9 ? eurAt(sl) : null;          // € sicuri se lo stop è in guadagno
+    var atEntry = slProfit !== null && Math.abs(slProfit) <= 1e-9;
+    var worst = safe !== null ? safe : atEntry ? realized : eurAt(sl);
+    var pr = posProbs(p, price, buy);
 
-    if (f !== null) {
-      h += '<div class="track"><div class="track-bar">' +
-        (fe !== null ? '<div class="track-entry" style="left:' + (fe * 100).toFixed(1) + '%"></div>' : "") +
-        '<div class="track-dot ' + cls(eur) + '" style="left:' + (f * 100).toFixed(1) + '%"></div></div>' +
-        '<div class="track-labels"><span class="sl">stop</span><span class="muted">prezzo ora <span data-live-price="' + esc(p.id) + '">' + C.fmtPrice(price, pair) + "</span>" +
-        '</span><span class="tp">ultimo obiettivo</span></div></div>';
+    var h = '<div class="card pc">' +
+      '<div class="pc-top"><div><div class="pc-name">' + esc(C.fmtPair(pair)) + "</div>" +
+      '<div class="pc-sub"><span class="chip ' + (buy ? "up" : "down") + '">' + (buy ? "▲ punta al rialzo" : "▼ punta al ribasso") + "</span>" +
+      '<span class="muted">aperta ' + esc(C.timeAgo(p.opened_at)) + "</span></div></div>" +
+      '<div class="pc-now"><div class="pc-now-l">se chiudesse ora</div><div class="pc-now-v ' + cls(eur) + '" data-live-eur="' + esc(p.id) + '">' + C.fmtEur(eur, { sign: true }) + "</div></div></div>";
+
+    // barra: perdita massima ← entrata → guadagno bloccato
+    var right = safe !== null ? Math.max(n(p.best_price) || price, price) + d * Math.abs(entry - sl0) * 0.5
+      : lockAt !== null ? lockAt : (tgs.length ? n(tgs[tgs.length - 1].price) : n(p.tp));
+    var lo = Math.min(sl, right), hi = Math.max(sl, right);
+    function pos(x) { return x === null || hi === lo ? null : Math.max(0, Math.min(1, (x - lo) / (hi - lo))) * 100; }
+    function at(x) { var v = pos(x); return v === null ? null : (buy ? v : 100 - v); }
+    var fNow = at(price), fEntry = at(entry);
+    h += '<div class="pc-bar"><div class="pc-track">' +
+      (fEntry !== null ? '<div class="pc-split" style="left:' + fEntry.toFixed(1) + '%"></div><div class="pc-tick" style="left:' + fEntry.toFixed(1) + '%"><span>entrata</span></div>' : "") +
+      (fNow !== null ? '<div class="pc-dot ' + cls(eur) + '" style="left:' + fNow.toFixed(1) + '%"><span>ora <b data-live-price="' + esc(p.id) + '">' + C.fmtPrice(price, pair) + "</b></span></div>" : "") +
+      '</div><div class="pc-ends"><span class="' + (worst !== null && worst >= 0 ? "pos" : "neg") + '">' + (safe !== null || atEntry ? "🛡️ minimo " : "🛑 ") + C.fmtEur(worst, { sign: true }) + "</span>" +
+      '<span class="pos">' + (safe !== null ? "↗ può crescere ancora" : lockAt !== null ? "🔒 " + C.fmtEur(eurAt(lockAt), { sign: true }) : "🎯") + "</span></div></div>";
+
+    // tre frasi semplici
+    var rows = [];
+    if (safe !== null) {
+      rows.push(['ok', '🔒', "<b>Guadagno già al sicuro: almeno " + C.fmtEur(safe, { sign: true }) + ".</b> Lo stop segue il prezzo: se " + good + " ancora guadagni di più, se torna indietro chiude con questo guadagno."]);
+    } else {
+      rows.push(['bad', '🛑', "<b>Il peggio che può succedere: " + C.fmtEur(worst, { sign: true }) + ".</b> Succede se il prezzo " + bad + " fino a " + C.fmtPrice(sl, pair) +
+        (dist(sl) !== null ? " (mancano " + dist(sl) + " " + unit + ")" : "") + "."]);
+      if (atEntry) rows[0] = ['ok', '🛡️', "<b>Non può più andare in perdita.</b> Se il prezzo torna a " + C.fmtPrice(sl, pair) + " chiude" + (realized ? " e ti restano " + C.fmtEur(realized, { sign: true }) : " a zero") + "."];
+      if (lockAt !== null && !tgs.length) {
+        rows.push(['ok', '🔒', "<b>Se " + good + " fino a " + C.fmtPrice(lockAt, pair) + "</b>" + (dist(lockAt) !== null ? " (mancano " + dist(lockAt) + " " + unit + ")" : "") +
+          ", il guadagno di almeno " + C.fmtEur(eurAt(entry + d * Math.abs(entry - sl0) * (n(p.trail[0]) - n(p.trail[1]))), { sign: true }) + " diventa sicuro. Poi la lascio correre senza limite."]);
+      }
     }
-    if (p.reason) {
-      h += '<div class="pos-reason"><b>Perché l\'ho aperta:</b> ' + esc(p.reason) + "</div>";
+    tgs.forEach(function (tg, k) {       // posizioni aperte con le regole vecchie (obiettivi fissi)
+      var g = eurAt(n(tg.price)) - realized;
+      rows.push([tg.done ? 'ok' : '', tg.done ? '✅' : '🎯', tg.done ? "Obiettivo " + (k + 1) + " preso: incassata una parte." :
+        "Obiettivo " + (k + 1) + ": se " + good + " fino a " + C.fmtPrice(n(tg.price), pair) + " incassa una parte (fino a " + C.fmtEur(g, { sign: true }) + " sull'intera posizione)."]);
+    });
+    if (p.exit_at) rows.push(['', '⏰', "Alle <b>" + esc(C.fmtTime(p.exit_at)) + "</b> si chiude da sola, comunque vada."]);
+    h += '<div class="pc-rows">' + rows.map(function (r) {
+      return '<div class="pc-row ' + r[0] + '"><span class="pc-ic">' + r[1] + "</span><span>" + r[2] + "</span></div>";
+    }).join("") + "</div>";
+
+    // probabilità in parole semplici
+    if (pr) {
+      var w10 = Math.round(pr.win * 10);
+      var dots = "";
+      for (var i = 0; i < 10; i++) dots += '<i class="' + (i < w10 ? "w" : "l") + '"></i>';
+      var bigTxt = pr.big >= 0.095 ? Math.round(pr.big * 10) + " su 10" : pr.big >= 0.005 ? "circa 1 su " + Math.round(1 / pr.big) : "quasi nessuna";
+      h += '<div class="pc-odds"><div class="pc-odds-t">Com\'è andata in passato</div>' +
+        '<div class="pc-dots">' + dots + "</div>" +
+        "<div>Su <b>10 operazioni</b> in una situazione come questa, <b class=\"pos\">" + w10 + " sono finite in guadagno</b>" +
+        (w10 < 10 ? " e " + (10 - w10) + " in perdita" : "") + ".</div>" +
+        '<div class="muted small">Grandi vincite (oltre ' + C.fmtEur(n(p.risk_eur) !== null ? n(p.risk_eur) * 2 : null) + "): " + bigTxt +
+        ". Calcolato su " + pr.n.toLocaleString("it-IT") + " casi " + (pr.same ? "di " + esc(C.fmtPair(pair)) : "simili") + " negli ultimi 2 anni, con lo stesso guadagno già fatto e le stesse ore che mancano alla chiusura. È una stima, non una promessa.</div></div>";
     }
+    if (p.reason) h += '<details class="pc-why"><summary>Perché l\'ho aperta</summary><div>' + esc(p.reason) + "</div></details>";
     return h + "</div>";
   }
   function cell(k, v) { return "<div><span>" + esc(k) + "</span><b>" + v + "</b></div>"; }
@@ -1155,7 +1233,11 @@
   function showTab(name, noHash) {
     if (!document.getElementById("tab-" + name)) name = "conto";
     currentTab = name;
-    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (s) { s.hidden = s.getAttribute("data-tab") !== name; });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (s) {
+      var show = s.getAttribute("data-tab") === name;
+      if (show && s.hidden) { s.classList.remove("tab-enter"); void s.offsetWidth; s.classList.add("tab-enter"); }
+      s.hidden = !show;
+    });
     Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === name); });
     if (!noHash) { try { history.replaceState(null, "", location.pathname + location.search + "#" + name); } catch (e) { /* ignora */ } }
     window.scrollTo(0, 0);
