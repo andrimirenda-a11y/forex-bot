@@ -7,6 +7,7 @@
 5. si autovaluta e manda il report settimanale
 6. resta in ascolto dei comandi Telegram per qualche minuto, poi salva tutto
 """
+import json
 import math
 from pathlib import Path
 import os
@@ -69,6 +70,27 @@ def default_state(settings):
         "last_error_notice": None, "last_calibration_seen": None,
     }
 
+
+
+def locked_eur(pos):
+    """Euro sicuri se lo stop (spostato in guadagno) venisse toccato adesso; None se lo stop non è in guadagno."""
+    d = 1 if pos["side"] == "BUY" else -1
+    gap = (pos["sl"] - pos["entry"]) * d
+    if gap <= 0:
+        return None
+    pip = PAIRS[pos["pair"]]["pip"]
+    return round(pos.get("realized_eur", 0.0) + gap / pip * pos["pip_value_eur"], 2)
+
+
+def entry_probs(pos):
+    """Probabilità storiche all'apertura (docs/probs.json, creato da research/probs.py)."""
+    try:
+        tab = json.loads((Path(__file__).resolve().parent.parent / "docs" / "probs.json").read_text())
+        left = (pd.Timestamp(pos["exit_at"]) - pd.Timestamp(pos["opened_at"])).total_seconds() / 3600
+        hb = sum(left >= h for h in tab["hrs"])
+        return tab["table"].get(f"{pos['pair']}:0|{hb}") or tab["table"].get(f"0|{hb}")
+    except Exception:
+        return None
 
 class Bot:
     def __init__(self):
@@ -283,7 +305,16 @@ class Bot:
         if not self.state["open_positions"]:
             return
         seen = {p["id"]: len(p.get("partials", [])) for p in self.state["open_positions"]}
+        was_locked = {p["id"] for p in self.state["open_positions"] if locked_eur(p) is not None}
         closed = broker.manage(self.state, self.m15, self.rates, self.now)
+        for p in self.state["open_positions"]:
+            lk = locked_eur(p)
+            if lk is not None and p["id"] not in was_locked:
+                self.log(f"{p['pair']}: guadagno bloccato ({lk:+.2f} €)")
+                if self.settings.get("notifiche_chiusura", True):
+                    self.tell(f"🔒 <b>{label(p['pair'])}: guadagno bloccato</b>\n"
+                              f"Lo stop ora segue il prezzo: anche se torna indietro, almeno <b>{signed_eur(lk)}</b> sono al sicuro.\n"
+                              "Se continua ad andare bene, lo lascio correre.")
         for p in self.state["open_positions"]:
             for part in p.get("partials", [])[seen.get(p["id"], 0):]:
                 n_done = p["partials"].index(part) + 1
@@ -557,18 +588,29 @@ class Bot:
             *([f"🎯 Obiettivo {k + 1}: <b>{px(pair, tg['price'])}</b> → incassa 1/3 "
                f"(+{eur(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'])})"
                for k, tg in enumerate(pos.get("targets", []))]
-              or [f"Take profit: <b>{px(pair, pos['tp'])}</b>  ({tp_pips:.1f} {unit(pair)})"]),
+              or ([f"🎯 Nessun obiettivo fisso: la lascio correre finché sale" + ("" if buy else " (cioè finché il prezzo scende)"),
+                   f"🔒 Se arriva a <b>{px(pair, pos['entry'] + (1 if buy else -1) * pos['trail'][0] * abs(pos['entry'] - pos['sl_initial']))}</b> "
+                   f"(+{eur(pos['risk_eur'] * pos['trail'][0])}) lo stop comincia a seguire il prezzo: "
+                   f"da lì almeno +{eur(pos['risk_eur'] * (pos['trail'][0] - pos['trail'][1]))} sono al sicuro"]
+                  if pos.get("trail") else
+                  [f"Take profit: <b>{px(pair, pos['tp'])}</b>  ({tp_pips:.1f} {unit(pair)})"])),
             *(["   dopo il 1° obiettivo lo stop va a pareggio: da lì in poi non può più perdere"] if pos.get("targets") else []),
             "",
             f"Lotti: <b>{pos['lots']:.2f}</b>  ·  1 {'punto' if unit(pair) == 'punti' else 'pip'} = {eur(pos['pip_value_eur'])}",
             f"Se tocca lo stop: <b>-{eur(pos['risk_eur'])}</b> ({pos['risk_eur'] / eq * 100:.1f}% del conto)",
-            f"Se arriva a tutti gli obiettivi: <b>+{eur(sum(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'] for tg in pos.get('targets', [])) or gain)}</b>",
+            *([] if pos.get("trail") and not pos.get("targets") else
+              [f"Se arriva a tutti gli obiettivi: <b>+{eur(sum(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'] for tg in pos.get('targets', [])) or gain)}</b>"]),
             f"Margine bloccato (leva 1:{leverage_for(pair, self.settings['leva']):g}): {eur(pos['margin_eur'])}",
             "",
             f"📈 {pos['reason']}",
         ]
         if test:
-            lines.append(f"⏰ Se non tocca stop o target, la chiudo da solo alle {rome(pos['exit_at'])} (ora italiana).")
+            lines.append(f"⏰ Se lo stop non la ferma prima, la chiudo da solo alle {rome(pos['exit_at'])} (ora italiana).")
+            pr = entry_probs(pos)
+            if pr:
+                lines.append(f"📊 Probabilità (storico 2 anni): finisce in guadagno {pr['win'] * 100:.0f}% · "
+                             f"arriva a bloccare il guadagno {pr['lock'] * 100:.0f}% · "
+                             f"vincita grande (oltre 2 volte il rischio) {pr['big'] * 100:.0f}%")
         else:
             lines.append(f"⏱ Valido {SIGNAL_VALID_MINUTES} min: se il prezzo è già oltre "
                          f"{px(pair, pos['entry'] + (1 if buy else -1) * 0.3 * abs(pos['entry'] - pos['sl']))}, non entrare.")
