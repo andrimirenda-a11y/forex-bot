@@ -1,125 +1,65 @@
 {
- "balance": 282.3,
- "equity": 286.83,
- "margin_used": 57.42,
+ "balance": 287.0,
+ "equity": 287.0,
+ "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-01T20:11:25Z",
- "open_positions": [
-  {
-   "id": "US500-20261201T1100",
-   "pair": "US500",
-   "side": "BUY",
-   "entry": 7376.845,
-   "signal_price": 7376.545,
-   "sl": 7341.172,
-   "tp": 7519.537,
-   "sl_initial": 7341.172,
-   "lots": 0.17,
-   "risk_eur": 5.51,
-   "pip_value_eur": 0.1557,
-   "margin_eur": 57.42,
-   "opened_at": "2026-12-01T11:00:50Z",
-   "last_check": "2026-12-01T19:45:00Z",
-   "score": 50,
-   "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; se non tocca stop o obiettivo, si chiude da sola in serata.",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 7406.123,
-   "unrealized_eur": 4.53,
-   "unrealized_pips": 29.0,
-   "lots_initial": 0.17,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "targets": [
-    {
-     "r": 1.5,
-     "frac": 0.3333333333333333,
-     "price": 7430.3545,
-     "done": false
-    },
-    {
-     "r": 2.5,
-     "frac": 0.3333333333333333,
-     "price": 7466.0275,
-     "done": false
-    },
-    {
-     "r": 4.0,
-     "frac": 0.3333333333333333,
-     "price": 7519.537,
-     "done": false
-    }
-   ],
-   "be_after_target": true,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "strategy": "prova",
-   "exit_at": "2026-12-01T20:00:00Z",
-   "ctx": {
-    "pair": "US500",
-    "weekday": 1,
-    "hour": 11,
-    "width": 0.213,
-    "strength": 0.069
-   },
-   "best_price": 7411.958
-  }
- ],
+ "last_run": "2026-12-01T20:15:23Z",
+ "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.08641,
-   "time": "2026-12-01T20:11:20Z",
+   "price": 1.08645,
+   "time": "2026-12-01T20:15:19Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.30181,
-   "time": "2026-12-01T20:11:21Z",
+   "price": 1.30186,
+   "time": "2026-12-01T20:15:19Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.83454,
-   "time": "2026-12-01T20:11:21Z",
+   "price": 0.834535,
+   "time": "2026-12-01T20:15:19Z",
    "live": true
   },
   "USDJPY": {
-   "price": 160.795,
-   "time": "2026-12-01T20:11:21Z",
+   "price": 160.796,
+   "time": "2026-12-01T20:15:20Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.84664,
-   "time": "2026-12-01T20:11:22Z",
+   "price": 0.84668,
+   "time": "2026-12-01T20:15:20Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.662945,
-   "time": "2026-12-01T20:11:22Z",
+   "price": 0.66299,
+   "time": "2026-12-01T20:15:20Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.427465,
-   "time": "2026-12-01T20:11:23Z",
+   "price": 1.427605,
+   "time": "2026-12-01T20:15:20Z",
    "live": true
   },
   "US500": {
-   "price": 7406.123,
-   "time": "2026-12-01T19:45:00Z"
+   "price": 7407.65,
+   "time": "2026-12-01T20:15:22Z",
+   "live": true
   },
   "US30": {
-   "price": 50948.215,
-   "time": "2026-12-01T19:45:00Z"
+   "price": 50988.0,
+   "time": "2026-12-01T20:15:23Z",
+   "live": true
   },
   "XAUUSD": {
-   "price": 3618.91,
-   "time": "2026-12-01T20:11:24Z",
+   "price": 3614.935,
+   "time": "2026-12-01T20:15:20Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 43.37155,
-   "time": "2026-12-01T20:11:24Z",
+   "price": 43.31955,
+   "time": "2026-12-01T20:15:22Z",
    "live": true
   }
  },
@@ -144,7 +84,7 @@
  "last_weekly_report": "2026-11-29T17:01:00Z",
  "last_error_notice": "2026-11-23T08:17:32Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Ha 1 operazione aperta (S&P 500): in questo momento +4,53 €.",
+ "status_line": "Sta provando la strategia «Breakout di Londra (in prova)» con soldi finti su EUR/USD, GBP/USD, EUR/GBP, USD/JPY, USD/CHF, AUD/USD, USD/CAD, Oro, Argento, S&P 500, Dow Jones. Cerca occasioni ogni mattina tra le 9 e le 15 italiane (mercato di Londra).",
  "market_open": true,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
