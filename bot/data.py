@@ -157,8 +157,41 @@ LIVE_SYMBOLS = {"EURUSD": ("EUR", "USD"), "GBPUSD": ("GBP", "USD"), "EURGBP": ("
 _live_fail_until: dict[str, float] = {}
 
 
+# indici: non sono su Swissquote. Dow Jones dallo scanner pubblico di TradingView (OANDA:US30USD),
+# S&P 500 da Hyperliquid (contratto xyz:SP500, ~stesso livello dell'indice).
+ALT_LIVE = {"US30": ("tv", "OANDA:US30USD"), "US500": ("hl", "xyz:SP500")}
+
+
+def _alt_quote(pair: str) -> tuple[float, pd.Timestamp] | None:
+    kind, sym = ALT_LIVE[pair]
+    if kind == "tv":
+        r = requests.post("https://scanner.tradingview.com/global/scan", timeout=6,
+                          json={"symbols": {"tickers": [sym]}, "columns": ["close"]},
+                          headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        rows = [d for d in r.json().get("data", []) if d.get("s") == sym]
+        val = float(rows[0]["d"][0]) if rows else 0.0
+    else:
+        r = requests.post("https://api.hyperliquid.xyz/info", timeout=6,
+                          json={"type": "allMids", "dex": "xyz"})
+        r.raise_for_status()
+        val = float(r.json().get(sym) or 0)
+    if not val > 0:
+        raise ValueError("nessun prezzo")
+    return val, pd.Timestamp.now(tz="UTC")
+
+
 def live_quote(pair: str) -> tuple[float, pd.Timestamp] | None:
     """(prezzo medio bid/ask, ora UTC) oppure None se non disponibile."""
+    if pair in ALT_LIVE:
+        if time.time() < _live_fail_until.get(pair, 0):
+            return None
+        try:
+            return _alt_quote(pair)
+        except Exception as e:  # noqa: BLE001
+            print("prezzo live non disponibile per", pair, e)
+            _live_fail_until[pair] = time.time() + 300
+            return None
     sym = LIVE_SYMBOLS.get(pair)
     if not sym or time.time() < _live_fail_until.get(pair, 0):
         return None
