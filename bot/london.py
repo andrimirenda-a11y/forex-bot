@@ -27,6 +27,9 @@ TP_R = 20.0         # nessun obiettivo fisso: tetto di sicurezza lontanissimo, i
 # contro 3 obiettivi 1,5/2,5/4R + stop che segue: +69.6R / +91.1R / 17.8R.
 TARGETS = []
 TRAIL = (1.5, 1.0)
+SMALL_DAY, RISK_SMALL, RISK_BIG = 1.0, 1.3, 0.7
+# range della notte stretto rispetto al movimento medio: la rottura ha più strada davanti -> rischio x1,2; largo -> x0,8
+NARROW, WIDE, RISK_NARROW, RISK_WIDE = 0.25, 0.40, 1.2, 0.8
 NAME = "Breakout di Londra (in prova)"
 
 
@@ -41,7 +44,12 @@ def build(h1: pd.DataFrame, params: dict | None = None) -> pd.DataFrame:
     datr = dtr.rolling(14).mean().shift(1)
     dtrend = np.sign(d["close"] - d["close"].rolling(20).mean()).shift(1)
     dstrength = ((d["close"] - d["close"].rolling(20).mean()).abs() / dtr.rolling(14).mean()).shift(1)
+    # idea nuova: dopo una giornata "piccola" (ieri si è mosso meno del solito) la rottura di Londra è più affidabile
+    # -> rischio x1,3; dopo una giornata grande -> x0,7 (in media il rischio resta lo stesso).
+    # Sui 2 anni: prova +71,4R -> +83,4R, verifica +85,8R -> +105,8R, calo uguale (22,6R -> 22,5R); regge con soglie 0,8-1,2.
+    prev_small = ((d["high"] - d["low"]) < SMALL_DAY * dtr.rolling(14).mean()).shift(1)
     key = df.index.floor("1D")
+    df["risk_mult"] = np.where(prev_small.reindex(key).fillna(False).values.astype(bool), RISK_SMALL, RISK_BIG)
     df["datr"] = datr.reindex(key).values
     df["dtrend"] = dtrend.reindex(key).values
     df["dstrength"] = dstrength.reindex(key).values   # forza del trend in "giorni di movimento medio"
@@ -65,6 +73,8 @@ def build(h1: pd.DataFrame, params: dict | None = None) -> pd.DataFrame:
     first = (s != 0) & (cum == 1)
     width = df["range_hi"] - df["range_lo"]
     ok_w = (df["datr"] > 0) & (width <= WMAX * df["datr"])
+    wr = width / df["datr"]
+    df["risk_mult"] = df["risk_mult"] * np.where(wr < NARROW, RISK_NARROW, np.where(wr > WIDE, RISK_WIDE, 1.0))
     sig = np.where(first & ok_w & (s == df["dtrend"]), s, 0)
     df["signal"] = sig.astype(int)
     df["entry"] = df["close"]
