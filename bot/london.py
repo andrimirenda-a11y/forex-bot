@@ -17,6 +17,8 @@ NON è un vantaggio dimostrato: per questo gira solo sul conto virtuale.
 import numpy as np
 import pandas as pd
 
+from .config import PAIRS
+
 TZ = "Europe/London"
 RANGE_START, RANGE_END, TRADE_END, EXIT_HOUR = 0, 7, 13, 20
 WMAX = 0.5
@@ -27,10 +29,10 @@ TP_R = 20.0         # nessun obiettivo fisso: tetto di sicurezza lontanissimo, i
 # contro 3 obiettivi 1,5/2,5/4R + stop che segue: +69.6R / +91.1R / 17.8R.
 TARGETS = []
 TRAIL = (1.5, 1.0)
-# Strumenti su cui la strategia apre davvero sul conto. Su 8 anni (2018-2026, Dukascopy):
-# indici US500+US30 +149R, in guadagno 8 anni su 9, calo max 28R; valute -153R (in perdita 7 anni su 9),
-# metalli -53R. Le altre restano "di studio": seguite sulla carta per vedere se cambiano.
-LIVE_PAIRS = {"US500", "US30"}
+# Strumenti su cui la strategia apre davvero sul conto. Su 8 anni (2018-2026, Dukascopy) solo gli indici
+# sono stati in guadagno con costanza (US500+US30 +149R; valute -153R, metalli -53R), ma Drew ha scelto
+# di tenere aperte anche valute e metalli finché il conto è finto, per vederle dal vivo.
+LIVE_PAIRS = set(PAIRS)
 SMALL_DAY, RISK_SMALL, RISK_BIG = 1.0, 1.3, 0.7
 # range della notte stretto rispetto al movimento medio: la rottura ha più strada davanti -> rischio x1,2; largo -> x0,8
 NARROW, WIDE, RISK_NARROW, RISK_WIDE = 0.25, 0.40, 1.2, 0.8
