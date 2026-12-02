@@ -29,7 +29,11 @@ jobs:
           from bot.config import PAIRS
           os.makedirs("research", exist_ok=True)
           now = datetime.now(timezone.utc)
-          for pair, info in PAIRS.items():
+          from concurrent.futures import ThreadPoolExecutor
+          def one(item):
+              pair, info = item
+              if os.path.exists(f"research/h1L_{pair}.csv.gz"):
+                  return f"{pair} già scaricato"
               sym = info["yahoo"][5:] if info["yahoo"].startswith("duka:") else pair
               parts, missing = [], []
               for y in range(2018, now.year + 1):
@@ -38,18 +42,21 @@ jobs:
                           break
                       try:
                           df = duka.month_h1(sym, y, m, now)
-                      except Exception as e:
+                      except Exception:
                           df = None
                       if df is None or df.empty:
                           missing.append(f"{y}-{m:02d}")
                       else:
                           parts.append(df)
               if not parts:
-                  print(pair, "nessun dato", flush=True); continue
+                  return f"{pair} nessun dato"
               df = pd.concat(parts).sort_index()
               df = df[~df.index.duplicated()][["open", "high", "low", "close"]].round(6)
               df.to_csv(f"research/h1L_{pair}.csv.gz", compression="gzip")
-              print(pair, len(df), df.index[0], df.index[-1], "mesi mancanti:", missing[:6], len(missing), flush=True)
+              return f"{pair} {len(df)} {df.index[0]} {df.index[-1]} mesi mancanti: {missing[:6]} {len(missing)}"
+          with ThreadPoolExecutor(max_workers=11) as ex:
+              for line in ex.map(one, PAIRS.items()):
+                  print(line, flush=True)
           EOF
       - name: Salva
         if: always()
