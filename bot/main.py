@@ -17,7 +17,7 @@ from datetime import timedelta
 
 import pandas as pd
 
-from . import broker, data, evaluate, learn, london, strategy, telegram
+from . import adapt, broker, data, evaluate, learn, london, strategy, telegram
 from .config import (
     BACKTEST_FILE, CALIBRATION_FILE, DAILY_LOSS_LIMIT_PCT, DEFAULT_PARAMS, DEFAULT_SETTINGS,
     EQUITY_FILE, EUR_CROSSES, HISTORY_FILE, LESSONS_FILE, LOG_FILE, STUDY_FILE, MAX_OPEN_POSITIONS, MAX_PER_CURRENCY,
@@ -279,6 +279,7 @@ class Bot:
             return
         eq = broker.equity(self.state)
         mult = float(row["risk_mult"]) if "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
+        mult *= self.fiducia().get(pair, {}).get("mult", 1.0)
         risk_eur = eq * self.settings["rischio_pct"] * mult / 100
         pv1 = risk_mod.pip_value_eur(pair, self.rates, 1.0)
         lots = risk_eur / (sl_pips * pv1)
@@ -554,6 +555,8 @@ class Bot:
                 eq = broker.equity(self.state)
                 free = eq - broker.margin_used(self.state)
                 mult = float(row["risk_mult"]) if mode == "prova" and "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
+                if mode == "prova":
+                    mult *= self.fiducia().get(pair, {}).get("mult", 1.0)
                 sz_set = dict(self.settings, rischio_pct=self.settings["rischio_pct"] * mult)
                 sizing = size_position(pair, entry, sl, eq, free, sz_set, self.rates)
                 sizing["risk_mult"] = mult
@@ -576,6 +579,18 @@ class Bot:
             self.log(f"Aperto {pair} {side} {pos['lots']:.2f} lotti a {px(pair, pos['entry'])}", "trade")
             if self.settings.get("notifiche_apertura", True):
                 self.tell(self.open_message(pos, sizing, params, self.next_news(pair, events)))
+
+    def fiducia(self) -> dict:
+        """Fiducia per strumento dalle ultime 120 operazioni (vere + di studio): il bot si adatta da solo."""
+        key = (len(self.history), len(self.study.get("closed", [])))
+        if getattr(self, "_fid_key", None) != key:
+            try:
+                self._fid = adapt.weights(self.history, self.study.get("closed", []))
+            except Exception as e:  # noqa: BLE001
+                self.log(f"fiducia non calcolabile: {e}")
+                self._fid = {}
+            self._fid_key = key
+        return self._fid
 
     def open_message(self, pos, sizing, params, news):
         pair = pos["pair"]
@@ -613,6 +628,10 @@ class Bot:
         ]
         if test:
             lines.append(f"⏰ Se lo stop non la ferma prima, la chiudo da solo alle {rome(pos['exit_at'])} (ora italiana).")
+            fd = self.fiducia().get(pair)
+            if fd:
+                lines.append(f"🧠 Fiducia su {label(pair)}: <b>{fd['livello']}</b> (rischio ×{fd['mult']:.2f}) — "
+                             f"si aggiorna da sola con i risultati delle ultime {fd['n']} operazioni")
             pr = entry_probs(pos)
             if pr:
                 lines.append(f"📊 Probabilità (storico 2 anni): finisce in guadagno {pr['win'] * 100:.0f}% · "
@@ -777,6 +796,7 @@ class Bot:
         st["last_run"] = iso(now_utc())
         try:
             st["status_line"] = self.status_line()
+            st["fiducia"] = self.fiducia()
             st["market_open"] = self.market_open()
         except Exception:  # noqa: BLE001
             pass
