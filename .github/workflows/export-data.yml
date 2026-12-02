@@ -11,7 +11,7 @@ concurrency:
 jobs:
   export:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -83,6 +83,20 @@ jobs:
                   print(sym, "pochi dati"); continue
               df[["open", "high", "low", "close"]].round(6).to_csv(f"research/h1_{sym}.csv.gz", compression="gzip")
               print(sym, len(df), df.index[0], df.index[-1], round(float(df["close"].iloc[-1]), 4))
+          EOF
+      - name: 8 anni di candele orarie per tutti gli strumenti (file mensili Dukascopy)
+        run: |
+          python - <<'EOF'
+          from bot import duka
+          from bot.config import PAIRS
+          for pair, info in PAIRS.items():
+              sym = info["yahoo"][5:] if info["yahoo"].startswith("duka:") else pair
+              try:
+                  df = duka.candles(sym, "1h", days=2920)
+              except Exception as e:
+                  print(pair, "errore", e); continue
+              df[["open", "high", "low", "close"]].round(6).to_csv(f"research/h1L_{pair}.csv.gz", compression="gzip")
+              print(pair, len(df), df.index[0], df.index[-1], round(float(df["close"].iloc[-1]), 4))
           EOF
       - name: Salva
         run: |
