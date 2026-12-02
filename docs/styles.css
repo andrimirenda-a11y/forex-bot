@@ -503,3 +503,9 @@ details.tech[open] summary { margin-bottom: 10px; }
 @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes bob { from { transform: scaleY(1); } to { transform: scaleY(.82); } }
 @media (prefers-reduced-motion: reduce) { .hero-candles i { animation: none !important; } }
+
+.fid-row { display: grid; grid-template-columns: 92px 1fr 96px; gap: 10px; align-items: center; padding: 7px 0; font-size: 14px; }
+.fid-name { font-weight: 600; }
+.fid-bar { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.fid-bar i { display: block; height: 100%; border-radius: 99px; }
+.fid-lv { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
