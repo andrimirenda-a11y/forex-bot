@@ -321,5 +321,55 @@
    "strength": 0.548
   },
   "strategy": "prova"
+ },
+ {
+  "id": "USDCHF-20261202T0900",
+  "pair": "USDCHF",
+  "side": "BUY",
+  "entry": 0.84821,
+  "exit": 0.849175,
+  "sl_initial": 0.84616,
+  "tp": 0.88942,
+  "lots": 0.02,
+  "opened_at": "2026-12-02T09:00:46Z",
+  "closed_at": "2026-12-02T20:00:00Z",
+  "result": "TEMPO",
+  "pnl_eur": 2.1,
+  "pnl_pips": 9.6,
+  "r_multiple": 0.47,
+  "score": 50,
+  "ctx": {
+   "pair": "USDCHF",
+   "weekday": 2,
+   "hour": 9,
+   "width": 0.253,
+   "strength": 1.854
+  },
+  "strategy": "prova"
+ },
+ {
+  "id": "US500-20261202T1300",
+  "pair": "US500",
+  "side": "BUY",
+  "entry": 7400.95,
+  "exit": 7416.2,
+  "sl_initial": 7373.113,
+  "tp": 8142.574,
+  "lots": 0.18,
+  "opened_at": "2026-12-02T13:00:47Z",
+  "closed_at": "2026-12-02T20:00:00Z",
+  "result": "TEMPO",
+  "pnl_eur": 2.53,
+  "pnl_pips": 15.2,
+  "r_multiple": 0.55,
+  "score": 50,
+  "ctx": {
+   "pair": "US500",
+   "weekday": 2,
+   "hour": 13,
+   "width": 0.207,
+   "strength": 0.287
+  },
+  "strategy": "prova"
  }
 ]
