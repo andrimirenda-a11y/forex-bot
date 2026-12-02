@@ -1,0 +1,66 @@
+name: Esporta 8 anni di dati
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/export-long.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: export-long
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Candele orarie mese per mese (Dukascopy), 2018 -> oggi
+        run: |
+          python - <<'EOF'
+          import os
+          from datetime import datetime, timezone
+          import pandas as pd
+          from bot import duka
+          from bot.config import PAIRS
+          os.makedirs("research", exist_ok=True)
+          now = datetime.now(timezone.utc)
+          for pair, info in PAIRS.items():
+              sym = info["yahoo"][5:] if info["yahoo"].startswith("duka:") else pair
+              parts, missing = [], []
+              for y in range(2018, now.year + 1):
+                  for m in range(1, 13):
+                      if datetime(y, m, 1, tzinfo=timezone.utc) >= now:
+                          break
+                      try:
+                          df = duka.month_h1(sym, y, m, now)
+                      except Exception as e:
+                          df = None
+                      if df is None or df.empty:
+                          missing.append(f"{y}-{m:02d}")
+                      else:
+                          parts.append(df)
+              if not parts:
+                  print(pair, "nessun dato", flush=True); continue
+              df = pd.concat(parts).sort_index()
+              df = df[~df.index.duplicated()][["open", "high", "low", "close"]].round(6)
+              df.to_csv(f"research/h1L_{pair}.csv.gz", compression="gzip")
+              print(pair, len(df), df.index[0], df.index[-1], "mesi mancanti:", missing[:6], len(missing), flush=True)
+          EOF
+      - name: Salva
+        if: always()
+        run: |
+          git config user.name "forex-bot"
+          git config user.email "forex-bot@users.noreply.github.com"
+          git add research
+          git diff --cached --quiet && exit 0
+          git commit -m "Dati storici lunghi (8 anni) per la ricerca"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
