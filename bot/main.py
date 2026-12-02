@@ -514,6 +514,9 @@ class Bot:
                 study_ok = True      # il conto è fermo per sicurezza, ma la strategia va comunque misurata
             elif self.settings.get("pausa"):
                 note = "bot in pausa dalle impostazioni"
+            elif mode == "prova" and pair not in london.LIVE_PAIRS:
+                note = "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta"
+                study_ok = True
             elif any(p["pair"] == pair for p in self.state["open_positions"]):
                 note = "posizione già aperta su questa coppia"
             elif len(self.state["open_positions"]) >= MAX_OPEN_POSITIONS:
