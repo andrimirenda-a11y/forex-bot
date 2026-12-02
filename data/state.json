@@ -1,10 +1,10 @@
 {
  "balance": 287.0,
- "equity": 292.78,
+ "equity": 294.5,
  "margin_used": 222.74,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-02T16:07:59Z",
+ "last_run": "2026-12-02T16:10:24Z",
  "open_positions": [
   {
    "id": "USDCHF-20261202T0900",
@@ -20,14 +20,14 @@
    "pip_value_eur": 0.2171,
    "margin_eur": 61.4,
    "opened_at": "2026-12-02T09:00:46Z",
-   "last_check": "2026-12-02T16:00:00Z",
+   "last_check": "2026-12-02T16:00:04Z",
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 0.849435,
-   "unrealized_eur": 2.5,
-   "unrealized_pips": 11.5,
+   "last_price": 0.849535,
+   "unrealized_eur": 2.71,
+   "unrealized_pips": 12.5,
    "lots_initial": 0.02,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -60,14 +60,14 @@
    "pip_value_eur": 0.3598,
    "margin_eur": 100.0,
    "opened_at": "2026-12-02T11:04:38Z",
-   "last_check": "2026-12-02T16:00:00Z",
+   "last_check": "2026-12-02T16:00:04Z",
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.833125,
-   "unrealized_eur": 3.26,
-   "unrealized_pips": 9.1,
+   "last_price": 0.83314,
+   "unrealized_eur": 3.2,
+   "unrealized_pips": 8.9,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -101,14 +101,14 @@
    "pip_value_eur": 0.1658,
    "margin_eur": 61.34,
    "opened_at": "2026-12-02T13:00:47Z",
-   "last_check": "2026-12-02T16:00:00Z",
+   "last_check": "2026-12-02T16:00:04Z",
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 7401.35,
-   "unrealized_eur": 0.02,
-   "unrealized_pips": 0.1,
+   "last_price": 7410.85,
+   "unrealized_eur": 1.59,
+   "unrealized_pips": 9.6,
    "lots_initial": 0.18,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -130,58 +130,58 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.084775,
-   "time": "2026-12-02T16:07:19Z",
+   "price": 1.08463,
+   "time": "2026-12-02T16:09:56Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.30206,
-   "time": "2026-12-02T16:07:20Z",
+   "price": 1.3019,
+   "time": "2026-12-02T16:09:56Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.833125,
-   "time": "2026-12-02T16:07:19Z",
+   "price": 0.83314,
+   "time": "2026-12-02T16:10:24Z",
    "live": true
   },
   "USDJPY": {
-   "price": 160.887,
-   "time": "2026-12-02T16:07:20Z",
+   "price": 160.863,
+   "time": "2026-12-02T16:09:57Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.849435,
-   "time": "2026-12-02T16:07:21Z",
+   "price": 0.849535,
+   "time": "2026-12-02T16:10:23Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.66409,
-   "time": "2026-12-02T16:07:21Z",
+   "price": 0.664015,
+   "time": "2026-12-02T16:09:58Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.42293,
-   "time": "2026-12-02T16:07:21Z",
+   "price": 1.42264,
+   "time": "2026-12-02T16:09:59Z",
    "live": true
   },
   "US500": {
-   "price": 7401.35,
-   "time": "2026-12-02T16:07:22Z",
+   "price": 7410.85,
+   "time": "2026-12-02T16:10:23Z",
    "live": true
   },
   "US30": {
-   "price": 51324.2,
-   "time": "2026-12-02T16:07:23Z",
+   "price": 51358.2,
+   "time": "2026-12-02T16:10:00Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3649.355,
-   "time": "2026-12-02T16:07:22Z",
+   "price": 3650.045,
+   "time": "2026-12-02T16:09:59Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 44.34255,
-   "time": "2026-12-02T16:07:22Z",
+   "price": 44.31355,
+   "time": "2026-12-02T16:10:00Z",
    "live": true
   }
  },
@@ -206,7 +206,7 @@
  "last_weekly_report": "2026-11-29T17:01:00Z",
  "last_error_notice": "2026-12-02T14:00:02Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Ha 3 operazioni aperte (USD/CHF, EUR/GBP, S&P 500): in questo momento +5,78 €.",
+ "status_line": "Ha 3 operazioni aperte (USD/CHF, EUR/GBP, S&P 500): in questo momento +7,50 €.",
  "market_open": true,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
@@ -238,7 +238,84 @@
   "h1-GBPUSD": "2026-11-27T18:00:13Z"
  },
  "last_daily_report": "2026-12-01T21:00:42Z",
- "fail_since": {
-  "m15-USDCAD": "2026-12-02T16:00:58Z"
+ "fail_since": {},
+ "fiducia": {
+  "EURUSD": {
+   "mult": 1.0,
+   "media_r": 0.111,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "normale"
+  },
+  "GBPUSD": {
+   "mult": 1.21,
+   "media_r": 0.235,
+   "n": 120,
+   "dal_vivo": 1,
+   "livello": "alta"
+  },
+  "EURGBP": {
+   "mult": 0.25,
+   "media_r": -0.243,
+   "n": 120,
+   "dal_vivo": 3,
+   "livello": "bassa"
+  },
+  "USDJPY": {
+   "mult": 1.21,
+   "media_r": 0.226,
+   "n": 120,
+   "dal_vivo": 1,
+   "livello": "alta"
+  },
+  "USDCHF": {
+   "mult": 1.0,
+   "media_r": 0.113,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "normale"
+  },
+  "AUDUSD": {
+   "mult": 0.81,
+   "media_r": 0.043,
+   "n": 120,
+   "dal_vivo": 1,
+   "livello": "normale"
+  },
+  "USDCAD": {
+   "mult": 1.21,
+   "media_r": 0.207,
+   "n": 120,
+   "dal_vivo": 1,
+   "livello": "alta"
+  },
+  "XAUUSD": {
+   "mult": 0.94,
+   "media_r": 0.091,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "normale"
+  },
+  "XAGUSD": {
+   "mult": 1.19,
+   "media_r": 0.178,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "US500": {
+   "mult": 1.13,
+   "media_r": 0.16,
+   "n": 120,
+   "dal_vivo": 3,
+   "livello": "normale"
+  },
+  "US30": {
+   "mult": 1.12,
+   "media_r": 0.154,
+   "n": 120,
+   "dal_vivo": 3,
+   "livello": "normale"
+  }
  }
 }
