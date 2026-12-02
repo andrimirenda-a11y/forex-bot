@@ -1,15 +1,5 @@
 [
  {
-  "t": "2026-11-24T10:03:58Z",
-  "level": "warn",
-  "msg": "Cambio EUR/AUD: fonte prezzi momentaneamente occupata, riprovo da solo."
- },
- {
-  "t": "2026-11-24T11:01:33Z",
-  "level": "warn",
-  "msg": "Cambio EUR/GBP: fonte prezzi momentaneamente occupata, riprovo da solo."
- },
- {
   "t": "2026-11-24T11:03:25Z",
   "level": "warn",
   "msg": "Cambio EUR/JPY: fonte prezzi momentaneamente occupata, riprovo da solo."
@@ -998,5 +988,15 @@
   "t": "2026-12-02T13:06:58Z",
   "level": "trade",
   "msg": "Aperto US500 BUY 0.18 lotti a 7400.9"
+ },
+ {
+  "t": "2026-12-02T14:03:44Z",
+  "level": "info",
+  "msg": "EURGBP: guadagno bloccato (+0.97 €)"
+ },
+ {
+  "t": "2026-12-02T14:03:44Z",
+  "level": "warn",
+  "msg": "Errore nel giro: cannot access local variable 'label' where it is not associated with a value"
  }
 ]
