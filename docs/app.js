@@ -798,6 +798,19 @@
       }).join("") + "</div>";
     }
     html += '<p class="disclaimer">Conto finto: i risultati passati non garantiscono quelli futuri.</p>';
+    var fid = obj(data.state && data.state.fiducia), fk = Object.keys(fid);
+    if (fk.length) {
+      fk.sort(function (a, b) { return n(fid[b].mult) - n(fid[a].mult); });
+      html += '<h2 class="section-title">Come si sta adattando il bot</h2><div class="card"><div class="muted small" style="margin-bottom:8px">' +
+        "Ogni strumento ha una fiducia che si aggiorna da sola con i risultati delle sue ultime operazioni (vere e di studio). " +
+        "Chi va bene riceve un po' più di rischio, chi va male molto meno.</div>" +
+        fk.map(function (p) {
+          var f = fid[p], w = Math.max(0, Math.min(100, n(f.mult) / 1.5 * 100));
+          var col = f.livello === "alta" ? "var(--green)" : f.livello === "bassa" ? "var(--red)" : "var(--accent)";
+          return '<div class="fid-row"><span class="fid-name">' + esc(C.fmtPair(p)) + '</span><span class="fid-bar"><i style="width:' + w.toFixed(0) + "%;background:" + col + '"></i></span>' +
+            '<span class="fid-lv" style="color:' + col + '">' + esc(f.livello) + " ×" + n(f.mult).toFixed(2).replace(".", ",") + "</span></div>";
+        }).join("") + "</div>";
+    }
     box.innerHTML = html;
   }
   function stat(label, value, sub) {
