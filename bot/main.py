@@ -278,7 +278,8 @@ class Bot:
         if sl_pips <= 0:
             return
         eq = broker.equity(self.state)
-        risk_eur = eq * self.settings["rischio_pct"] / 100
+        mult = float(row["risk_mult"]) if "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
+        risk_eur = eq * self.settings["rischio_pct"] * mult / 100
         pv1 = risk_mod.pip_value_eur(pair, self.rates, 1.0)
         lots = risk_eur / (sl_pips * pv1)
         sizing = {"lots": round(lots, 4), "risk_eur": round(risk_eur, 2), "pip_value_eur": round(pv1 * lots, 4),
@@ -549,7 +550,10 @@ class Bot:
             if note is None:
                 eq = broker.equity(self.state)
                 free = eq - broker.margin_used(self.state)
-                sizing = size_position(pair, entry, sl, eq, free, self.settings, self.rates)
+                mult = float(row["risk_mult"]) if mode == "prova" and "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
+                sz_set = dict(self.settings, rischio_pct=self.settings["rischio_pct"] * mult)
+                sizing = size_position(pair, entry, sl, eq, free, sz_set, self.rates)
+                sizing["risk_mult"] = mult
                 if sizing.get("skip"):
                     note = sizing["skip"]
                     study_ok = True
