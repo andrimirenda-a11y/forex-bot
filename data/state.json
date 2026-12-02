@@ -1,10 +1,10 @@
 {
  "balance": 287.0,
- "equity": 294.66,
+ "equity": 294.38,
  "margin_used": 222.74,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-02T14:11:37Z",
+ "last_run": "2026-12-02T14:13:04Z",
  "open_positions": [
   {
    "id": "USDCHF-20261202T0900",
@@ -20,14 +20,14 @@
    "pip_value_eur": 0.2171,
    "margin_eur": 61.4,
    "opened_at": "2026-12-02T09:00:46Z",
-   "last_check": "2026-12-02T14:00:05Z",
+   "last_check": "2026-12-02T14:00:08Z",
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 0.850665,
-   "unrealized_eur": 5.16,
-   "unrealized_pips": 23.8,
+   "last_price": 0.85064,
+   "unrealized_eur": 5.1,
+   "unrealized_pips": 23.5,
    "lots_initial": 0.02,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -60,7 +60,7 @@
    "pip_value_eur": 0.3598,
    "margin_eur": 100.0,
    "opened_at": "2026-12-02T11:04:38Z",
-   "last_check": "2026-12-02T14:00:05Z",
+   "last_check": "2026-12-02T14:00:08Z",
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": true,
@@ -101,14 +101,14 @@
    "pip_value_eur": 0.1658,
    "margin_eur": 61.34,
    "opened_at": "2026-12-02T13:00:47Z",
-   "last_check": "2026-12-02T14:00:05Z",
+   "last_check": "2026-12-02T14:00:08Z",
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 7408.5,
-   "unrealized_eur": 1.2,
-   "unrealized_pips": 7.2,
+   "last_price": 7407.15,
+   "unrealized_eur": 0.98,
+   "unrealized_pips": 5.9,
    "lots_initial": 0.18,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -130,58 +130,58 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.085095,
-   "time": "2026-12-02T14:11:04Z",
+   "price": 1.08505,
+   "time": "2026-12-02T14:12:08Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.301685,
-   "time": "2026-12-02T14:11:04Z",
+   "price": 1.30166,
+   "time": "2026-12-02T14:12:08Z",
    "live": true
   },
   "EURGBP": {
    "price": 0.83367,
-   "time": "2026-12-02T14:11:36Z",
+   "time": "2026-12-02T14:13:04Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.1685,
-   "time": "2026-12-02T14:11:05Z",
+   "price": 161.1905,
+   "time": "2026-12-02T14:12:10Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.850665,
-   "time": "2026-12-02T14:11:37Z",
+   "price": 0.85064,
+   "time": "2026-12-02T14:13:04Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.662555,
-   "time": "2026-12-02T14:11:06Z",
+   "price": 0.662635,
+   "time": "2026-12-02T14:12:10Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.425935,
-   "time": "2026-12-02T14:11:06Z",
+   "price": 1.4256,
+   "time": "2026-12-02T14:12:11Z",
    "live": true
   },
   "US500": {
-   "price": 7408.5,
-   "time": "2026-12-02T14:11:36Z",
+   "price": 7407.15,
+   "time": "2026-12-02T14:13:04Z",
    "live": true
   },
   "US30": {
-   "price": 51202.2,
-   "time": "2026-12-02T14:11:08Z",
+   "price": 51202.7,
+   "time": "2026-12-02T14:12:12Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3652.525,
-   "time": "2026-12-02T14:11:07Z",
+   "price": 3651.415,
+   "time": "2026-12-02T14:12:11Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 44.37005,
-   "time": "2026-12-02T14:11:07Z",
+   "price": 44.36755,
+   "time": "2026-12-02T14:12:11Z",
    "live": true
   }
  },
@@ -206,7 +206,7 @@
  "last_weekly_report": "2026-11-29T17:01:00Z",
  "last_error_notice": "2026-12-02T14:00:02Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Ha 3 operazioni aperte (USD/CHF, EUR/GBP, S&P 500): in questo momento +7,66 €.",
+ "status_line": "Ha 3 operazioni aperte (USD/CHF, EUR/GBP, S&P 500): in questo momento +7,38 €.",
  "market_open": true,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
