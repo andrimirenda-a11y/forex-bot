@@ -1,5 +1,45 @@
 {
- "open_positions": [],
+ "open_positions": [
+  {
+   "id": "USDCHF-20261204T0900",
+   "pair": "USDCHF",
+   "side": "BUY",
+   "entry": 0.85376,
+   "signal_price": 0.853685,
+   "sl": 0.85072,
+   "tp": 0.92149,
+   "sl_initial": 0.85072,
+   "lots": 0.0104,
+   "risk_eur": 3.34,
+   "pip_value_eur": 0.1126,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-04T09:00:30Z",
+   "last_check": "2026-12-04T09:00:30Z",
+   "score": 50,
+   "reason": "già 2 posizioni esposte su USD nello stesso verso",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 0.853685,
+   "unrealized_eur": 0.0,
+   "unrealized_pips": 0.0,
+   "lots_initial": 0.0104,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "USDCHF",
+    "weekday": 4,
+    "hour": 9,
+    "width": 0.472,
+    "strength": 2.267
+   },
+   "exit_at": "2026-12-04T20:00:00Z"
+  }
+ ],
  "closed": [
   {
    "id": "US30-20261125T0800",

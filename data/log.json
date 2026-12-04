@@ -1,15 +1,5 @@
 [
  {
-  "t": "2026-11-24T15:02:16Z",
-  "level": "info",
-  "msg": "🔎 Cosa è andato storto: lo stop è arrivato dopo 6.0 ore. Lo segno: se succede spesso, cambio le regole."
- },
- {
-  "t": "2026-11-24T16:02:46Z",
-  "level": "warn",
-  "msg": "Cambio EUR/AUD: fonte prezzi momentaneamente occupata, riprovo da solo."
- },
- {
   "t": "2026-11-24T16:04:22Z",
   "level": "warn",
   "msg": "GBP/USD: fonte prezzi momentaneamente occupata, riprovo da solo."
@@ -998,5 +988,15 @@
   "t": "2026-12-04T08:01:30Z",
   "level": "trade",
   "msg": "Aperto GBPUSD SELL 0.01 lotti a 1.29364"
+ },
+ {
+  "t": "2026-12-04T09:07:48Z",
+  "level": "info",
+  "msg": "Segnale USDCHF BUY scartato: già 2 posizioni esposte su USD nello stesso verso"
+ },
+ {
+  "t": "2026-12-04T09:07:48Z",
+  "level": "info",
+  "msg": "Studio USDCHF BUY: seguito sulla carta (già 2 posizioni esposte su USD nello stesso verso)"
  }
 ]
