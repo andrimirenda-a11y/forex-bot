@@ -371,5 +371,57 @@
    "strength": 0.287
   },
   "strategy": "prova"
+ },
+ {
+  "id": "EURUSD-20261204T0800",
+  "pair": "EURUSD",
+  "side": "SELL",
+  "entry": 1.0803,
+  "exit": 1.0818,
+  "sl_initial": 1.08175,
+  "tp": 1.05214,
+  "lots": 0.04,
+  "opened_at": "2026-12-04T08:00:54Z",
+  "closed_at": "2026-12-04T13:30:06Z",
+  "result": "SL",
+  "pnl_eur": -5.55,
+  "pnl_pips": -15.0,
+  "r_multiple": -1.03,
+  "score": 50,
+  "ctx": {
+   "pair": "EURUSD",
+   "weekday": 4,
+   "hour": 8,
+   "width": 0.258,
+   "strength": 2.715
+  },
+  "strategy": "prova",
+  "diario": "🔎 <b>Cosa è andato storto</b>: lo stop è arrivato dopo 5.5 ore; era venerdì. Lo segno: se succede spesso, cambio le regole."
+ },
+ {
+  "id": "GBPUSD-20261204T0800",
+  "pair": "GBPUSD",
+  "side": "SELL",
+  "entry": 1.293635,
+  "exit": 1.296825,
+  "sl_initial": 1.29676,
+  "tp": 1.2367,
+  "lots": 0.01,
+  "opened_at": "2026-12-04T08:00:54Z",
+  "closed_at": "2026-12-04T13:30:06Z",
+  "result": "SL",
+  "pnl_eur": -2.95,
+  "pnl_pips": -31.9,
+  "r_multiple": -1.02,
+  "score": 50,
+  "ctx": {
+   "pair": "GBPUSD",
+   "weekday": 4,
+   "hour": 8,
+   "width": 0.406,
+   "strength": 2.354
+  },
+  "strategy": "prova",
+  "diario": "🔎 <b>Cosa è andato storto</b>: lo stop è arrivato dopo 5.5 ore; la notte si era già mossa parecchio; era venerdì. Lo segno: se succede spesso, cambio le regole."
  }
 ]
