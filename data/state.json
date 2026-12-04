@@ -4,62 +4,62 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-04T21:00:02Z",
+ "last_run": "2026-12-04T21:02:47Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.082955,
-   "time": "2026-12-04T20:59:57Z",
+   "price": 1.08299,
+   "time": "2026-12-04T21:02:42Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.298985,
-   "time": "2026-12-04T20:59:58Z",
+   "price": 1.299035,
+   "time": "2026-12-04T21:02:42Z",
    "live": true
   },
   "EURGBP": {
    "price": 0.83369,
-   "time": "2026-12-04T20:59:57Z",
+   "time": "2026-12-04T21:02:42Z",
    "live": true
   },
   "USDJPY": {
-   "price": 160.68,
-   "time": "2026-12-04T20:59:59Z",
+   "price": 160.6615,
+   "time": "2026-12-04T21:02:43Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.85229,
-   "time": "2026-12-04T20:59:59Z",
+   "price": 0.852265,
+   "time": "2026-12-04T21:02:44Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.65822,
-   "time": "2026-12-04T21:00:00Z",
+   "price": 0.65811,
+   "time": "2026-12-04T21:02:44Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.422205,
-   "time": "2026-12-04T21:00:00Z",
+   "price": 1.422505,
+   "time": "2026-12-04T21:02:44Z",
    "live": true
   },
   "US500": {
-   "price": 7297.45,
-   "time": "2026-12-04T21:00:02Z",
+   "price": 7289.95,
+   "time": "2026-12-04T21:02:46Z",
    "live": true
   },
   "US30": {
-   "price": 50764.0,
-   "time": "2026-12-04T21:00:02Z",
+   "price": 50733.0,
+   "time": "2026-12-04T21:02:46Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3786.645,
-   "time": "2026-12-04T21:00:01Z",
+   "price": 3784.905,
+   "time": "2026-12-04T21:02:45Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 46.22205,
-   "time": "2026-12-04T21:00:01Z",
+   "price": 46.18505,
+   "time": "2026-12-04T21:02:46Z",
    "live": true
   }
  },
@@ -68,24 +68,24 @@
  "halt_reason": null,
  "last_bar": {
   "EURUSD": "2026-12-04T19:00:00Z",
-  "GBPUSD": "2026-12-04T19:00:00Z",
-  "EURGBP": "2026-12-04T19:00:00Z",
-  "USDJPY": "2026-12-04T19:00:00Z",
-  "USDCHF": "2026-12-04T19:00:00Z",
-  "AUDUSD": "2026-12-04T19:00:00Z",
-  "USDCAD": "2026-12-04T19:00:00Z",
-  "XAUUSD": "2026-12-04T19:00:00Z",
-  "XAGUSD": "2026-12-04T19:00:00Z",
-  "US500": "2026-12-04T19:00:00Z",
-  "US30": "2026-12-04T19:00:00Z"
+  "GBPUSD": "2026-12-04T20:00:00Z",
+  "EURGBP": "2026-12-04T20:00:00Z",
+  "USDJPY": "2026-12-04T20:00:00Z",
+  "USDCHF": "2026-12-04T20:00:00Z",
+  "AUDUSD": "2026-12-04T20:00:00Z",
+  "USDCAD": "2026-12-04T20:00:00Z",
+  "XAUUSD": "2026-12-04T20:00:00Z",
+  "XAGUSD": "2026-12-04T20:00:00Z",
+  "US500": "2026-12-04T20:00:00Z",
+  "US30": "2026-12-04T20:00:00Z"
  },
  "tg_offset": 615229879,
  "tg_chat_id": 794818610,
  "last_weekly_report": "2026-11-29T17:01:00Z",
  "last_error_notice": "2026-12-02T14:00:02Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Sta provando la strategia «Breakout di Londra (in prova)» con soldi finti su EUR/USD, GBP/USD, EUR/GBP, USD/JPY, USD/CHF, AUD/USD, USD/CAD, Oro, Argento, S&P 500, Dow Jones. Cerca occasioni ogni mattina tra le 9 e le 15 italiane (mercato di Londra).",
- "market_open": true,
+ "status_line": "Mercato forex chiuso nel weekend: si riparte domenica alle 23:00.",
+ "market_open": false,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
   "rate-GBP": "2026-11-30T21:00:08Z",
@@ -115,7 +115,7 @@
   "h1-XAGUSD": "2026-11-27T21:24:18Z",
   "h1-GBPUSD": "2026-11-27T18:00:13Z"
  },
- "last_daily_report": "2026-12-03T21:01:03Z",
+ "last_daily_report": "2026-12-04T21:01:02Z",
  "fail_since": {},
  "fiducia": {
   "EURUSD": {
