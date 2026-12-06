@@ -143,7 +143,7 @@ class Bot:
         telegram.send(self.state.get("tg_chat_id"), text)
         if public and CHANNEL_ID and self.settings.get("canale_attivo", True):
             try:
-                telegram.send(int(CHANNEL_ID), text)
+                telegram.send(int(CHANNEL_ID), text, buttons=[("📱 Apri l'app (grafici e operazioni in diretta)", APP_URL)])
             except Exception as e:  # noqa: BLE001
                 print("canale Telegram non raggiungibile:", e)
 
@@ -190,6 +190,13 @@ class Bot:
             self.tell("🆕 <b>Nuovo strumento: DAX (Germania)</b>, con la stessa tattica di Dow Jones e S&P 500.\n"
                       "Provato su 8 anni: in guadagno sia negli anni per sviluppare, sia in quelli di verifica e conferma. "
                       "Sempre e solo soldi finti.")
+        if not s.get("menu_v2") and telegram.enabled():   # una volta sola: menu per gli amici + menu completo per Drew
+            s["menu_v2"] = True
+            self.settings_dirty = True
+            telegram.set_commands(self.state.get("tg_chat_id"))
+            if CHANNEL_ID and APP_URL:
+                telegram.send(int(CHANNEL_ID), "📱 Grafici, conto e operazioni in diretta (si aggiornano ogni secondo): "
+                              "tocca il pulsante qui sotto.", buttons=[("📱 Apri l'app", APP_URL)])
         if not s.get("canale_v1") and CHANNEL_ID:   # una volta sola: presentazione nel canale
             s["canale_v1"] = True
             self.settings_dirty = True
@@ -740,7 +747,7 @@ class Bot:
             owner = self.state.get("tg_chat_id")
             if owner is None and text.split()[0].lower().startswith("/start"):
                 self.state["tg_chat_id"] = chat
-                telegram.set_commands()
+                telegram.set_commands(chat)
                 self.tell(
                     "👋 Ciao Drew! Sono il tuo bot forex, collegato a questa chat.\n\n"
                     "<b>Cosa faccio:</b> controllo il mercato ogni minuto e faccio trading da solo "
@@ -754,8 +761,7 @@ class Bot:
                 self.log("Chat Telegram collegata")
                 continue
             if chat != owner:
-                telegram.send(chat, "🔒 Questo bot è privato: i comandi li può dare solo Drew.\n"
-                                    "Per seguire le operazioni chiedi a Drew il link del canale «Forex Bot Drew – segnali».")
+                self.guest_command(chat, text)
                 continue
             try:
                 self.command(text)
@@ -771,6 +777,30 @@ class Bot:
             "/stop – chiude tutte le posizioni e mette in pausa\n/aiuto – questo elenco"
             + (f"\n\n📱 App: {APP_URL}" if APP_URL else "")
         )
+
+    def guest_command(self, chat, text):
+        """Amici di Drew: possono solo guardare (stato, posizioni, statistiche). Niente impostazioni."""
+        cmd = text.split()[0].split("@")[0].lower()
+        try:
+            if cmd == "/stato":
+                out = self.status_text()
+            elif cmd == "/posizioni":
+                out = self.positions_text()
+            elif cmd == "/statistiche":
+                out = evaluate.weekly_report(self.state, self.history, self.calibration, self.backtest, self.now,
+                                             self.study).replace("Report settimanale", "Statistiche")
+            elif cmd in ("/start", "/aiuto", "/help"):
+                out = ("👋 Ciao! Questo è il bot di trading di Drew: fa operazioni da solo con <b>soldi finti</b> "
+                       "su S&amp;P 500, Dow Jones e DAX.\n\n<b>Cosa puoi vedere</b> (menu in basso):\n"
+                       "/stato – conto e posizioni aperte\n/posizioni – dettaglio delle posizioni\n"
+                       "/statistiche – risultati fin qui\n\nI comandi che cambiano qualcosa li può usare solo Drew. "
+                       "Non è un consiglio di investimento.")
+            else:
+                out = "🔒 Questo comando lo può usare solo Drew. Tu puoi usare /stato, /posizioni e /statistiche."
+        except Exception as e:  # noqa: BLE001
+            out = "Non riesco a rispondere adesso, riprova tra poco."
+            print("comando ospite:", e)
+        telegram.send(chat, out, buttons=[("📱 Apri l'app", APP_URL)] if cmd in ("/start", "/aiuto", "/help") else None)
 
     def command(self, text):
         parts = text.split()
