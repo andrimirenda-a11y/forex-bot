@@ -29,6 +29,9 @@ from .risk import leverage_for, size_position
 from .storage import iso, load, now_utc, parse, save
 
 APP_URL = os.environ.get("APP_URL", "")
+# canale Telegram "Forex Bot Drew – segnali" (creato il 6/12/2026): lì vanno solo aperture, chiusure e report,
+# per chi segue senza poter dare comandi. Il bot vi è amministratore con il solo permesso di pubblicare.
+CHANNEL_ID = os.environ.get("TELEGRAM_CHANNEL", "-1005876792122").strip()
 
 
 # ----------------------------------------------------------------- formattazione
@@ -136,8 +139,13 @@ class Bot:
         self.log_items.append({"t": iso(now_utc()), "level": level, "msg": msg})
         self.log_items = self.log_items[-1000:]
 
-    def tell(self, text):
+    def tell(self, text, public=False):
         telegram.send(self.state.get("tg_chat_id"), text)
+        if public and CHANNEL_ID and self.settings.get("canale_attivo", True):
+            try:
+                telegram.send(int(CHANNEL_ID), text)
+            except Exception as e:  # noqa: BLE001
+                print("canale Telegram non raggiungibile:", e)
 
     def params_for(self, pair):
         cal = (self.calibration.get("pairs") or {}).get(pair) or {}
@@ -182,6 +190,15 @@ class Bot:
             self.tell("🆕 <b>Nuovo strumento: DAX (Germania)</b>, con la stessa tattica di Dow Jones e S&P 500.\n"
                       "Provato su 8 anni: in guadagno sia negli anni per sviluppare, sia in quelli di verifica e conferma. "
                       "Sempre e solo soldi finti.")
+        if not s.get("canale_v1") and CHANNEL_ID:   # una volta sola: presentazione nel canale
+            s["canale_v1"] = True
+            self.settings_dirty = True
+            telegram.send(int(CHANNEL_ID),
+                          "👋 <b>Benvenuto nel canale del Forex Bot di Drew</b>\n"
+                          "Qui arrivano da sole le operazioni del bot: quando apre, quando blocca un guadagno, quando chiude, "
+                          "e ogni domenica il riepilogo della settimana.\n"
+                          "Strumenti: S&amp;P 500, Dow Jones e DAX. Conto con <b>soldi finti</b>: è una prova, "
+                          "non un consiglio di investimento.")
         if s.get("reset_conto"):
             cap = float(s["capitale_iniziale"])
             chat, offset = self.state.get("tg_chat_id"), self.state.get("tg_offset", 0)
@@ -352,7 +369,7 @@ class Bot:
                 if self.settings.get("notifiche_chiusura", True):
                     self.tell(f"🔒 <b>{label(p['pair'])}: guadagno bloccato</b>\n"
                               f"Lo stop ora segue il prezzo: anche se torna indietro, almeno <b>{signed_eur(lk)}</b> sono al sicuro.\n"
-                              "Se continua ad andare bene, lo lascio correre.")
+                              "Se continua ad andare bene, lo lascio correre.", public=True)
         for p in self.state["open_positions"]:
             for part in p.get("partials", [])[seen.get(p["id"], 0):]:
                 n_done = p["partials"].index(part) + 1
@@ -375,7 +392,7 @@ class Bot:
                     f"{emoji} <b>{titolo} – {label(tr['pair'])}</b>\n"
                     f"{tr['side']} {tr['lots']:.2f} lotti · ingresso {px(tr['pair'], tr['entry'])} → uscita {px(tr['pair'], tr['exit'])}\n"
                     f"Risultato: <b>{signed_eur(tr['pnl_eur'])}</b> ({tr['pnl_pips']:+.1f} {unit(tr['pair'])}, {tr['r_multiple']:+.2f}R)\n"
-                    f"Conto: {eur(self.state['balance'])}"
+                    f"Conto: {eur(self.state['balance'])}", public=True
                 )
             d = learn.diary(tr)
             if d:
@@ -625,7 +642,7 @@ class Bot:
             self.record_signal(pair, side, row, "aperto")
             self.log(f"Aperto {pair} {side} {pos['lots']:.2f} lotti a {px(pair, pos['entry'])}", "trade")
             if self.settings.get("notifiche_apertura", True):
-                self.tell(self.open_message(pos, sizing, params, self.next_news(pair, events)))
+                self.tell(self.open_message(pos, sizing, params, self.next_news(pair, events)), public=True)
 
     def same_way_today(self, side: str) -> int:
         """Quante operazioni sul conto (strumenti in prova) sono state aperte OGGI (giorno di Londra) nella stessa
@@ -884,7 +901,8 @@ class Bot:
         rome_now = pd.Timestamp(self.now).tz_convert("Europe/Rome")
         last = parse(self.state.get("last_weekly_report"))
         if rome_now.day_of_week == 6 and rome_now.hour >= 18 and (not last or self.now - last > timedelta(days=5)):
-            self.tell(evaluate.weekly_report(self.state, self.history, self.calibration, self.backtest, self.now, self.study))
+            self.tell(evaluate.weekly_report(self.state, self.history, self.calibration, self.backtest, self.now, self.study),
+                      public=True)
             self.state["last_weekly_report"] = iso(self.now)
             self.learn_weekly()
 
