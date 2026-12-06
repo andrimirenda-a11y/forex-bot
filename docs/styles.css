@@ -509,3 +509,11 @@ details.tech[open] summary { margin-bottom: 10px; }
 .fid-bar { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .fid-bar i { display: block; height: 100%; border-radius: 99px; }
 .fid-lv { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* impostazioni: strumenti sul conto / solo sulla carta */
+.pair-check em { margin-left: auto; }
+.pair-check em + em { margin-left: 0; }
+.pair-check em.on-acc { color: var(--green); text-transform: uppercase; letter-spacing: .03em; }
+.pair-check em.on-paper { color: var(--muted); font-size: 12px; }
+/* fiducia: gruppo "solo sulla carta" richiudibile */
+.fid-paper { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.fid-paper summary { cursor: pointer; padding: 4px 0; }
