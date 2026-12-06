@@ -192,7 +192,7 @@ _live_fail_until: dict[str, float] = {}
 
 # indici: non sono su Swissquote. Dow Jones dallo scanner pubblico di TradingView (OANDA:US30USD),
 # S&P 500 da Hyperliquid (contratto xyz:SP500, ~stesso livello dell'indice).
-ALT_LIVE = {"US30": ("tv", "OANDA:US30USD"), "US500": ("hl", "xyz:SP500")}
+ALT_LIVE = {"US30": ("tv", "OANDA:US30USD"), "US500": ("hl", "xyz:SP500"), "GER40": ("tv", "OANDA:DE30EUR")}
 
 
 def _alt_quote(pair: str) -> tuple[float, pd.Timestamp] | None:
