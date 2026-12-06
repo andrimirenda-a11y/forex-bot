@@ -1,0 +1,133 @@
+"""Errori trovati nella revisione di dicembre 2026: ognuno ha il suo test, così non tornano."""
+import sys
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import bot.main as M  # noqa: E402
+from bot import broker  # noqa: E402
+
+RATES = {"USD": 1.08, "GBP": .85, "JPY": 165, "CHF": .95, "CAD": 1.5, "AUD": 1.65}
+SIZING = {"lots": 1.0, "risk_eur": 100, "pip_value_eur": 9.26, "margin_eur": 100}
+T0 = pd.Timestamp("2026-12-07 09:00", tz="UTC")
+
+
+def make_bot(monkeypatch):
+    tmp = Path(tempfile.mkdtemp())
+    for name in ["SETTINGS_FILE", "STATE_FILE", "HISTORY_FILE", "SIGNALS_FILE", "EQUITY_FILE", "LOG_FILE",
+                 "CALIBRATION_FILE", "BACKTEST_FILE"]:
+        monkeypatch.setattr(M, name, tmp / (name.lower().replace("_file", "") + ".json"))
+    sent = []
+    monkeypatch.setattr(M.telegram, "send", lambda chat, text: sent.append(text) or True)
+    b = M.Bot()
+    b.news_events = lambda: []
+    b.rates = dict(RATES)
+    b.now = T0.to_pydatetime()
+    return b, sent
+
+
+def test_lock_and_close_in_same_check_keeps_history(monkeypatch):
+    """Guadagno bloccato su una posizione e stop su un'altra nello stesso controllo:
+    prima il bot andava in errore e l'operazione chiusa spariva dallo storico."""
+    b, sent = make_bot(monkeypatch)
+    idx = pd.date_range(T0 - pd.Timedelta(minutes=60), periods=4, freq="15min")
+    broker.open_position(b.state, "EURUSD", "BUY", 1.1000, 1.0990, 1.12, SIZING, 50, "x",
+                         T0 - pd.Timedelta(hours=1), {"breakeven_r": 0, "trail": (1.5, 1.0)})
+    broker.open_position(b.state, "GBPUSD", "SELL", 1.3000, 1.3010, 1.28, SIZING, 50, "x",
+                         T0 - pd.Timedelta(hours=1), {"breakeven_r": 0, "trail": (1.5, 1.0)})
+    b.m15 = {
+        "EURUSD": pd.DataFrame({"open": [1.1] * 4, "high": [1.1002, 1.1003, 1.1004, 1.1030],
+                                "low": [1.0998] * 4, "close": [1.1001, 1.1001, 1.1001, 1.1025]}, index=idx),
+        "GBPUSD": pd.DataFrame({"open": [1.3] * 4, "high": [1.3001, 1.3001, 1.3001, 1.3015],
+                                "low": [1.2999] * 4, "close": [1.3, 1.3, 1.3, 1.3012]}, index=idx),
+    }
+    bal, hl = b.state["balance"], len(b.history)
+    b.manage_positions()
+    assert len(b.history) == hl + 1 and b.history[-1]["pair"] == "GBPUSD"
+    assert abs((b.state["balance"] - bal) - b.history[-1]["pnl_eur"]) < 0.01
+    assert any("guadagno bloccato" in s for s in sent)
+    assert not any("pareggio" in s for s in sent)          # niente messaggio doppio e sbagliato
+
+
+def _tick(df, price, now):
+    """Come fa il bot: il prezzo in tempo reale diventa una riga dopo l'ultima candela, con l'ora della quotazione."""
+    slot = now.floor("15min")
+    if slot <= df.index[-1]:
+        slot = df.index[-1] + pd.Timedelta(seconds=1)
+    return pd.concat([df, pd.DataFrame({"open": [price], "high": [price], "low": [price], "close": [price],
+                                        "live": [now.timestamp()]}, index=[slot])])
+
+
+def test_trail_on_live_price_ignores_older_candle():
+    """Lo stop sale grazie al prezzo in tempo reale: la candela di prima (minimi vecchi) non deve chiuderla."""
+    st = {"open_positions": [], "balance": 10000.0}
+    t0 = pd.Timestamp("2026-12-07 08:00", tz="UTC")
+    broker.open_position(st, "EURUSD", "BUY", 1.1000, 1.0990, 1.12, SIZING, 50, "x", t0, {"breakeven_r": 0, "trail": (1.5, 1.0)})
+    df = pd.DataFrame({"open": [1.1000, 1.1001], "high": [1.1003, 1.1002], "low": [1.0998, 1.1000], "close": [1.1001, 1.1001]},
+                      index=pd.DatetimeIndex([t0, t0 + pd.Timedelta(minutes=15)]))
+    broker.manage(st, {"EURUSD": df}, RATES, t0 + pd.Timedelta(minutes=16))
+    for price, now in ((1.1008, t0 + pd.Timedelta(minutes=20)), (1.1018, t0 + pd.Timedelta(minutes=22)),
+                       (1.1017, t0 + pd.Timedelta(minutes=22, seconds=5))):
+        df = _tick(df, price, now)
+        closed = broker.manage(st, {"EURUSD": df}, RATES, now)
+        assert not closed, closed
+    pos = st["open_positions"][0]
+    assert pos["sl"] > pos["entry"]
+    # ora il prezzo torna davvero sotto lo stop nuovo: deve chiudere in guadagno
+    df = _tick(df, 1.1005, t0 + pd.Timedelta(minutes=23))
+    closed = broker.manage(st, {"EURUSD": df}, RATES, t0 + pd.Timedelta(minutes=23))
+    assert closed and closed[0]["result"] == "PROTETTO" and closed[0]["pnl_eur"] > 0
+
+
+def test_stop_jumped_over_exits_at_real_price():
+    """Se il prezzo salta oltre lo stop (notizia, buco tra due controlli) si esce al prezzo vero, non allo stop."""
+    st = {"open_positions": [], "balance": 10000.0}
+    t0 = pd.Timestamp("2026-12-07 08:00", tz="UTC")
+    broker.open_position(st, "EURUSD", "BUY", 1.1000, 1.0990, 1.12, SIZING, 50, "x", t0, {"breakeven_r": 0})
+    df = pd.DataFrame({"open": [1.1000, 1.0980], "high": [1.1003, 1.0985], "low": [1.0995, 1.0975], "close": [1.1001, 1.0980]},
+                      index=pd.DatetimeIndex([t0, t0 + pd.Timedelta(minutes=15)]))
+    closed = broker.manage(st, {"EURUSD": df}, RATES, t0 + pd.Timedelta(minutes=31))
+    assert closed[0]["result"] == "SL" and abs(closed[0]["exit"] - 1.0980) < 0.0002
+    assert closed[0]["r_multiple"] < -1.5
+
+
+def test_news_shield_ignores_dip_before_the_move(monkeypatch):
+    """Lo scudo notizie porta lo stop a pareggio: un calo sotto l'ingresso avvenuto PRIMA non deve chiudere."""
+    b, _ = make_bot(monkeypatch)
+    t_open = T0 - pd.Timedelta(minutes=40)
+    pos = broker.open_position(b.state, "EURUSD", "BUY", 1.1000, 1.0990, 1.12, SIZING, 50, "x", t_open, {"breakeven_r": 0})
+    pos["exit_at"] = "2026-12-07T20:00:00Z"
+    idx = pd.date_range(T0 - pd.Timedelta(minutes=15), periods=2, freq="15min")
+    # candela in corso: è scesa a 1.0996 (sotto l'ingresso) e poi risalita a 1.1006
+    b.m15 = {"EURUSD": pd.DataFrame({"open": [1.1001, 1.0999], "high": [1.1003, 1.1007],
+                                     "low": [1.0999, 1.0996], "close": [1.0999, 1.1006]}, index=idx)}
+    b.state["last_prices"]["EURUSD"] = {"price": 1.1006, "time": M.iso(T0)}
+    ev = [{"time": T0 + pd.Timedelta(minutes=10), "currency": "USD", "title": "Non-Farm Payrolls"}]
+    b.news_events = lambda: ev
+    b._events, b._events_t = ev, 1e18
+    b.news_shield()
+    assert pos["be_moved"] and pos["sl"] == broker.be_price(pos)
+    closed = broker.manage(b.state, b.m15, RATES, T0)
+    assert not closed and b.state["open_positions"]
+
+
+def test_old_live_prices_not_rechecked_after_trail():
+    """Tra un ricaricamento e l'altro si accumulano i prezzi in tempo reale: quelli vecchi (già controllati)
+    non devono far scattare lo stop appena alzato. E dopo un ricaricamento il prezzo nuovo va controllato."""
+    st = {"open_positions": [], "balance": 10000.0}
+    t0 = pd.Timestamp("2026-12-07 08:00", tz="UTC")
+    broker.open_position(st, "EURUSD", "BUY", 1.1000, 1.0990, 1.12, SIZING, 50, "x", t0, {"breakeven_r": 0, "trail": (1.5, 1.0)})
+    real = pd.DataFrame({"open": [1.1000] * 2, "high": [1.1003] * 2, "low": [1.0998] * 2, "close": [1.1001] * 2},
+                        index=pd.DatetimeIndex([t0, t0 + pd.Timedelta(minutes=15)]))
+    df = real
+    for price, m in ((1.1012, 20), (1.1030, 21), (1.1029, 22)):
+        now = t0 + pd.Timedelta(minutes=m)
+        df = _tick(df, price, now)
+        assert not broker.manage(st, {"EURUSD": df}, RATES, now)
+    # ricaricamento: candele vere di nuovo, più UNA quotazione nuova che è sotto lo stop -> deve chiudere
+    now = t0 + pd.Timedelta(minutes=23)
+    closed = broker.manage(st, {"EURUSD": _tick(real, 1.1015, now)}, RATES, now)
+    # esce al prezzo vero (1.1015, meno il costo di uscita): prudente, come uno stop che "salta"
+    assert closed and closed[0]["result"] == "PROTETTO" and 1.1014 < closed[0]["exit"] < 1.10195
