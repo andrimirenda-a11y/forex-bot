@@ -4,7 +4,7 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-06T12:27:45Z",
+ "last_run": "2026-12-06T12:29:55Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
@@ -36,13 +36,13 @@
    "time": "2026-12-04T21:45:00Z"
   },
   "US500": {
-   "price": 7269.45,
-   "time": "2026-12-06T12:27:44Z",
+   "price": 7270.15,
+   "time": "2026-12-06T12:29:55Z",
    "live": true
   },
   "US30": {
    "price": 50751.5,
-   "time": "2026-12-06T12:27:44Z",
+   "time": "2026-12-06T12:29:55Z",
    "live": true
   },
   "XAUUSD": {
@@ -55,7 +55,7 @@
   },
   "GER40": {
    "price": 25844.8,
-   "time": "2026-12-06T12:27:44Z",
+   "time": "2026-12-06T12:29:55Z",
    "live": true
   }
  },
@@ -81,7 +81,7 @@
  "last_weekly_report": "2026-11-29T17:01:00Z",
  "last_error_notice": "2026-12-02T14:00:02Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Mercato forex chiuso nel weekend: si riparte domenica alle 23:00.",
+ "status_line": "Borse chiuse nel weekend: si riparte domenica alle 23:00.",
  "market_open": false,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
@@ -124,23 +124,23 @@
   },
   "GBPUSD": {
    "mult": 1.5,
-   "media_r": 0.191,
+   "media_r": 0.184,
    "n": 120,
-   "dal_vivo": 2,
+   "dal_vivo": 1,
    "livello": "alta"
   },
   "EURGBP": {
    "mult": 0.25,
-   "media_r": -0.216,
+   "media_r": -0.202,
    "n": 120,
-   "dal_vivo": 4,
+   "dal_vivo": 1,
    "livello": "bassa"
   },
   "USDJPY": {
    "mult": 1.5,
-   "media_r": 0.182,
+   "media_r": 0.188,
    "n": 120,
-   "dal_vivo": 1,
+   "dal_vivo": 0,
    "livello": "alta"
   },
   "USDCHF": {
@@ -151,17 +151,17 @@
    "livello": "alta"
   },
   "AUDUSD": {
-   "mult": 1.47,
-   "media_r": 0.118,
+   "mult": 1.46,
+   "media_r": 0.115,
    "n": 120,
-   "dal_vivo": 1,
+   "dal_vivo": 0,
    "livello": "alta"
   },
   "USDCAD": {
    "mult": 1.5,
-   "media_r": 0.172,
+   "media_r": 0.182,
    "n": 120,
-   "dal_vivo": 1,
+   "dal_vivo": 0,
    "livello": "alta"
   },
   "XAUUSD": {
@@ -179,17 +179,17 @@
    "livello": "alta"
   },
   "US500": {
-   "mult": 1.48,
-   "media_r": 0.121,
+   "mult": 1.5,
+   "media_r": 0.125,
    "n": 120,
-   "dal_vivo": 4,
+   "dal_vivo": 2,
    "livello": "alta"
   },
   "US30": {
    "mult": 1.5,
-   "media_r": 0.142,
+   "media_r": 0.162,
    "n": 120,
-   "dal_vivo": 4,
+   "dal_vivo": 2,
    "livello": "alta"
   },
   "GER40": {
