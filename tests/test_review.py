@@ -151,3 +151,21 @@ def test_sizing_rounds_closer_to_target():
     assert abs(s["lots"] - 0.06) < 1e-9 and s["risk_eur"] <= 280 * 0.02 * 1.10
     s = size_position("GER40", 25000.0, 24865.0, 280.0, 280.0, {"rischio_pct": 2, "leva": 30}, {})
     assert abs(s["lots"] - 0.04) < 1e-9            # 0,05 sforerebbe del 20%: resta 0,04
+
+
+def test_expectation_check():
+    from bot.evaluate import expectation_check
+    mk = lambda r, i: {"pair": "US30", "r_multiple": r, "opened_at": f"2026-12-{(i % 28) + 1:02d}T08:00:00Z"}
+    assert expectation_check([mk(-1.0, i) for i in range(4)], {"US30"}) is None
+    assert "poche" in expectation_check([mk(-1.0, i) for i in range(10)], {"US30"})
+    assert "sotto le attese" in expectation_check([mk(-1.0, i) for i in range(25)], {"US30"})
+    assert "nella norma" in expectation_check([mk(0.1 if i % 2 else -0.05, i) for i in range(25)], {"US30"})
+    old = [{"pair": "US30", "r_multiple": -1.0, "opened_at": "2026-11-20T08:00:00Z"}] * 30   # regole vecchie: non contano
+    assert expectation_check(old, {"US30"}) is None
+
+
+def test_adapt_ignores_old_rules():
+    from bot.adapt import live_results
+    h = [{"pair": "US30", "r_multiple": -1.0, "opened_at": "2026-11-24T08:00:00Z", "closed_at": "2026-11-24T12:00:00Z"},
+         {"pair": "US30", "r_multiple": 2.0, "opened_at": "2026-12-02T08:00:00Z", "closed_at": "2026-12-02T12:00:00Z"}]
+    assert live_results(h, []) == {"US30": [2.0]}
