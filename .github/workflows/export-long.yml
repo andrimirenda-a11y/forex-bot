@@ -19,7 +19,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Candele orarie mese per mese (Dukascopy), 2018 -> oggi
+      - name: Candele orarie mese per mese (Dukascopy), 2018 -> oggi (anche DAX per la ricerca)
         run: |
           python - <<'EOF'
           import os
@@ -55,7 +55,7 @@ jobs:
               df.to_csv(f"research/h1L_{pair}.csv.gz", compression="gzip")
               return f"{pair} {len(df)} {df.index[0]} {df.index[-1]} mesi mancanti: {missing[:6]} {len(missing)}"
           with ThreadPoolExecutor(max_workers=11) as ex:
-              for line in ex.map(one, PAIRS.items()):
+              for line in ex.map(one, list(PAIRS.items()) + [("GER40", {"yahoo": "duka:DEUIDXEUR"})]):
                   print(line, flush=True)
           EOF
       - name: Salva
