@@ -121,16 +121,49 @@ def last_price(symbol: str) -> tuple[float, pd.Timestamp]:
     return float(df["close"].iloc[-1]), df.index[-1]
 
 
+FOMC_2026_27 = ["2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16", "2026-10-28",
+                "2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-16", "2027-07-28", "2027-09-22",
+                "2027-10-27", "2027-12-08"]
+
+
+def fixed_us_events(now=None) -> list[dict]:
+    """Riserva se il calendario online non risponde: le notizie USA più forti hanno date prevedibili.
+    Dati sul lavoro (NFP) il primo venerdì del mese alle 8:30 di New York; decisione FED (FOMC) alle 14:00."""
+    now = pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)
+    out = []
+    for k in (-1, 0, 1):
+        m = (now + pd.DateOffset(months=k)).replace(day=1)
+        d = pd.Timestamp(m.year, m.month, 1)
+        while d.dayofweek != 4:
+            d += pd.Timedelta(days=1)
+        t = pd.Timestamp(d.year, d.month, d.day, 8, 30, tz="America/New_York").tz_convert("UTC")
+        out.append({"time": t, "currency": "USD", "title": "Non-Farm Payrolls (dati sul lavoro USA)"})
+    for ds in FOMC_2026_27:
+        t = pd.Timestamp(ds + " 14:00", tz="America/New_York").tz_convert("UTC")
+        if abs((t - now).days) <= 40:
+            out.append({"time": t, "currency": "USD", "title": "Decisione sui tassi FED (FOMC)"})
+    return out
+
+
 def news_calendar() -> list[dict]:
-    """Calendario economico della settimana (ForexFactory, feed pubblico gratuito).
+    """Calendario economico della settimana (ForexFactory, feed pubblico gratuito) + riserva con le date fisse USA.
     Restituisce eventi ad alto impatto: [{time: Timestamp UTC, currency, title}]"""
+    fixed = fixed_us_events()
+    online = _news_online()
+    if not online:
+        print("calendario notizie online non disponibile: uso le date fisse USA", flush=True)
+    seen = {(e["currency"], e["time"].floor("h")) for e in online}
+    return online + [e for e in fixed if (e["currency"], e["time"].floor("h")) not in seen]
+
+
+def _news_online() -> list[dict]:
     urls = [
         "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
         "https://cdn-nfs.faireconomy.media/ff_calendar_thisweek.json",
     ]
     for u in urls:
         try:
-            r = requests.get(u, headers=UA, timeout=20)
+            r = requests.get(u, headers={**UA, "Accept": "application/json"}, timeout=20)
             r.raise_for_status()
             out = []
             for ev in r.json():
