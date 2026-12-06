@@ -183,3 +183,16 @@ def test_guest_can_only_look(monkeypatch):
     assert all(chat == 222 for chat, _ in out) and len(out) == 6
     assert "solo Drew" in out[4][1] and "solo Drew" in out[5][1]
     assert b.settings.get("capitale_iniziale") == cap and not b.settings.get("pausa")
+
+
+def test_channel_menu_buttons(monkeypatch):
+    """Menu nel canale: ogni pulsante risponde con un testo corto (Telegram ne mostra al massimo 200 caratteri)."""
+    b, _ = make_bot(monkeypatch)
+    broker.open_position(b.state, "GER40", "BUY", 25000.0, 24920.0, 26600.0, {**SIZING, "lots": 0.05}, 50, "x",
+                         T0 - pd.Timedelta(hours=1), {"breakeven_r": 0})
+    datas = [btn["callback_data"] for row in b.channel_menu() for btn in row if "callback_data" in btn]
+    assert len(datas) == 4
+    for d in datas:
+        txt = b.button_text(d)
+        assert 0 < len(txt) <= 200, (d, txt)
+    assert "DAX" in b.button_text("m:pos")
