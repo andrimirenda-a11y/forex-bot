@@ -9,9 +9,10 @@
 
   var PAIRS = ["EURUSD", "GBPUSD", "EURGBP", "USDJPY", "USDCHF", "AUDUSD", "USDCAD", "XAUUSD", "XAGUSD", "US500", "US30", "GER40"];
   /* CFD: nome leggibile, dimensione del "punto" e decimali del prezzo */
+  /* strumenti che aprono operazioni vere sul conto (bot/london.py LIVE_PAIRS); gli altri sono solo "di studio" */
+  var LIVE_PAIRS = ["US500", "US30", "GER40"];
   var CFD = { XAUUSD: ["Oro", 0.1, 2], XAGUSD: ["Argento", 0.01, 3], US500: ["S&P 500", 1, 1], US30: ["Dow Jones", 1, 1], GER40: ["DAX", 1, 1] };
   var LEVERAGES = [1, 2, 5, 10, 20, 30, 50, 100, 200, 500];
-  var CONTRACT_SIZE = 100000;
   var MIN_LOT = 0.01;
 
   function isNum(x) { return typeof x === "number" && isFinite(x); }
@@ -34,11 +35,13 @@
       return (opts.sign && v > 0 ? "+" : "") + v.toFixed(2) + " €";
     }
   }
+  var numFmts = {};   // un formattatore per numero di decimali (fmtNum gira ogni secondo coi prezzi in diretta)
   function fmtNum(v, dec) {
     if (!isNum(v)) return "—";
     dec = dec === undefined ? 2 : dec;
     try {
-      return new Intl.NumberFormat("it-IT", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v);
+      var f = numFmts[dec] || (numFmts[dec] = new Intl.NumberFormat("it-IT", { minimumFractionDigits: dec, maximumFractionDigits: dec }));
+      return f.format(v);
     } catch (e) { return v.toFixed(dec); }
   }
   function fmtPct(v, dec, sign) {
@@ -53,9 +56,10 @@
   }
   function pipSize(pair) { return CFD[pair] ? CFD[pair][1] : /JPY$/.test(pair || "") ? 0.01 : 0.0001; }
   function priceDigits(pair) { return CFD[pair] ? CFD[pair][2] : /JPY$/.test(pair || "") ? 3 : 5; }
+  /* prezzo in formato italiano: 25.899,6 · 1,08258 */
   function fmtPrice(v, pair) {
     if (!isNum(v)) return "—";
-    return v.toFixed(priceDigits(pair));
+    return fmtNum(v, priceDigits(pair));
   }
   function fmtPair(pair) {
     pair = String(pair || "");
@@ -225,32 +229,43 @@
     return ref === null ? null : currentEquity - ref;
   }
 
-  /* ---------- calcolatore lotti (EUR/USD) ----------
-     capitale €, rischio %, leva, stop in pip, prezzo EURUSD.
-     Valore pip EURUSD per 1 lotto = 10 USD = 10 / EURUSD €. Margine = lotti * 100000 € / leva. */
-  function lotCalc(o) {
-    var capital = num(o.capital), riskPct = num(o.riskPct), lev = num(o.leverage, 30) || 1;
-    var stop = num(o.stopPips, 20) || 20;
-    var eurusd = num(o.eurusd, 1.08);
-    if (!(eurusd > 0.5 && eurusd < 2.5)) eurusd = 1.08;
-    var pipValEur = 10 / eurusd;            // € per pip per 1 lotto
+  /* ---------- anteprima del rischio (esempio sul DAX, prezzo in euro: niente cambio) ----------
+     capitale €, rischio %, leva, stop in punti, prezzo. Sugli indici 1 lotto = 1 € per punto (DAX),
+     leva massima 20 (limite UE), lotto minimo 0,01. */
+  function indexCalc(o) {
+    var capital = num(o.capital), riskPct = num(o.riskPct);
+    var lev = Math.max(1, Math.min(num(o.leverage, 20) || 1, 20));
+    var stop = num(o.stopPts, 80) || 80, price = num(o.price, 25000) || 25000;
     var riskTarget = capital * riskPct / 100;
-    var raw = riskTarget / (stop * pipValEur);
-    var lots = Math.floor(raw / MIN_LOT + 1e-9) * MIN_LOT;
+    var lots = Math.floor(riskTarget / stop / MIN_LOT + 1e-9) * MIN_LOT;
     lots = Math.round(lots * 100) / 100;
-    var minRisk = MIN_LOT * stop * pipValEur;
+    var minRisk = MIN_LOT * stop;
     var tooSmall = lots < MIN_LOT;
     var useLots = tooSmall ? MIN_LOT : lots;
-    var riskEur = useLots * stop * pipValEur;
-    var marginEur = useLots * CONTRACT_SIZE / lev;
+    var riskEur = useLots * stop;
+    var marginEur = useLots * price / lev;
     return {
-      lots: useLots, rawLots: raw, riskTarget: riskTarget, riskEur: riskEur,
+      lots: useLots, riskTarget: riskTarget, riskEur: riskEur, leverage: lev,
       riskPctReal: capital > 0 ? riskEur / capital * 100 : null,
       marginEur: marginEur, marginPct: capital > 0 ? marginEur / capital * 100 : null,
-      pipValEur: pipValEur, minRiskEur: minRisk, tooSmall: tooSmall,
-      marginTooHigh: capital > 0 && marginEur > capital, eurusd: eurusd,
+      minRiskEur: minRisk, tooSmall: tooSmall, marginTooHigh: capital > 0 && marginEur > capital,
       minCapitalForRisk: riskPct > 0 ? minRisk / (riskPct / 100) : null
     };
+  }
+
+  /* Calo massimo % ricostruito dalle operazioni chiuse (saldo che parte da start). */
+  function closedDrawdownPct(history, start) {
+    if (!isNum(start) || start <= 0) return null;
+    var list = (Array.isArray(history) ? history : []).filter(function (t) { return t && isNum(Number(t.pnl_eur)) && t.pnl_eur !== null; })
+      .sort(function (a, b) { return (parseTime(a.closed_at) || 0) - (parseTime(b.closed_at) || 0); });
+    if (!list.length) return null;
+    var bal = start, peak = start, dd = 0;
+    list.forEach(function (t) {
+      bal += Number(t.pnl_eur);
+      if (bal > peak) peak = bal;
+      if (peak > 0) dd = Math.max(dd, (peak - bal) / peak * 100);
+    });
+    return dd;
   }
 
   /* ---------- grafico: geometria della linea ----------
@@ -330,14 +345,14 @@
   }
 
   return {
-    PAIRS: PAIRS, LEVERAGES: LEVERAGES, DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    PAIRS: PAIRS, LIVE_PAIRS: LIVE_PAIRS, LEVERAGES: LEVERAGES, DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     isNum: isNum, num: num,
     fmtEur: fmtEur, fmtNum: fmtNum, fmtPct: fmtPct, fmtPctShort: fmtPctShort, fmtPrice: fmtPrice, fmtPair: fmtPair, fmtLots: fmtLots, unitName: unitName,
     fmtDateTime: fmtDateTime, fmtTime: fmtTime, fmtDate: fmtDate, fmtDuration: fmtDuration, timeAgo: timeAgo, minutesSince: minutesSince,
     parseTime: parseTime, pipSize: pipSize, priceDigits: priceDigits,
     slTpFraction: slTpFraction, pipsBetween: pipsBetween,
     computeStats: computeStats, maxDrawdownPct: maxDrawdownPct, todayPnl: todayPnl,
-    lotCalc: lotCalc, lineGeometry: lineGeometry, downsample: downsample,
+    indexCalc: indexCalc, closedDrawdownPct: closedDrawdownPct, lineGeometry: lineGeometry, downsample: downsample,
     normalizeSettings: normalizeSettings, validateSettings: validateSettings,
     b64EncodeUtf8: b64EncodeUtf8, b64DecodeUtf8: b64DecodeUtf8
   };
