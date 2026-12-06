@@ -126,8 +126,13 @@ FOMC_2026_27 = ["2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07
                 "2027-10-27", "2027-12-08"]
 
 
+# riunioni BCE (decisione alle 14:15 di Francoforte), dal calendario ufficiale pubblicato il 30/6/2026
+ECB_2026_27 = ["2026-12-17", "2027-02-04", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-22", "2027-09-09",
+               "2027-10-28", "2027-12-16"]
+
+
 def fixed_us_events(now=None) -> list[dict]:
-    """Riserva se il calendario online non risponde: le notizie USA più forti hanno date prevedibili.
+    """Riserva se il calendario online non risponde: le notizie più forti (USA e BCE) hanno date prevedibili.
     Dati sul lavoro (NFP) il primo venerdì del mese alle 8:30 di New York; decisione FED (FOMC) alle 14:00."""
     now = pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)
     out = []
@@ -142,6 +147,10 @@ def fixed_us_events(now=None) -> list[dict]:
         t = pd.Timestamp(ds + " 14:00", tz="America/New_York").tz_convert("UTC")
         if abs((t - now).days) <= 40:
             out.append({"time": t, "currency": "USD", "title": "Decisione sui tassi FED (FOMC)"})
+    for ds in ECB_2026_27:          # serve al DAX e alle coppie con l'euro
+        t = pd.Timestamp(ds + " 14:15", tz="Europe/Berlin").tz_convert("UTC")
+        if abs((t - now).days) <= 40:
+            out.append({"time": t, "currency": "EUR", "title": "Decisione sui tassi BCE"})
     return out
 
 
