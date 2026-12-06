@@ -169,3 +169,17 @@ def test_adapt_ignores_old_rules():
     h = [{"pair": "US30", "r_multiple": -1.0, "opened_at": "2026-11-24T08:00:00Z", "closed_at": "2026-11-24T12:00:00Z"},
          {"pair": "US30", "r_multiple": 2.0, "opened_at": "2026-12-02T08:00:00Z", "closed_at": "2026-12-02T12:00:00Z"}]
     assert live_results(h, []) == {"US30": [2.0]}
+
+
+def test_guest_can_only_look(monkeypatch):
+    """Un amico può usare /stato, /posizioni, /statistiche; i comandi che cambiano qualcosa restano di Drew."""
+    b, sent = make_bot(monkeypatch)
+    out = []
+    monkeypatch.setattr(M.telegram, "send", lambda chat, text, buttons=None: out.append((chat, text)) or True)
+    b.state["tg_chat_id"] = 111
+    cap = b.settings.get("capitale_iniziale")
+    for cmd in ("/start", "/stato", "/posizioni", "/statistiche", "/capitale 99999", "/stop"):
+        b.guest_command(222, cmd)
+    assert all(chat == 222 for chat, _ in out) and len(out) == 6
+    assert "solo Drew" in out[4][1] and "solo Drew" in out[5][1]
+    assert b.settings.get("capitale_iniziale") == cap and not b.settings.get("pausa")
