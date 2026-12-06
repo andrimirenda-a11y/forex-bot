@@ -207,13 +207,25 @@
   var TVSYM = { US30: "OANDA:US30USD", XAGUSD: "TVC:SILVER" };
   var HLSYM = { US500: "xyz:SP500" };
   // allinea la fonte in diretta al prezzo del bot (una volta per ogni nuovo prezzo del bot), poi la segue secondo per secondo
+  // la differenza tra le due fonti va misurata nello STESSO momento: tengo gli ultimi minuti di prezzi della fonte
+  // e uso quello più vicino all'ora del prezzo del bot (altrimenti il movimento di quei minuti resterebbe "incollato").
+  var LIVE_HIST = {};
   function setLive(p, src, mode) {
+    var now = Date.now();
+    var h = LIVE_HIST[p] = (LIVE_HIST[p] || []).filter(function (x) { return now - x.t < 240000; });
+    h.push({ t: now, src: src });
     var lp = obj(obj(data.state.last_prices)[p]);
     var botT = C.parseTime(lp.time), botPx = n(lp.price);
     var o = LIVE_OFF[p];
-    if (botPx && botT && Date.now() - botT < 180000 && (!o || o.botT !== botT)) LIVE_OFF[p] = o = { botT: botT, bot: botPx, src: src };
-    if (!o) { if (mode === "ratio") return; LIVE[p] = { price: src, t: Date.now() }; return; }
-    LIVE[p] = { price: mode === "ratio" ? o.bot * src / o.src : src + (o.bot - o.src), t: Date.now() };
+    if (botPx && botT && now - botT < 180000 && (!o || o.botT !== botT)) {
+      var best = null;
+      h.forEach(function (x) { if (!best || Math.abs(x.t - botT) < Math.abs(best.t - botT)) best = x; });
+      // se non ho un prezzo della fonte vicino (entro 20 s) a quello del bot, tengo l'allineamento di prima
+      if (best && Math.abs(best.t - botT) <= 20000) LIVE_OFF[p] = o = { botT: botT, bot: botPx, src: best.src };
+      else if (!o) LIVE_OFF[p] = o = { botT: botT, bot: botPx, src: src };
+    }
+    if (!o) { if (mode === "ratio") return; LIVE[p] = { price: src, t: now }; return; }
+    LIVE[p] = { price: mode === "ratio" ? o.bot * src / o.src : src + (o.bot - o.src), t: now };
   }
   function liveTick() {
     if (liveBusy || document.visibilityState === "hidden") return;
@@ -306,15 +318,30 @@
     if (lbl) lbl.textContent = "🔴 in diretta";
   }
   /* posizione con prezzo e risultato ricalcolati sul prezzo in diretta */
+  // valore di 1 pip ai cambi di adesso (il bot lo scrive a ogni controllo), altrimenti quello dell'apertura
+  function pipValue(p) { var v = n(p.pip_value_now); return v !== null ? v : n(p.pip_value_eur); }
+  // costo di uscita (metà spread) come lo calcola il bot: lo ricavo dai suoi stessi numeri
+  function exitCost(p) {
+    if (n(p.exit_cost) !== null) return n(p.exit_cost);
+    var pip = C.pipSize(p.pair), pv = pipValue(p), entry = n(p.entry), lp = n(p.last_price), u = n(p.unrealized_eur);
+    if (pv === null || entry === null || lp === null || u === null) return 0;
+    var dir = String(p.side).toUpperCase() === "BUY" ? 1 : -1;
+    var cost = (lp - entry) / pip * dir * pv + (n(p.realized_eur) || 0) - u;
+    return cost > 0 && cost < Math.abs(pv) * 50 ? cost : 0;
+  }
   function withLive(p) {
     var L = LIVE[p.pair];
     if (!L || Date.now() - L.t > 15000) return p;
     var q = {}; for (var k in p) q[k] = p[k];
     var buy = String(p.side).toUpperCase() === "BUY";
-    var pip = C.pipSize(p.pair), pv = n(p.pip_value_eur), entry = n(p.entry);
+    var pip = C.pipSize(p.pair), pv = pipValue(p), entry = n(p.entry);
     if (pv === null || entry === null) return p;
+    var dir = buy ? 1 : -1, done = n(p.realized_eur) || 0;
+    // costo di uscita (metà spread) come lo calcola il bot: lo ricavo dai suoi stessi numeri
+    var cost = exitCost(p);
+    q.exit_cost = cost;
     q.last_price = L.price;
-    q.unrealized_eur = (L.price - entry) / pip * (buy ? 1 : -1) * pv + (n(p.realized_eur) || 0);
+    q.unrealized_eur = (L.price - entry) / pip * dir * pv + done - cost;
     q.live = true;
     return q;
   }
@@ -635,20 +662,22 @@
     var entry = n(p.entry), sl = n(p.sl), sl0 = n(p.sl_initial);
     var price = n(p.last_price);
     if (price === null) price = lastPrice(pair);
-    var pv = n(p.pip_value_eur), pip = C.pipSize(pair), unit = C.unitName(pair);
+    var pv = pipValue(p), pip = C.pipSize(pair), unit = C.unitName(pair);
     var eur = n(p.unrealized_eur);
     if (eur === null && price !== null && entry !== null && pv !== null) eur = (price - entry) / pip * d * pv;
     var lots0 = n(p.lots_initial) || n(p.lots);
     var pvFull = pv !== null && n(p.lots) ? pv / n(p.lots) * lots0 : pv;
     var good = buy ? "sale" : "scende", bad = buy ? "scende" : "sale";
     var realized = n(p.realized_eur) || 0;
-    function eurAt(x) { return x === null || pv === null ? null : realized + (x - entry) / pip * d * pv; }
+    var cost = exitCost(p);
+    function eurAt(x) { return x === null || pv === null ? null : realized + (x - entry) / pip * d * pv - cost; }
     function dist(x) { return price !== null && x !== null ? Math.max(0, Math.round(Math.abs(x - price) / pip)) : null; }
     var tgs = arr(p.targets);
     var lockAt = p.trail && sl0 !== null && entry !== null ? entry + d * Math.abs(entry - sl0) * n(p.trail[0]) : null;
     var slProfit = sl !== null && entry !== null ? (sl - entry) * d : null;
-    var safe = slProfit !== null && slProfit > 1e-9 ? eurAt(sl) : null;          // € sicuri se lo stop è in guadagno
-    var atEntry = slProfit !== null && Math.abs(slProfit) <= 1e-9;
+    // "a pareggio": lo stop è all'ingresso (più il piccolo costo di uscita), se scatta il risultato è circa zero
+    var atEntry = slProfit !== null && pv !== null && Math.abs(eurAt(sl) - realized) <= Math.max(0.01, Math.abs(pv) * 0.05);
+    var safe = slProfit !== null && slProfit > 1e-9 && !atEntry ? eurAt(sl) : null;          // € sicuri se lo stop è in guadagno
     var worst = safe !== null ? safe : atEntry ? realized : eurAt(sl);
     var pr = posProbs(p, price, buy);
 
