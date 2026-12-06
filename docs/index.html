@@ -92,7 +92,7 @@
           </label>
           <div class="field">
             <div class="field-row">
-              <span class="field-label">Rischio per trade</span>
+              <span class="field-label">Rischio per operazione</span>
               <span class="field-value" id="sRischioVal">1%</span>
             </div>
             <input type="range" min="0.25" max="5" step="0.25" id="sRischio" name="rischio_pct">
@@ -115,7 +115,8 @@
         </div>
 
         <div class="card">
-          <h3 class="card-title">Coppie attive</h3>
+          <h3 class="card-title">Strumenti seguiti</h3>
+          <p class="help">Solo <b>S&amp;P 500, Dow Jones e DAX</b> (segnati «conto») aprono operazioni sul conto. Gli altri (📝) il bot li segue solo sulla carta, senza soldi, per continuare a imparare. Se togli la spunta, lo strumento non viene più seguito.</p>
           <div class="pair-checks" id="pairChecks"></div>
         </div>
 
