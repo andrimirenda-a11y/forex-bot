@@ -116,7 +116,7 @@ class Bot:
     def log(self, msg, level="info"):
         print(f"[{level}] {msg}")
         self.log_items.append({"t": iso(now_utc()), "level": level, "msg": msg})
-        self.log_items = self.log_items[-200:]
+        self.log_items = self.log_items[-1000:]
 
     def tell(self, text):
         telegram.send(self.state.get("tg_chat_id"), text)
@@ -201,6 +201,14 @@ class Bot:
             return
         seen[key] = iso(self.now)
         self.log(msg, "warn")
+        # se riguarda uno strumento che apre sul conto (o il cambio del dollaro) da più di un'ora, lo dico su Telegram
+        if any(p in key for p in london.LIVE_PAIRS) or "rate-USD" in key:
+            tg = self.state.setdefault("warn_tg_times", {})
+            last_tg = parse(tg.get(key))
+            if self.now - first >= timedelta(minutes=60) and (not last_tg or self.now - last_tg >= timedelta(hours=6)):
+                tg[key] = iso(self.now)
+                self.tell(f"⚠️ <b>Problema dati</b>: {msg} (da {int((self.now - first).total_seconds() // 60)} minuti). "
+                          "Finché non torna, su quello strumento non apro nuove operazioni.")
 
     def source_ok(self, key):
         """La fonte ha risposto: azzero il conteggio dei rifiuti."""
@@ -866,11 +874,15 @@ class Bot:
         try:
             root = Path(__file__).resolve().parent.parent
             hist = []
+            # solo gli strumenti che aprono davvero sul conto (gli indici), con gli 8 anni di storia se ci sono:
+            # mischiare valute e metalli (che non apriamo) faceva decidere a loro le regole degli indici
             for pair in self.settings.get("coppie_attive", list(PAIRS)):
-                if pair not in PAIRS:
+                if pair not in PAIRS or pair not in london.LIVE_PAIRS:
                     continue
                 parts = []
-                f = root / "research" / f"h1_{pair}.csv.gz"
+                f = root / "research" / f"h1L_{pair}.csv.gz"
+                if not f.exists():
+                    f = root / "research" / f"h1_{pair}.csv.gz"
                 if f.exists():
                     old = pd.read_csv(f, index_col=0, parse_dates=True)
                     old.index = pd.to_datetime(old.index, utc=True)
@@ -885,8 +897,8 @@ class Bot:
                 h1 = h1[~h1.index.duplicated(keep="last")]
                 hist += learn.replay(h1, pair)
             done = self.history + self.study["closed"]
-            live = [t for t in done if t.get("ctx") and not t.get("lesson")]
-            blocked = [t for t in self.study["closed"] if t.get("ctx") and t.get("lesson")]
+            live = [t for t in done if t.get("ctx") and not t.get("lesson") and t.get("pair") in london.LIVE_PAIRS]
+            blocked = [t for t in self.study["closed"] if t.get("ctx") and t.get("lesson") and t.get("pair") in london.LIVE_PAIRS]
             new, msgs = learn.weekly_lessons(hist, live, blocked, self.lessons)
             new["updated"] = iso(self.now)
             new["history_trades"] = len(hist)
