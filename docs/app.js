@@ -14,7 +14,7 @@
   var PAIR_KEY = "fxbot_chart_pair";
   var RANGE_KEY = "fxbot_eq_range";
   var TV_SYMBOLS = { EURUSD: "FX:EURUSD", GBPUSD: "FX:GBPUSD", EURGBP: "FX:EURGBP", USDJPY: "FX:USDJPY", USDCHF: "FX:USDCHF", AUDUSD: "FX:AUDUSD", USDCAD: "FX:USDCAD",
-    XAUUSD: "OANDA:XAUUSD", XAGUSD: "OANDA:XAGUSD", US500: "OANDA:SPX500USD", US30: "OANDA:US30USD" };
+    XAUUSD: "OANDA:XAUUSD", XAGUSD: "OANDA:XAGUSD", US500: "OANDA:SPX500USD", US30: "OANDA:US30USD", GER40: "OANDA:DE30EUR" };
 
   /* localStorage protetto da try/catch (può essere disabilitato) */
   var store = {
@@ -204,7 +204,7 @@
     USDCAD: "USDCAD", USDJPY: "USDJPY", XAUUSD: "PAXGUSD" };
   // strumenti che Kraken non ha: Dow Jones e argento dal "scanner" pubblico di TradingView,
   // S&P 500 da Hyperliquid (contratto xyz:SP500). Tutti leggibili dal browser, senza chiave.
-  var TVSYM = { US30: "OANDA:US30USD", XAGUSD: "TVC:SILVER" };
+  var TVSYM = { US30: "OANDA:US30USD", XAGUSD: "TVC:SILVER", GER40: "OANDA:DE30EUR" };
   var HLSYM = { US500: "xyz:SP500" };
   // allinea la fonte in diretta al prezzo del bot (una volta per ogni nuovo prezzo del bot), poi la segue secondo per secondo
   // la differenza tra le due fonti va misurata nello STESSO momento: tengo gli ultimi minuti di prezzi della fonte
