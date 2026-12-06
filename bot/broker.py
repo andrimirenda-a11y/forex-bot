@@ -27,6 +27,7 @@ def open_position(state, pair, side, entry, sl, tp, sizing, score, reason, when,
         "lots": sizing["lots"], "risk_eur": sizing["risk_eur"],
         "pip_value_eur": sizing["pip_value_eur"], "margin_eur": sizing["margin_eur"],
         "opened_at": iso(when), "last_check": iso(when),
+        "last_tick": pd.Timestamp(when).timestamp(),   # le quotazioni di prima dell'apertura non contano
         "score": int(score), "reason": reason, "be_moved": False,
         "breakeven_r": params.get("breakeven_r", 1.0),
         "last_price": round(entry, 6), "unrealized_eur": 0.0, "unrealized_pips": 0.0,
@@ -98,7 +99,27 @@ def _close(pos, price, when, result, eur_rates):
     }
 
 
-def _trail(pos, c, long, risk, t):
+def _tick_time(c):
+    """Ora (secondi) della quotazione in tempo reale se la riga è un prezzo aggiunto dal bot, altrimenti None."""
+    v = c.get("live") if hasattr(c, "get") else None
+    return float(v) if v is not None and v == v and v > 0 else None
+
+
+def _is_tick(c, t) -> bool:
+    """Riga di prezzo in tempo reale (aggiunta dal bot) e non candela vera da 15 minuti."""
+    if "live" in getattr(c, "index", []):
+        return _tick_time(c) is not None
+    return t != t.floor("15min")
+
+
+def be_price(pos) -> float:
+    """Stop "a pareggio" vero: un pelo oltre l'ingresso, quanto il costo di uscita (metà spread),
+    così se scatta il risultato è davvero zero e non una piccola perdita."""
+    half = PAIRS[pos["pair"]]["spread"] * PAIRS[pos["pair"]]["pip"] / 2
+    return round(pos["entry"] + (half if pos["side"] == "BUY" else -half), 6)
+
+
+def _trail(pos, c, long, risk, t, moved_at=None):
     """Stop che segue il prezzo: arrivato a +start R, lo stop resta a `dist` R dal punto migliore toccato."""
     tr = pos.get("trail")
     if not tr or risk <= 0:
@@ -115,10 +136,11 @@ def _trail(pos, c, long, risk, t):
         return
     new_sl = round(float(pos["entry"] + d * (best_r - dist) * risk), 6)
     if (new_sl - pos["sl"]) * d > 0:
-        first = (pos["sl"] - pos["entry"]) * d <= 0
+        first = (pos["sl"] - be_price(pos)) * d <= 1e-9
         pos["sl"] = new_sl
         pos["be_moved"] = True
         pos["sl_bar"] = iso(t)
+        pos["sl_moved"] = iso(moved_at or t)
         if first:
             pos.setdefault("events", []).append({"t": iso(t), "msg": "Guadagno bloccato: lo stop ora segue il prezzo"})
 
@@ -141,20 +163,45 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
         risk = abs(pos["entry"] - pos["sl_initial"])
         result = None
         exit_at = pd.Timestamp(parse(pos["exit_at"])) if pos.get("exit_at") else None
+        skipped_last = False
         for t, c in new.iterrows():
+            skipped_last = False
             if exit_at is not None and t >= exit_at:  # uscita a tempo all'apertura della candela
                 result = ("TEMPO", float(c["open"]), t)
                 break
-            if pos.get("sl_bar") == iso(t):
+            mv = pos.get("sl_moved") or pos.get("sl_bar")
+            mvt = pd.Timestamp(parse(mv)) if mv else None
+            tick = _is_tick(c, t)             # prezzo in tempo reale (una sola quotazione)
+            tt = _tick_time(c)
+            if tt is not None:
+                if tt <= pos.get("last_tick", 0):
+                    skipped_last = True
+                    continue                  # quotazione già controllata in un giro precedente (prezzo vecchio)
+                pos["last_tick"] = tt
+            elif tick and t < since:
+                continue                      # (righe senza ora della quotazione) già controllata prima
+            gap = False
+            if mvt is not None and not tick and t < mvt:
+                # candela iniziata PRIMA che lo stop venisse spostato (dal prezzo in tempo reale o prima di una notizia):
+                # minimi/massimi e chiusura possono essere di prima dello spostamento, quindi non contano per lo stop
+                # nuovo. A controllarlo ci pensano i prezzi in tempo reale e le candele successive.
+                hit_sl = False
+            elif mvt is not None and not tick and t == mvt:
                 # lo stop è stato spostato durante questa candela: non sappiamo se il minimo/massimo è venuto prima,
                 # quindi controlliamo solo l'ultimo prezzo
                 hit_sl = c["close"] <= pos["sl"] if long else c["close"] >= pos["sl"]
             else:
                 hit_sl = c["low"] <= pos["sl"] if long else c["high"] >= pos["sl"]
+                gap = c["open"] < pos["sl"] if long else c["open"] > pos["sl"]
             hit_tp = c["high"] >= pos["tp"] if long else c["low"] <= pos["tp"]
             if hit_sl:  # caso peggiore se tocca entrambi
-                locked = (pos["sl"] - pos["entry"]) * (1 if long else -1) > 0
-                result = ("PROTETTO" if locked else "BE" if pos["be_moved"] else "SL", pos["sl"], t + pd.Timedelta(minutes=15))
+                # se il prezzo è "saltato" oltre lo stop (notizia, buco tra un controllo e l'altro) si esce al prezzo vero
+                price = float(c["open"]) if gap else pos["sl"]
+                d = 1 if long else -1
+                locked = (price - be_price(pos)) * d > 1e-9          # oltre il pareggio: guadagno bloccato
+                at_be = pos["be_moved"] and (price - pos["entry"]) * d >= -1e-9
+                res = "PROTETTO" if locked else "BE" if at_be else "SL"
+                result = (res, price, t + pd.Timedelta(minutes=15))
                 break
             if pos.get("targets"):
                 when_t = min(t + pd.Timedelta(minutes=15), pd.Timestamp(now))
@@ -170,27 +217,33 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
                         break
                     tg["done"] = _partial(pos, tg, when_t, eur_rates) or True
                     if pos.get("be_after_target") and not pos["be_moved"]:
-                        pos["sl"] = pos["entry"]
+                        pos["sl"] = be_price(pos)
                         pos["be_moved"] = True
                         pos["sl_bar"] = iso(t)
+                        pos["sl_moved"] = iso(now if _is_tick(c, t) else t)
                         pos.setdefault("events", []).append({"t": iso(t), "msg": "Stop spostato a pareggio"})
                 if result:
                     break
-                _trail(pos, c, long, risk, t)
+                _trail(pos, c, long, risk, t, now if _is_tick(c, t) else None)
                 continue
             if hit_tp:
                 result = ("TP", pos["tp"], t + pd.Timedelta(minutes=15))
                 break
-            _trail(pos, c, long, risk, t)
+            _trail(pos, c, long, risk, t, now if _is_tick(c, t) else None)
             # sposta lo stop a pareggio
             be = pos.get("breakeven_r") or 0
             if be and not pos["be_moved"]:
                 fav = (c["high"] - pos["entry"]) if long else (pos["entry"] - c["low"])
                 if fav >= be * risk:
-                    pos["sl"] = pos["entry"]
+                    pos["sl"] = be_price(pos)
                     pos["be_moved"] = True
+                    pos["sl_moved"] = iso(now if _is_tick(c, t) else t)
                     pos.setdefault("events", []).append({"t": iso(t), "msg": "Stop spostato a pareggio"})
         last = float(df["close"].iloc[-1])
+        if skipped_last:       # l'ultima riga era una quotazione vecchia: per il guadagno mostrato uso l'ultima buona
+            good = [c for _, c in new.iterrows() if not (_tick_time(c) is not None and _tick_time(c) < pos.get("last_tick", 0))]
+            if good:
+                last = float(good[-1]["close"])
         if result:
             res, price, when = result
             closed.append(_close(pos, price, min(when, pd.Timestamp(now)), res, eur_rates))
@@ -201,6 +254,9 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
             exit_now = last - spread / 2 if long else last + spread / 2
             pips = _pips(pair, exit_now, pos["entry"]) * direction
             pos["last_price"] = round(last, 6)
+            # per l'app: valore di 1 pip ADESSO e costo di uscita (metà spread), così mostra gli stessi € del bot
+            pos["pip_value_now"] = round(pv, 4)
+            pos["exit_cost"] = round(spread / 2 / PAIRS[pair]["pip"] * pv, 2)
             pos["unrealized_pips"] = round(pips, 1)
             pos["unrealized_eur"] = round(pips * pv + pos.get("realized_eur", 0.0), 2)
             if len(df):
