@@ -71,9 +71,10 @@ def pin(chat_id, message_id):
 
 
 GUEST_COMMANDS = [
-    ("stato", "Conto e posizioni aperte"),
+    ("stato", "Il tuo conto finto"),
     ("posizioni", "Dettaglio delle posizioni aperte"),
-    ("statistiche", "Risultati: vincite, profitto, calo massimo"),
+    ("statistiche", "I tuoi risultati"),
+    ("capitale", "Riparti con un altro capitale finto, es. /capitale 1000"),
     ("aiuto", "Cosa posso vedere"),
 ]
 
