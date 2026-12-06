@@ -34,7 +34,10 @@ TRAIL = (1.5, 1.0)
 # 6/12/2026: Drew ha deciso "solo Dow Jones e S&P se il guadagno non è troppo lento". Sugli 8 anni gli indici da soli
 # rendono quanto tutto insieme (0,39R contro 0,36R a settimana) con un calo massimo 6 volte più piccolo (37R contro 217R).
 # Valute e metalli restano "di studio": il bot li segue sulla carta e continua a imparare.
-LIVE_PAIRS = {"US500", "US30"}
+# 6/12/2026 sera: aggiunto il DAX (GER40), stesse regole senza ritocchi: positivo in sviluppo (2018-22 +23R),
+# verifica (2023-24 +20R) e conferma (2025-26 +15R); con i 3 indici 5,6 operazioni a settimana e calo massimo
+# più basso (39R contro 42R). Margine modesto (t 1,6): va seguito.
+LIVE_PAIRS = {"US500", "US30", "GER40"}
 # Il peso "giornata piccola ieri" (x1,3 / x0,7) è spento: ricontrollato sugli 8 anni con i giorni corretti
 # (prima la domenica sera contava come giornata) non regge fuori dal periodo su cui l'avevo scelto.
 SMALL_DAY, RISK_SMALL, RISK_BIG = 1.0, 1.0, 1.0
