@@ -1177,6 +1177,7 @@ class Bot:
         last_push = time.time()
         fast = float(os.environ.get("FAST_SECONDS", "0") or 0)
         next_fast = time.time() + fast if fast else float("inf")
+        next_code_check = time.time() + CODE_CHECK_SECONDS
         while time.time() < deadline:
             wait = int(max(1, min(25, next_cycle - time.time(), deadline - time.time(), next_fast - time.time())))
             before = self.state.get("tg_offset")
@@ -1206,6 +1207,31 @@ class Bot:
                     self.apply_settings()
                     self.save_all()
                 last_push = time.time()
+            if time.time() >= next_code_check:
+                next_code_check = time.time() + CODE_CHECK_SECONDS
+                if code_changed():
+                    # codice nuovo pubblicato: salvo e chiudo il giro, il prossimo (prenotato subito) parte col codice
+                    # nuovo. Così una modifica arriva in pochi minuti invece che fino a 50.
+                    self.log("Nuova versione del bot pubblicata: riparto per usarla")
+                    self.save_all()
+                    break
+
+
+CODE_CHECK_SECONDS = 120
+
+
+def code_changed() -> bool:
+    """Su GitHub Actions: il ramo main ha un commit diverso da quello con cui è partito questo giro?"""
+    started = os.environ.get("GITHUB_SHA")
+    if not started:
+        return False
+    import subprocess
+    try:
+        out = subprocess.run(["git", "ls-remote", "origin", "refs/heads/main"], capture_output=True, text=True,
+                             timeout=20).stdout.split()
+    except Exception:  # noqa: BLE001
+        return False
+    return bool(out) and len(out[0]) == 40 and out[0] != started
 
 
 def git_push():
