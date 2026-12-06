@@ -1,0 +1,49 @@
+name: Sentinella del bot
+
+# Ogni ora controlla che il bot sia vivo (ultimo salvataggio sul branch data). Se a mercato aperto
+# non salva da più di 45 minuti, avvisa su Telegram: il bot da solo non può dire di essersi fermato.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla l'ultimo giro
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request, urllib.parse
+          from datetime import datetime, timezone, timedelta
+          now = datetime.now(timezone.utc)
+          # mercato aperto: da domenica 22:00 a venerdì 22:00 (UTC, margine sui cambi d'ora)
+          wd, h = now.weekday(), now.hour
+          open_ = not (wd == 5 or (wd == 4 and h >= 22) or (wd == 6 and h < 22))
+          url = f"https://raw.githubusercontent.com/{os.environ['REPO']}/data/data/state.json"
+          try:
+              st = json.load(urllib.request.urlopen(url, timeout=30))
+          except Exception as e:
+              print("stato non leggibile:", e); st = {}
+          last = st.get("last_run")
+          age = (now - datetime.fromisoformat(last.replace("Z", "+00:00"))) if last else timedelta(days=99)
+          print("ultimo giro:", last, "età:", age, "mercato aperto:", open_)
+          if open_ and age > timedelta(minutes=45):
+              chat = st.get("tg_chat_id") or os.environ.get("TELEGRAM_CHAT_ID")
+              tok = os.environ.get("TELEGRAM_TOKEN")
+              if tok and chat:
+                  mins = int(age.total_seconds() // 60)
+                  text = (f"🚨 Il bot non dà segni di vita da {mins} minuti (ultimo giro {last}). "
+                          "Controlla la pagina Actions del repository su GitHub.")
+                  data = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+                  urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", data=data, timeout=30)
+                  print("avviso inviato")
+          EOF
