@@ -754,7 +754,8 @@ class Bot:
                 self.log("Chat Telegram collegata")
                 continue
             if chat != owner:
-                telegram.send(chat, "Questo bot è privato.")
+                telegram.send(chat, "🔒 Questo bot è privato: i comandi li può dare solo Drew.\n"
+                                    "Per seguire le operazioni chiedi a Drew il link del canale «Forex Bot Drew – segnali».")
                 continue
             try:
                 self.command(text)
