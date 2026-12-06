@@ -38,6 +38,9 @@ PAIRS = {
                "kind": "cfd", "contract": 1, "max_lev": 20, "name": "S&P 500"},
     "US30":   {"yahoo": "duka:USA30IDXUSD", "base": "USIDX", "quote": "USD", "pip": 1.0, "spread": 3,
                "kind": "cfd", "contract": 1, "max_lev": 20, "name": "Dow Jones"},
+    # DAX tedesco: prezzo in euro (niente cambio). Spread ipotizzato 1,5 punti (la ricerca regge anche con 2).
+    "GER40":  {"yahoo": "duka:DEUIDXEUR", "base": "DEIDX", "quote": "EUR", "pip": 1.0, "spread": 1.5,
+               "kind": "cfd", "contract": 1, "max_lev": 20, "name": "DAX"},
 }
 FX_PAIRS = [p for p, i in PAIRS.items() if i.get("kind", "fx") == "fx"]
 CFD_PAIRS = [p for p, i in PAIRS.items() if i.get("kind") == "cfd"]
