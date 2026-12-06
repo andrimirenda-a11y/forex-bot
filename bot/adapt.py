@@ -1,8 +1,9 @@
 """Il bot si adatta da solo: ogni strumento ha una "fiducia" calcolata sulle sue ultime 120 operazioni
 (vere + di studio; all'inizio quelle simulate sugli 8 anni, poi via via sostituite da quelle reali).
-Chi va bene riceve più rischio, chi va male meno (fino a 1/4). Il rischio medio totale resta lo stesso.
-Provato sugli 8 anni (scelte fatte solo con operazioni passate, senza sbirciare il futuro):
-fisso -55R / calo 347R  ->  adattivo +217R / calo 219R."""
+Chi va bene riceve più rischio (al massimo x1,5), chi va male meno (fino a 1/4).
+Provato sugli 8 anni (scelte fatte solo con operazioni passate, senza sbirciare il futuro), ricontrollato
+a dicembre 2026 con i giorni corretti: fisso -112R / calo 392R  ->  adattivo +166R / calo 217R.
+Attenzione: 2018-2022 resta in perdita anche così (-120R); il guadagno viene soprattutto da 2025-26."""
 from __future__ import annotations
 
 import json
@@ -12,7 +13,7 @@ import numpy as np
 
 from .config import PAIRS
 
-N_LAST, PRIOR_N, STRENGTH, W_MIN, W_MAX = 120, 30, 5.0, 0.25, 1.75
+N_LAST, PRIOR_N, STRENGTH, W_MIN, W_MAX = 120, 30, 5.0, 0.25, 1.5
 SEED_FILE = Path(__file__).resolve().parent / "adapt_seed.json"
 
 
@@ -53,11 +54,11 @@ def live_results(history: list, study_closed: list) -> dict[str, list[float]]:
 def weights(history: list, study_closed: list) -> dict[str, dict]:
     seed, live = _seed(), live_results(history, study_closed)
     st = {p: stats(seed.get(p), live.get(p, [])) for p in PAIRS}
-    raw = {p: raw_weight(*st[p]) for p in PAIRS}
-    avg = float(np.mean(list(raw.values()))) or 1.0
+    # peso "assoluto" (non diviso per la media): è la versione provata sugli 8 anni.
+    # Dividere per la media (come facevo prima) rendeva solo +136R invece di +166R.
     out = {}
-    for p, w in raw.items():
-        rel = float(np.clip(w / avg, W_MIN, 1.5))
+    for p in PAIRS:
+        rel = raw_weight(*st[p])
         m, n = st[p]
         out[p] = {"mult": round(rel, 2), "media_r": round(m, 3) if m is not None else None, "n": n,
                   "dal_vivo": len(live.get(p, [])[-N_LAST:]),
