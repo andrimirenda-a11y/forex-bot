@@ -32,8 +32,9 @@ def call(method: str, **params):
         return None
 
 
-def send(chat_id, text: str, buttons=None) -> bool:
-    """buttons: lista di (testo, link) mostrati come pulsanti sotto l'ultimo pezzo del messaggio."""
+def send(chat_id, text: str, buttons=None, keyboard=None):
+    """buttons: lista di (testo, link) mostrati come pulsanti sotto l'ultimo pezzo del messaggio.
+    keyboard: tastiera già pronta (righe di pulsanti). Ritorna l'id dell'ultimo messaggio (o True/False)."""
     if not chat_id:
         print("[telegram] nessuna chat collegata, messaggio non inviato:\n" + text)
         return False
@@ -41,18 +42,32 @@ def send(chat_id, text: str, buttons=None) -> bool:
     chunks = [text[i:i + 3900] for i in range(0, len(text), 3900)] or [""]
     for k, chunk in enumerate(chunks):
         extra = {}
-        if buttons and k == len(chunks) - 1:
+        if keyboard and k == len(chunks) - 1:
+            extra["reply_markup"] = {"inline_keyboard": keyboard}
+        elif buttons and k == len(chunks) - 1:
             extra["reply_markup"] = {"inline_keyboard": [[{"text": t, "url": u}] for t, u in buttons if u]}
         res = call("sendMessage", chat_id=chat_id, text=chunk, parse_mode="HTML",
                    disable_web_page_preview=True, **extra)
         if res is None:
             # riprova senza formattazione se l'HTML non è valido
-            call("sendMessage", chat_id=chat_id, text=chunk, **extra)
-    return True
+            res = call("sendMessage", chat_id=chat_id, text=chunk, **extra)
+    return (res or {}).get("message_id") or True
 
 
 def updates(offset: int):
-    return call("getUpdates", offset=offset, timeout=0, allowed_updates=["message"]) or []
+    return call("getUpdates", offset=offset, timeout=0, allowed_updates=UPDATE_TYPES) or []
+
+
+UPDATE_TYPES = ["message", "callback_query"]   # callback_query = pulsanti del menu nel canale
+
+
+def answer_button(query_id, text: str):
+    """Risposta a un pulsante: finestrella sul telefono di chi l'ha toccato (max 200 caratteri)."""
+    return call("answerCallbackQuery", callback_query_id=query_id, text=text[:200], show_alert=True, cache_time=5)
+
+
+def pin(chat_id, message_id):
+    return call("pinChatMessage", chat_id=chat_id, message_id=message_id, disable_notification=True)
 
 
 GUEST_COMMANDS = [
