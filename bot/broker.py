@@ -192,7 +192,8 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
                 hit_sl = c["close"] <= pos["sl"] if long else c["close"] >= pos["sl"]
             else:
                 hit_sl = c["low"] <= pos["sl"] if long else c["high"] >= pos["sl"]
-                gap = c["open"] < pos["sl"] if long else c["open"] > pos["sl"]
+                # l'apertura della candela d'ingresso è di prima dell'ingresso: lì non c'è "salto"
+                gap = t >= opened and (c["open"] < pos["sl"] if long else c["open"] > pos["sl"])
             hit_tp = c["high"] >= pos["tp"] if long else c["low"] <= pos["tp"]
             if hit_sl:  # caso peggiore se tocca entrambi
                 # se il prezzo è "saltato" oltre lo stop (notizia, buco tra un controllo e l'altro) si esce al prezzo vero
