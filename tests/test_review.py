@@ -131,3 +131,14 @@ def test_old_live_prices_not_rechecked_after_trail():
     closed = broker.manage(st, {"EURUSD": _tick(real, 1.1015, now)}, RATES, now)
     # esce al prezzo vero (1.1015, meno il costo di uscita): prudente, come uno stop che "salta"
     assert closed and closed[0]["result"] == "PROTETTO" and 1.1014 < closed[0]["exit"] < 1.10195
+
+
+def test_same_direction_indices_share_risk(monkeypatch):
+    """Due indici già comprati oggi: il terzo acquisto rischia 1/radice(3), una vendita no."""
+    b, _ = make_bot(monkeypatch)
+    for pair in ("US500", "US30"):
+        broker.open_position(b.state, pair, "BUY", 6000.0, 5980.0, 6400.0, {**SIZING, "lots": 0.1}, 50, "x",
+                             T0 - pd.Timedelta(hours=1), {"breakeven_r": 0})
+    b.history.append({"pair": "GER40", "side": "BUY", "opened_at": "2026-12-06T08:00:00Z"})   # ieri: non conta
+    assert b.same_way_today("BUY") == 2
+    assert b.same_way_today("SELL") == 0
