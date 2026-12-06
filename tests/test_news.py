@@ -22,6 +22,15 @@ def test_fixed_events_and_block(monkeypatch):
     assert not b.news_block("EURGBP", ev)    # niente dollaro: libero
 
 
+def test_ecb_fallback_blocks_dax():
+    now = pd.Timestamp("2026-12-17 12:45", tz="UTC")
+    ev = data.fixed_us_events(now)
+    assert any(e["currency"] == "EUR" and e["time"] == pd.Timestamp("2026-12-17 13:15", tz="UTC") for e in ev)
+    b = M.Bot.__new__(M.Bot)
+    b.now = now.to_pydatetime()
+    assert b.news_block("GER40", ev) and not b.news_block("US30", [e for e in ev if e["currency"] == "EUR"])
+
+
 def test_calendar_falls_back(monkeypatch):
     monkeypatch.setattr(data, "_news_online", lambda: [])
     ev = ORIG_CALENDAR()
