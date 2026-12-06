@@ -152,6 +152,7 @@ class Bot:
         if not s.get("strumenti_cfd_v1"):     # una volta sola: attiva oro, argento e indici
             s["coppie_attive"] = list(dict.fromkeys(list(s.get("coppie_attive", [])) + CFD_PAIRS))
             s["strumenti_cfd_v1"] = True
+            s["dax_v1"] = True                # il DAX è già tra i CFD: niente secondo messaggio
             self.settings_dirty = True
             self.tell("🆕 <b>Nuovi strumenti nel conto finto</b>: " + ", ".join(label(p) for p in CFD_PAIRS) + ".\n"
                       "Nei test sugli ultimi 2 anni la strategia in prova è andata bene anche lì, "
@@ -573,6 +574,9 @@ class Bot:
                 mult = float(row["risk_mult"]) if mode == "prova" and "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
                 if mode == "prova":
                     mult *= self.fiducia().get(pair, {}).get("mult", 1.0)
+                    k = self.same_way_today(side) + 1
+                    if k > 1:    # indici che vanno nella stessa direzione lo stesso giorno: il rischio si somma
+                        mult /= k ** 0.5
                 sz_set = dict(self.settings, rischio_pct=self.settings["rischio_pct"] * mult)
                 sizing = size_position(pair, entry, sl, eq, free, sz_set, self.rates)
                 sizing["risk_mult"] = mult
@@ -595,6 +599,19 @@ class Bot:
             self.log(f"Aperto {pair} {side} {pos['lots']:.2f} lotti a {px(pair, pos['entry'])}", "trade")
             if self.settings.get("notifiche_apertura", True):
                 self.tell(self.open_message(pos, sizing, params, self.next_news(pair, events)))
+
+    def same_way_today(self, side: str) -> int:
+        """Quante operazioni sul conto (strumenti in prova) sono state aperte OGGI (giorno di Londra) nella stessa
+        direzione. Gli indici si muovono insieme (correlazione 0,4-0,6): con k ingressi uguali lo stesso giorno
+        ognuno rischia 1/radice(k). Su 8 anni: calo massimo -22/25%, peggior giorno -25%, guadagno -9/10%."""
+        today = pd.Timestamp(self.now).tz_convert(london.TZ).date()
+        n = 0
+        for p in list(self.state["open_positions"]) + list(self.history[-30:]):
+            if p.get("pair") not in london.LIVE_PAIRS or p.get("side") != side or not p.get("opened_at"):
+                continue
+            if pd.Timestamp(parse(p["opened_at"])).tz_convert(london.TZ).date() == today:
+                n += 1
+        return n
 
     def fiducia(self) -> dict:
         """Fiducia per strumento dalle ultime 120 operazioni (vere + di studio): il bot si adatta da solo."""
