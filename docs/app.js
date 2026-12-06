@@ -6,7 +6,9 @@
   var CFG = window.APP_CONFIG || {};
   var QS = new URLSearchParams(location.search);
   var DEMO = QS.get("demo") === "1";
-  var FILES = ["state", "settings", "history", "equity", "signals", "calibration", "backtest", "log", "study", "lessons"];
+  var FILES = ["state", "settings", "history", "equity", "log", "study", "lessons"];
+  var EQUITY_EVERY_MS = 5 * 60000;   // equity.json è il file più grande: al massimo ogni 5 minuti
+  var FETCH_TIMEOUT_MS = 4000;
   var REFRESH_MS = 30000;
   var STALE_MIN = 40;
   var TOKEN_KEY = "fxbot_gh_token";
@@ -32,7 +34,7 @@
   var settingsDirty = false;
   var historyShown = 30;
   var eqRange = store.get(RANGE_KEY) || "all";
-  var chartPair = store.get(PAIR_KEY) || "EURUSD";
+  var chartPair = store.get(PAIR_KEY) || "US500";
   var tvLoaded = false, tvLoading = false, tvPairShown = null;
   var chartSeq = 0;
 
@@ -68,6 +70,21 @@
     radar: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'
   };
 
+  /* fetch con tempo massimo: una richiesta bloccata non deve fermare gli aggiornamenti */
+  function fetchT(url, opts) {
+    opts = opts || {};
+    if (typeof AbortController === "undefined") return fetch(url, opts);
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, opts.timeout || FETCH_TIMEOUT_MS);
+    opts.signal = ctl.signal;
+    delete opts.timeout;
+    return fetch(url, opts).then(function (r) {
+      // il tempo massimo vale anche per la lettura del contenuto
+      var read = function (k) { return function () { return r[k]().then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; }); }; };
+      return { ok: r.ok, status: r.status, text: read("text"), json: read("json"), done: function () { clearTimeout(timer); } };
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+
   /* ================= caricamento dati ================= */
   function dataUrl(name, branchOverride) {
     var t = Date.now();
@@ -78,7 +95,8 @@
   }
 
   function fetchJson(name, branchOverride) {
-    return fetch(dataUrl(name, branchOverride), { cache: "no-store" }).then(function (r) {
+    return fetchT(dataUrl(name, branchOverride), { cache: "no-store" }).then(function (r) {
+      if (r.status === 404 || !r.ok) r.done();
       if (r.status === 404) {
         // branch dei dati non ancora creato: ripiego su main
         if (!branchOverride && CFG.dataBranch && CFG.dataBranch !== (CFG.branch || "main")) return fetchJson(name, CFG.branch || "main");
@@ -86,8 +104,8 @@
       }
       if (!r.ok) return { name: name, value: null, err: "network" };
       return r.text().then(function (txt) {
-        if (!txt || !txt.trim()) return { name: name, value: null, err: "missing" };
-        try { return { name: name, value: JSON.parse(txt), err: null }; }
+        if (!txt || !txt.trim()) return { name: name, value: null, err: "missing", raw: "" };
+        try { return { name: name, value: JSON.parse(txt), err: null, raw: txt }; }
         catch (e) { return { name: name, value: null, err: "parse" }; }
       });
     }).catch(function () { return { name: name, value: null, err: "network" }; });
@@ -97,7 +115,7 @@
   var PROBS = null;
   function loadProbs() {
     if (PROBS) return Promise.resolve();
-    return fetch("probs.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+    return fetchT("probs.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) { r.done(); return null; } return r.json(); })
       .then(function (j) { PROBS = j; }).catch(function () {});
   }
   function posProbs(p, price, buy) {
@@ -117,28 +135,38 @@
     return row && row.n >= 30 ? row : null;
   }
 
+  var rawSeen = {};          // testo dell'ultimo file scaricato: se non cambia niente, la pagina non si ridisegna
+  var lastEquityLoad = 0, lastSettingsKey = null;
   function loadAll(manual) {
     if (loading) return Promise.resolve();
     loading = true;
     $("refreshBtn").classList.add("spinning");
-    return Promise.all(FILES.map(function (f) { return fetchJson(f); }).concat([loadProbs()])).then(function (results) {
+    var now = Date.now();
+    var files = FILES.filter(function (f) { return f !== "equity" || manual || !everLoaded || now - lastEquityLoad >= EQUITY_EVERY_MS; });
+    return Promise.all(files.map(function (f) { return fetchJson(f); }).concat([loadProbs()])).then(function (results) {
       results = results.filter(function (r) { return r && r.name; });
-      var networkFails = 0;
+      var networkFails = 0, changed = !everLoaded || !!manual;
       results.forEach(function (res) {
         if (res.err === "network") {
           networkFails++;
           // in caso di errore di rete teniamo i dati precedenti
-          if (!(res.name in data)) data[res.name] = null;
+          if (!(res.name in data)) { data[res.name] = null; changed = true; }
         } else {
-          data[res.name] = res.value;
+          var key = res.err ? "!" + res.err : res.raw;
+          if (rawSeen[res.name] !== key) { rawSeen[res.name] = key; data[res.name] = res.value; changed = true; }
+          if (res.name === "equity") lastEquityLoad = now;
         }
+        if (loadErrors[res.name] !== res.err) changed = true;
         loadErrors[res.name] = res.err;
       });
+
       applyLocalSettingsOverride();
       lastLoad = Date.now();
       everLoaded = true;
       var banner = $("globalBanner");
-      if (networkFails === FILES.length) {
+      var sk = JSON.stringify(data.settings);
+      if (sk !== lastSettingsKey) { lastSettingsKey = sk; changed = true; }
+      if (networkFails === files.length) {
         banner.className = "banner banner-err";
         banner.textContent = "Impossibile scaricare i dati. Controlla la connessione: riproverò tra un minuto.";
         banner.hidden = false;
@@ -149,8 +177,8 @@
       } else {
         banner.hidden = true;
       }
-      renderAll();
-      if (manual) toast(networkFails === FILES.length ? "Aggiornamento non riuscito" : "Dati aggiornati");
+      if (changed) renderAll(); else renderHeader();
+      if (manual) toast(networkFails === files.length ? "Aggiornamento non riuscito" : "Dati aggiornati");
     }).catch(function (e) {
       console.error(e);
     }).then(function () {
@@ -237,7 +265,7 @@
     if (!kp.length && !tp.length && !hp.length) return;
     liveBusy = true;
     var jobs = [];
-    if (kp.length) jobs.push(fetch("https://api.kraken.com/0/public/Ticker?pair=" + kp.map(function (p) { return KRAKEN_Q[p]; }).join(","), { cache: "no-store" })
+    if (kp.length) jobs.push(fetchT("https://api.kraken.com/0/public/Ticker?pair=" + kp.map(function (p) { return KRAKEN_Q[p]; }).join(","), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var res = obj(j && j.result);
@@ -249,7 +277,7 @@
           setLive(p, mid, "offset");
         });
       }).catch(function () {}));
-    if (tp.length) jobs.push(fetch("https://scanner.tradingview.com/global/scan", { method: "POST", cache: "no-store",
+    if (tp.length) jobs.push(fetchT("https://scanner.tradingview.com/global/scan", { method: "POST", cache: "no-store",
         body: JSON.stringify({ symbols: { tickers: tp.map(function (p) { return TVSYM[p]; }) }, columns: ["close"] }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -258,7 +286,7 @@
           tp.forEach(function (p) { if (TVSYM[p] === row.s && val > 0) setLive(p, val, "offset"); });
         });
       }).catch(function () {}));
-    if (hp.length) jobs.push(fetch("https://api.hyperliquid.xyz/info", { method: "POST", cache: "no-store",
+    if (hp.length) jobs.push(fetchT("https://api.hyperliquid.xyz/info", { method: "POST", cache: "no-store",
         headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "allMids", dex: "xyz" }) })
       .then(function (r) { return r.json(); })
       .then(function (m) { hp.forEach(function (p) { var val = +obj(m)[HLSYM[p]]; if (val > 0) setLive(p, val, "offset"); }); })
@@ -405,7 +433,7 @@
     // 1) il conto
     var hr = new Date().getHours();
     var hello = hr < 6 ? "Notte fonda, Drew" : hr < 13 ? "Buongiorno, Drew" : hr < 18 ? "Buon pomeriggio, Drew" : "Buonasera, Drew";
-    var candles = "", seed = Math.round(equity * 100) || 7;
+    var candles = "", seed = 7;   // seme fisso: le candeline decorative non cambiano a ogni aggiornamento
     for (var ci = 0; ci < 16; ci++) {
       seed = (seed * 9301 + 49297) % 233280;
       var hgt = 30 + Math.round(seed / 233280 * 70), upc = (seed % 3) !== 0;
@@ -425,7 +453,7 @@
     var open = arr(st.open_positions).map(withLive);
     html += '<div class="card"><h3 class="card-title">Operazioni aperte' + (open.length ? " (" + open.length + ")" : "") + "</h3>";
     if (!open.length) {
-      html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : " Il bot cerca occasioni ogni mattina tra le 9 e le 15.") + "</div>";
+      html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : " Il bot entra solo ogni mattina tra le 9 e le 14 (ora italiana), su S&P 500, Dow Jones e DAX.") + "</div>";
     } else {
       html += open.map(function (p) {
         var eur = n(p.unrealized_eur);
@@ -453,7 +481,7 @@
     drawEquityChart();
   }
 
-  var RESULT_TXT = { PARZIALE: ["✅", "incassati i primi obiettivi, resto a pareggio"], TP: ["🎯", "tutti gli obiettivi raggiunti"], SL: ["🛑", "stop"], BE: ["⚖️", "chiusa a pareggio"], PROTETTO: ["🔒", "chiusa col guadagno bloccato"],
+  var RESULT_TXT = { PARZIALE: ["✅", "incassati i primi obiettivi, resto a pareggio"], TP: ["🎯", "arrivata al tetto massimo"], SL: ["🛑", "stop"], BE: ["⚖️", "chiusa a pareggio"], PROTETTO: ["🔒", "chiusa col guadagno bloccato"],
     TEMPO: ["⏰", "chiusa a fine giornata"], STOP_MANUALE: ["✋", "chiusa da te"] };
   function simpleRow(side, name, sub, right, extraCls) {
     var buy = String(side).toUpperCase() === "BUY";
@@ -497,8 +525,8 @@
       '<div><b class="' + cls(sumR) + '">' + (sumR > 0 ? "+" : "") + C.fmtNum(sumR, 1) + "R</b><span>risultato</span></div></div>" +
       '<div class="margin-bar"><div style="width:' + pct.toFixed(0) + '%"></div></div>' +
       '<div class="kpi-sub" style="margin-top:8px">' + esc(verdict) + "</div>" +
-      (study.length ? '<div class="kpi-sub">Comprende ' + study.length + " operazioni di studio 📝 (segnali troppo grandi per il conto, seguiti sulla carta).</div>" : "") +
-      '<div class="kpi-sub">R = quante volte il rischio: +2R vuol dire che hai guadagnato il doppio di quanto rischiavi.</div>' +
+      (study.length ? '<div class="kpi-sub">Comprende ' + study.length + " operazioni di studio 📝: segnali seguiti solo sulla carta, senza soldi (soprattutto valute e metalli), per continuare a imparare.</div>" : "") +
+      '<div class="kpi-sub">1R = la cifra che il bot rischia in un\'operazione. +2R = hai vinto il doppio di quanto rischiavi, −1R = hai perso quanto rischiavi.</div>' +
       lessonsBox() + "</div>";
   }
   function chip(v, pct) {
@@ -546,7 +574,7 @@
     });
   }
 
-  /* Grafico a linea in SVG con crosshair (riutilizzato per equity e backtest) */
+  /* Grafico a linea in SVG con crosshair */
   function lineChart(box, pts, opt) {
     if (!pts || pts.length < 2) {
       box.innerHTML = '<div class="chart-empty">' + esc(opt.empty || "Dati insufficienti") + "</div>";
@@ -641,7 +669,7 @@
     } else if (!positions.length) {
       var status = botStatus();
       var msg = status.cls === "on"
-        ? "Il bot cerca occasioni ogni mattina tra le 9 e le 15 e le apre da solo."
+        ? "Il bot entra da solo ogni mattina tra le 9 e le 14 (ora italiana), su S&P 500, Dow Jones e DAX."
         : (status.cls === "paused" ? "Il bot è in pausa: non apre nuovi trade." : (status.note || "Nessuna posizione aperta."));
       listBox.innerHTML = emptyState("Nessuna posizione aperta", msg, ICONS.radar);
     } else {
@@ -680,6 +708,8 @@
     var safe = slProfit !== null && slProfit > 1e-9 && !atEntry ? eurAt(sl) : null;          // € sicuri se lo stop è in guadagno
     var worst = safe !== null ? safe : atEntry ? realized : eurAt(sl);
     var pr = posProbs(p, price, buy);
+    // guadagno che diventa sicuro quando lo stop comincia a seguire il prezzo (a trail[0] R lo stop va a trail[0]-trail[1] R)
+    var lockedEur = lockAt !== null ? eurAt(entry + d * Math.abs(entry - sl0) * (n(p.trail[0]) - n(p.trail[1]))) : null;
 
     var h = '<div class="card pc">' +
       '<div class="pc-top"><div><div class="pc-name">' + esc(C.fmtPair(pair)) + "</div>" +
@@ -698,7 +728,7 @@
       (fEntry !== null ? '<div class="pc-split" style="left:' + fEntry.toFixed(1) + '%"></div><div class="pc-tick" style="left:' + fEntry.toFixed(1) + '%"><span>entrata</span></div>' : "") +
       (fNow !== null ? '<div class="pc-dot ' + cls(eur) + '" style="left:' + fNow.toFixed(1) + '%"><span>ora <b data-live-price="' + esc(p.id) + '">' + C.fmtPrice(price, pair) + "</b></span></div>" : "") +
       '</div><div class="pc-ends"><span class="' + (worst !== null && worst >= 0 ? "pos" : "neg") + '">' + (safe !== null || atEntry ? "🛡️ minimo " : "🛑 ") + C.fmtEur(worst, { sign: true }) + "</span>" +
-      '<span class="pos">' + (safe !== null ? "↗ può crescere ancora" : lockAt !== null ? "🔒 " + C.fmtEur(eurAt(lockAt), { sign: true }) : "🎯") + "</span></div></div>";
+      '<span class="pos">' + (safe !== null ? "↗ può crescere ancora" : lockAt !== null ? "🔒 almeno " + C.fmtEur(lockedEur, { sign: true }) : "🎯") + "</span></div></div>";
 
     // tre frasi semplici
     var rows = [];
@@ -710,7 +740,7 @@
       if (atEntry) rows[0] = ['ok', '🛡️', "<b>Non può più andare in perdita.</b> Se il prezzo torna a " + C.fmtPrice(sl, pair) + " chiude" + (realized ? " e ti restano " + C.fmtEur(realized, { sign: true }) : " a zero") + "."];
       if (lockAt !== null && !tgs.length) {
         rows.push(['ok', '🔒', "<b>Se " + good + " fino a " + C.fmtPrice(lockAt, pair) + "</b>" + (dist(lockAt) !== null ? " (mancano " + dist(lockAt) + " " + unit + ")" : "") +
-          ", il guadagno di almeno " + C.fmtEur(eurAt(entry + d * Math.abs(entry - sl0) * (n(p.trail[0]) - n(p.trail[1]))), { sign: true }) + " diventa sicuro. Poi la lascio correre senza limite."]);
+          ", il guadagno di almeno " + C.fmtEur(lockedEur, { sign: true }) + " diventa sicuro. Poi la lascio correre senza limite."]);
       }
     }
     tgs.forEach(function (tg, k) {       // posizioni aperte con le regole vecchie (obiettivi fissi)
@@ -739,20 +769,6 @@
     if (p.reason) h += '<details class="pc-why"><summary>Perché l\'ho aperta</summary><div>' + esc(p.reason) + "</div></details>";
     return h + "</div>";
   }
-  function cell(k, v) { return "<div><span>" + esc(k) + "</span><b>" + v + "</b></div>"; }
-
-  function signalRow(s) {
-    var buy = String(s.side).toUpperCase() === "BUY";
-    var opened = s.status === "aperto";
-    return '<div class="sig"><div class="sig-top"><div class="sig-left">' + esc(C.fmtPair(s.pair)) +
-      '<span class="side ' + (buy ? "buy" : "sell") + '">' + (buy ? "BUY" : "SELL") + "</span>" +
-      (n(s.score) !== null ? '<span class="score">' + esc(s.score) + "</span>" : "") + "</div>" +
-      '<span class="tag ' + (opened ? "green" : "") + '">' + (opened ? "Aperto" : "Scartato") + "</span></div>" +
-      '<div class="sig-prices">' + esc(C.fmtDateTime(s.time)) + " · entrata " + C.fmtPrice(n(s.entry), s.pair) +
-      " · SL " + C.fmtPrice(n(s.sl), s.pair) + " · TP " + C.fmtPrice(n(s.tp), s.pair) + "</div>" +
-      (s.note ? '<div class="sig-note">' + esc(s.note) + "</div>" : "") + "</div>";
-  }
-
   /* ================= STATISTICHE ================= */
   function renderStats() {
     var box = $("statsBody");
@@ -767,7 +783,10 @@
       while (k > 0 && n(eqPts[k - 1].equity) > start0 * 0.3 && n(eqPts[k - 1].equity) < start0 * 3) k--;
       eqPts = eqPts.slice(k);
     }
-    var dd = C.maxDrawdownPct(eqPts);
+    // il file della curva può non coprire tutta la storia: confronto con il calo ricostruito dalle operazioni chiuse
+    // e tengo il più grande, così il calo non viene mai sottostimato
+    var ddEq = C.maxDrawdownPct(eqPts), ddTr = C.closedDrawdownPct(hist, start0);
+    var dd = ddEq === null ? ddTr : (ddTr === null ? ddEq : Math.max(ddEq, ddTr));
     var html = '<h2 class="section-title">Le operazioni vere del conto</h2>';
 
     if (!S.trades) {
@@ -790,7 +809,7 @@
         stat("Vincita media", '<span class="pos">' + C.fmtEur(S.avgWin) + "</span>") +
         stat("Perdita media", '<span class="neg">' + C.fmtEur(S.avgLoss) + "</span>") +
         stat("Per operazione", S.avgR !== null ? '<span class="' + cls(S.avgR) + '">' + (S.avgR > 0 ? "+" : "") + C.fmtNum(S.avgR, 2) + "R</span>" : "—", "in media") +
-        stat("Calo massimo", dd !== null ? '<span class="' + (dd > 0 ? "neg" : "") + '">' + C.fmtPct(-dd, 1) + "</span>" : "—", "dal punto più alto") +
+        stat("Discesa più grande", dd !== null ? '<span class="' + (dd > 0 ? "neg" : "") + '">' + C.fmtPct(-dd, 1) + "</span>" : "—", "dal massimo raggiunto") +
         stat("Migliore", '<span class="pos">' + C.fmtEur(n(S.best && S.best.pnl_eur), { sign: true }) + "</span>", S.best ? C.fmtPair(S.best.pair) : "") +
         stat("Peggiore", '<span class="neg">' + C.fmtEur(n(S.worst && S.worst.pnl_eur), { sign: true }) + "</span>", S.worst ? C.fmtPair(S.worst.pair) : "") +
         stat("Vinte di fila", S.maxWinStreak, "record") +
@@ -813,8 +832,8 @@
       html += '<h2 class="section-title">Operazioni di studio 📝</h2><div class="card"><div class="stat-grid">' +
         stat("Operazioni", study.length) + stat("Vinte", sw) +
         stat("Risultato", '<span class="' + cls(sr) + '">' + (sr > 0 ? "+" : "") + C.fmtNum(sr, 1) + "R</span>") + "</div>" +
-        '<div class="kpi-sub" style="margin-top:8px">Segnali che il conto da ' + C.fmtEur(n(data.state && data.state.start_balance), { noDecimals: true }) +
-        " non permetteva: il bot li segue sulla carta per giudicare la strategia.</div></div>";
+        '<div class="kpi-sub" style="margin-top:8px">Segnali seguiti solo sulla carta, senza soldi: soprattutto valute e metalli (su 8 anni di dati non rendevano), ' +
+        "più le occasioni sugli indici che il conto non poteva prendere. Risultati in R (1R = la cifra che rischierebbe in un\'operazione).</div></div>";
     }
 
     // strumenti in pausa
@@ -829,91 +848,32 @@
     html += '<p class="disclaimer">Conto finto: i risultati passati non garantiscono quelli futuri.</p>';
     var fid = obj(data.state && data.state.fiducia), fk = Object.keys(fid);
     if (fk.length) {
-      fk.sort(function (a, b) { return n(fid[b].mult) - n(fid[a].mult); });
-      html += '<h2 class="section-title">Come si sta adattando il bot</h2><div class="card"><div class="muted small" style="margin-bottom:8px">' +
-        "Ogni strumento ha una fiducia che si aggiorna da sola con i risultati delle sue ultime operazioni (vere e di studio). " +
-        "Chi va bene riceve un po' più di rischio, chi va male molto meno.</div>" +
-        fk.map(function (p) {
-          var f = fid[p], w = Math.max(0, Math.min(100, n(f.mult) / 1.5 * 100));
-          var col = f.livello === "alta" ? "var(--green)" : f.livello === "bassa" ? "var(--red)" : "var(--accent)";
-          return '<div class="fid-row"><span class="fid-name">' + esc(C.fmtPair(p)) + '</span><span class="fid-bar"><i style="width:' + w.toFixed(0) + "%;background:" + col + '"></i></span>' +
-            '<span class="fid-lv" style="color:' + col + '">' + esc(f.livello) + " ×" + n(f.mult).toFixed(2).replace(".", ",") + "</span></div>";
-        }).join("") + "</div>";
+      var fidRow = function (p, study) {
+        var f = obj(fid[p]), m = n(f.mult), w = Math.max(0, Math.min(100, (m || 0) / 1.5 * 100));
+        var col = study ? "var(--muted)" : f.livello === "alta" ? "var(--green)" : f.livello === "bassa" ? "var(--red)" : "var(--accent)";
+        return '<div class="fid-row"><span class="fid-name">' + esc(C.fmtPair(p)) + '</span><span class="fid-bar"><i style="width:' + w.toFixed(0) + "%;background:" + col + '"></i></span>' +
+          '<span class="fid-lv" style="color:' + col + '">' + esc(f.livello || "") + (m !== null ? " ×" + C.fmtNum(m, 2) : "") + "</span></div>";
+      };
+      var byMult = function (a, b) { return (n(fid[b].mult) || 0) - (n(fid[a].mult) || 0); };
+      var onAcc = fk.filter(function (p) { return C.LIVE_PAIRS.indexOf(p) >= 0; }).sort(byMult);
+      var onPaper = fk.filter(function (p) { return C.LIVE_PAIRS.indexOf(p) < 0; }).sort(byMult);
+      html += '<h2 class="section-title">Come si sta adattando il bot</h2><div class="card">';
+      if (onAcc.length) {
+        html += '<div class="muted small" style="margin-bottom:8px">Sul conto: ogni strumento ha una fiducia che si aggiorna da sola con i risultati ' +
+          "delle sue ultime operazioni. Se va bene rischia un po\' di più, se va male molto meno.</div>" + onAcc.map(function (p) { return fidRow(p, false); }).join("");
+      }
+      if (onPaper.length) {
+        html += '<details class="fid-paper"><summary class="muted small">📝 Solo sulla carta (' + onPaper.length + " strumenti, nessun soldo)</summary>" +
+          '<div class="muted small" style="margin:6px 0 8px">Questi non aprono operazioni sul conto: il numero dice solo come stanno andando nelle prove sulla carta.</div>' +
+          onPaper.map(function (p) { return fidRow(p, true); }).join("") + "</details>";
+      }
+      html += "</div>";
     }
     box.innerHTML = html;
   }
   function stat(label, value, sub) {
     return '<div class="stat"><span>' + esc(label) + "</span><b>" + value + "</b>" + (sub ? '<span>' + esc(sub) + "</span>" : "") + "</div>";
   }
-  var RESULT_TAGS = { TP: ["green", "TP"], SL: ["red", "SL"], BE: ["amber", "Pareggio"], STOP_MANUALE: ["blue", "Manuale"], TEMPO: ["blue", "Fine giornata"] };
-  function tradeRow(t) {
-    var buy = String(t.side).toUpperCase() === "BUY";
-    var rt = RESULT_TAGS[t.result] || ["", t.result || "?"];
-    var pnl = n(t.pnl_eur), pips = n(t.pnl_pips), r = n(t.r_multiple);
-    return '<div class="trade"><div class="trade-left"><div class="trade-title">' + esc(C.fmtPair(t.pair)) +
-      '<span class="side ' + (buy ? "buy" : "sell") + '">' + (buy ? "BUY" : "SELL") + "</span>" +
-      '<span class="tag ' + rt[0] + '">' + esc(rt[1]) + "</span></div>" +
-      '<div class="trade-sub">' + esc(C.fmtDateTime(t.closed_at)) + " · " + esc(C.fmtDuration(t.opened_at, t.closed_at)) + " · " + C.fmtLots(n(t.lots)) + " lotti</div></div>" +
-      '<div class="trade-right"><b class="' + cls(pnl) + '">' + C.fmtEur(pnl, { sign: true }) + "</b><span>" +
-      (pips !== null ? (pips > 0 ? "+" : "") + C.fmtNum(pips, 1) + " " + C.unitName(t.pair) : "") + (r !== null ? " · " + (r > 0 ? "+" : "") + C.fmtNum(r, 2) + "R" : "") + "</span></div></div>";
-  }
-
-  function rStats(s) {
-    s = obj(s);
-    var r = function (v, sign) { v = n(v); return v === null ? "—" : (sign && v > 0 ? "+" : "") + C.fmtNum(v, 1) + "R"; };
-    return { trades: n(s.trades) === null ? "—" : s.trades, wr: n(s.win_rate) === null ? "—" : C.fmtPct(n(s.win_rate), 1),
-      pf: n(s.profit_factor) === null ? "—" : C.fmtNum(n(s.profit_factor), 2), net: r(s.net_r, true), netRaw: n(s.net_r),
-      exp: r(s.expectancy_r, true), dd: r(s.max_dd_r), aw: r(s.avg_win_r, true), al: r(s.avg_loss_r) };
-  }
-  function renderBacktest() {
-    var bt = data.backtest, cal = data.calibration;
-    if (!bt && !cal) {
-      return '<h2 class="section-title">Backtest</h2>' + '<div class="card"><span class="sim-label">RISULTATI STORICI SIMULATI</span>' +
-        '<p class="help" style="margin:0">Il backtest non è ancora stato eseguito: quando il bot calibra la strategia sui dati storici, qui vedrai quali coppie sono state abilitate e con quali risultati.</p></div>';
-    }
-    var html = '<h2 class="section-title">Backtest e calibrazione</h2><div class="card"><span class="sim-label">RISULTATI STORICI SIMULATI</span>';
-    var src = bt || cal;
-    html += '<p class="help">Periodo ' + esc(C.fmtDate(src.data_from)) + " – " + esc(C.fmtDate(src.data_to)) +
-      (src.generated ? " · calcolato il " + esc(C.fmtDate(src.generated)) : "") +
-      ". Risultati in R (1R = la cifra rischiata per trade), solo coppie abilitate, fuori campione.</p>";
-    if (bt && bt.total) {
-      var t = rStats(bt.total);
-      html += '<div class="stat-grid">' + stat("Trade", t.trades) + stat("Win rate", t.wr) + stat("Profit factor", t.pf) +
-        stat("Netto", '<span class="' + cls(t.netRaw) + '">' + t.net + "</span>") + stat("Per trade", t.exp) + stat("Max DD", t.dd) + "</div>";
-    }
-    if (bt && arr(bt.equity_r).length > 1) {
-      html += '<div class="kpi-label" style="margin:14px 0 4px">R cumulati nel tempo</div><div class="chart-box" id="btChart"></div>';
-    }
-    html += "</div>";
-
-    var calPairs = obj(cal && cal.pairs);
-    var keys = C.PAIRS.filter(function (p) { return calPairs[p]; }).concat(Object.keys(calPairs).filter(function (p) { return C.PAIRS.indexOf(p) < 0; }));
-    if (keys.length) {
-      html += '<div class="card"><h3 class="card-title">Coppie (fuori campione)</h3><div class="table-wrap"><table class="tbl"><thead><tr>' +
-        "<th>Coppia</th><th>Stato</th><th>Trade</th><th>Win</th><th>PF</th><th>Netto</th></tr></thead><tbody>";
-      var notes = "";
-      keys.forEach(function (k) {
-        var c = obj(calPairs[k]);
-        var os = rStats(c.out_sample || (bt && obj(bt.per_pair)[k]));
-        html += "<tr><td><b>" + esc(C.fmtPair(k)) + "</b></td><td>" + (c.enabled ? '<span class="tag green">Attiva</span>' : '<span class="tag">Esclusa</span>') +
-          "</td><td>" + os.trades + "</td><td>" + os.wr + "</td><td>" + os.pf + '</td><td class="' + cls(os.netRaw) + '">' + os.net + "</td></tr>";
-        if (c.note) notes += "<li><b>" + esc(C.fmtPair(k)) + ":</b> " + esc(c.note) + "</li>";
-      });
-      html += "</tbody></table></div>" + (notes ? '<ul class="help" style="margin:12px 0 0;padding-left:18px">' + notes + "</ul>" : "") + "</div>";
-    }
-    return html;
-  }
-  function drawBacktestChart(box) {
-    var pts = arr(data.backtest && data.backtest.equity_r).map(function (p) { return { x: C.parseTime(p && p.t), y: n(p && p.r) }; })
-      .filter(function (p) { return p.x !== null && p.y !== null; }).sort(function (a, b) { return a.x - b.x; });
-    lineChart(box, C.downsample(pts, 400), {
-      height: 170,
-      fmtY: function (v) { return (v > 0 ? "+" : "") + C.fmtNum(v, 0) + "R"; },
-      fmtTip: function (v) { return (v > 0 ? "+" : "") + C.fmtNum(v, 1) + "R"; },
-      ref: 0, empty: "Dati insufficienti"
-    });
-  }
-
   /* ================= PREZZI IN DIRETTA (widget TradingView, si aggiorna da solo in tempo reale) ================= */
   function loadLiveQuotes() {
     var box = $("liveQuotes");
@@ -1037,7 +997,8 @@
     var paused = obj(data.state && data.state.paused_pairs);
     $("pairChecks").innerHTML = C.PAIRS.map(function (p) {
       return '<label class="pair-check"><input type="checkbox" name="pair" value="' + p + '"' + (active.indexOf(p) >= 0 ? " checked" : "") + ">" +
-        "<span>" + C.fmtPair(p) + (paused[p] ? " <em>PAUSA AUTO</em>" : "") + "</span></label>";
+        "<span>" + C.fmtPair(p) + (C.LIVE_PAIRS.indexOf(p) >= 0 ? " <em class=\"on-acc\">conto</em>" : " <em class=\"on-paper\">📝</em>") +
+        (paused[p] ? " <em>PAUSA AUTO</em>" : "") + "</span></label>";
     }).join("");
   }
   function onFormInput(e) {
@@ -1078,28 +1039,30 @@
     var f = readForm();
     $("sRischioVal").textContent = C.fmtPctShort(f.rischio_pct);
     var cap = f.capitale_iniziale;
-    var r = C.lotCalc({ capital: cap, riskPct: f.rischio_pct, leverage: f.leva, stopPips: 20, eurusd: lastPrice("EURUSD") || 1.08 });
+    var stop = 80;   // stop tipico sul DAX: il range della notte, di solito 50-120 punti
+    var r = C.indexCalc({ capital: cap, riskPct: f.rischio_pct, leverage: f.leva, stopPts: stop, price: lastPrice("GER40") || 25000 });
     if (!(cap > 0)) {
       $("calcText").textContent = "Inserisci il capitale per vedere l'anteprima.";
       $("calcGrid").innerHTML = "";
       $("calcWarn").hidden = true;
       return;
     }
-    $("calcText").innerHTML = "Con queste impostazioni, su uno stop di <b>20 pip</b> su EUR/USD apriresti <b>" + C.fmtLots(r.lots) +
-      " lotti</b>, rischiando <b>" + C.fmtEur(r.riskEur) + "</b>, margine <b>" + C.fmtEur(r.marginEur) + "</b>.";
+    $("calcText").innerHTML = "Esempio sul <b>DAX</b> con uno stop tipico di <b>" + stop + " punti</b>: il bot aprirebbe <b>" + C.fmtLots(r.lots) +
+      " lotti</b> e, se va male, perderesti circa <b>" + C.fmtEur(r.riskEur) + "</b>. Il rischio vero cambia un po\' da un\'operazione all\'altra " +
+      "(fiducia dello strumento, e se più indici vanno nella stessa direzione lo stesso giorno il rischio viene diviso tra loro).";
     $("calcGrid").innerHTML =
       "<div><span>Lotti</span><b>" + C.fmtLots(r.lots) + "</b></div>" +
-      "<div><span>Rischio</span><b>" + C.fmtEur(r.riskEur) + "</b></div>" +
-      "<div><span>Margine</span><b>" + C.fmtEur(r.marginEur, { noDecimals: r.marginEur >= 100 }) + "</b></div>";
+      "<div><span>Perdita se va male</span><b>" + C.fmtEur(r.riskEur) + "</b></div>" +
+      "<div><span>Margine (leva 1:" + r.leverage + ")</span><b>" + C.fmtEur(r.marginEur, { noDecimals: r.marginEur >= 100 }) + "</b></div>";
     var warns = [];
     if (r.tooSmall) {
-      warns.push("Capitale piccolo: anche il lotto minimo (0,01) rischia " + C.fmtEur(r.minRiskEur) + " su 20 pip, più dei " +
+      warns.push("Capitale piccolo: anche il lotto minimo (0,01) rischia " + C.fmtEur(r.minRiskEur) + " su " + stop + " punti, più dei " +
         C.fmtEur(r.riskTarget) + " scelti (" + C.fmtPct(r.riskPctReal, 1) + " del conto invece di " + C.fmtPctShort(f.rischio_pct) +
         "). Per rispettare il rischio scelto servirebbero almeno " + C.fmtEur(r.minCapitalForRisk, { noDecimals: true }) + " di capitale.");
     }
-    if (r.marginTooHigh) warns.push("Il margine richiesto supera il capitale: aumenta la leva o abbassa il rischio.");
+    if (r.marginTooHigh) warns.push("Il margine richiesto supera il capitale: abbassa il rischio.");
     else if (r.marginPct > 50) warns.push("Il margine impegnato sarebbe il " + C.fmtPct(r.marginPct, 0) + " del capitale: con più posizioni aperte potresti non avere margine sufficiente.");
-    if (f.rischio_pct > 2) warns.push("Rischio alto: oltre il 2% per trade poche perdite di fila pesano molto sul conto.");
+    if (f.rischio_pct > 2) warns.push("Rischio alto: oltre il 2% per operazione poche perdite di fila pesano molto sul conto.");
     var w = $("calcWarn");
     w.hidden = !warns.length;
     w.innerHTML = warns.map(esc).join("<br><br>");
@@ -1137,7 +1100,7 @@
       "X-GitHub-Api-Version": "2022-11-28"
     };
     if (body) headers["Content-Type"] = "application/json";
-    return fetch("https://api.github.com" + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    return fetchT("https://api.github.com" + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined, cache: "no-store", timeout: 20000 });
   }
   function repoPath() { return "/repos/" + encodeURIComponent(CFG.owner) + "/" + encodeURIComponent(CFG.repo); }
   function ghError(status, phase) {
@@ -1285,7 +1248,6 @@
     window.scrollTo(0, 0);
     if (name === "grafici") loadTradingView();
     if (name === "conto") drawEquityChart();     // ridisegna con la larghezza corretta
-    if (name === "statistiche") { var bt = $("btChart"); if (bt) drawBacktestChart(bt); }
   }
 
   function renderTechLog() {
@@ -1384,7 +1346,6 @@
       clearTimeout(resizeT);
       resizeT = setTimeout(function () {
         if (currentTab === "conto") drawEquityChart();
-        var bt = $("btChart"); if (bt && currentTab === "statistiche") drawBacktestChart(bt);
       }, 200);
     });
     document.addEventListener("visibilitychange", function () {
