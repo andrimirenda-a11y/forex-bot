@@ -42,9 +42,15 @@ def raw_weight(mean, n) -> float:
     return float(np.clip(1 + STRENGTH * shrunk, W_MIN, W_MAX))
 
 
+# dal 1/12/2026 le regole sono quelle di oggi (niente obiettivi fissi, stop che segue il prezzo): le operazioni
+# di prima avevano un'uscita diversa e mischiarle falsava la fiducia (fino a 2R di differenza per operazione)
+RULES_SINCE = "2026-12-01T00:00:00Z"
+
+
 def live_results(history: list, study_closed: list) -> dict[str, list[float]]:
     out: dict[str, list[float]] = {}
-    live = [t for t in list(history or []) + list(study_closed or []) if t.get("r_multiple") is not None]
+    live = [t for t in list(history or []) + list(study_closed or [])
+            if t.get("r_multiple") is not None and str(t.get("opened_at") or "") >= RULES_SINCE]
     live.sort(key=lambda t: str(t.get("closed_at") or t.get("opened_at") or ""))
     for t in live:
         out.setdefault(t["pair"], []).append(float(t["r_multiple"]))
