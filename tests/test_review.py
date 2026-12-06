@@ -142,3 +142,12 @@ def test_same_direction_indices_share_risk(monkeypatch):
     b.history.append({"pair": "GER40", "side": "BUY", "opened_at": "2026-12-06T08:00:00Z"})   # ieri: non conta
     assert b.same_way_today("BUY") == 2
     assert b.same_way_today("SELL") == 0
+
+
+def test_sizing_rounds_closer_to_target():
+    """Rischio voluto 5,6 €: se 0,06 lotti rischiano 5,7 € (+2%) li prendo invece di 0,05 (4,75 €)."""
+    from bot.risk import size_position
+    s = size_position("GER40", 25000.0, 24905.0, 280.0, 280.0, {"rischio_pct": 2, "leva": 30}, {})
+    assert abs(s["lots"] - 0.06) < 1e-9 and s["risk_eur"] <= 280 * 0.02 * 1.10
+    s = size_position("GER40", 25000.0, 24865.0, 280.0, 280.0, {"rischio_pct": 2, "leva": 30}, {})
+    assert abs(s["lots"] - 0.04) < 1e-9            # 0,05 sforerebbe del 20%: resta 0,04
