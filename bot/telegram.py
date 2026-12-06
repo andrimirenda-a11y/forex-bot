@@ -32,17 +32,22 @@ def call(method: str, **params):
         return None
 
 
-def send(chat_id, text: str) -> bool:
+def send(chat_id, text: str, buttons=None) -> bool:
+    """buttons: lista di (testo, link) mostrati come pulsanti sotto l'ultimo pezzo del messaggio."""
     if not chat_id:
         print("[telegram] nessuna chat collegata, messaggio non inviato:\n" + text)
         return False
     # Telegram accetta max 4096 caratteri
-    for i in range(0, len(text), 3900):
-        res = call("sendMessage", chat_id=chat_id, text=text[i:i + 3900], parse_mode="HTML",
-                   disable_web_page_preview=True)
+    chunks = [text[i:i + 3900] for i in range(0, len(text), 3900)] or [""]
+    for k, chunk in enumerate(chunks):
+        extra = {}
+        if buttons and k == len(chunks) - 1:
+            extra["reply_markup"] = {"inline_keyboard": [[{"text": t, "url": u}] for t, u in buttons if u]}
+        res = call("sendMessage", chat_id=chat_id, text=chunk, parse_mode="HTML",
+                   disable_web_page_preview=True, **extra)
         if res is None:
             # riprova senza formattazione se l'HTML non è valido
-            call("sendMessage", chat_id=chat_id, text=text[i:i + 3900])
+            call("sendMessage", chat_id=chat_id, text=chunk, **extra)
     return True
 
 
@@ -50,7 +55,19 @@ def updates(offset: int):
     return call("getUpdates", offset=offset, timeout=0, allowed_updates=["message"]) or []
 
 
-def set_commands():
+GUEST_COMMANDS = [
+    ("stato", "Conto e posizioni aperte"),
+    ("posizioni", "Dettaglio delle posizioni aperte"),
+    ("statistiche", "Risultati: vincite, profitto, calo massimo"),
+    ("aiuto", "Cosa posso vedere"),
+]
+
+
+def set_commands(owner_chat=None):
+    """Menu per tutti (solo per guardare) + menu completo solo nella chat di Drew."""
+    call("setMyCommands", commands=[{"command": c, "description": d} for c, d in GUEST_COMMANDS])
+    if not owner_chat:
+        return
     cmds = [
         ("stato", "Conto, posizioni aperte e stato del bot"),
         ("posizioni", "Dettaglio delle posizioni aperte"),
@@ -64,4 +81,5 @@ def set_commands():
         ("impostazioni", "Mostra le impostazioni attuali"),
         ("aiuto", "Elenco comandi"),
     ]
-    call("setMyCommands", commands=[{"command": c, "description": d} for c, d in cmds])
+    call("setMyCommands", commands=[{"command": c, "description": d} for c, d in cmds],
+         scope={"type": "chat", "chat_id": owner_chat})
