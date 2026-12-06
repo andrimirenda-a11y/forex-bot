@@ -156,6 +156,13 @@ class Bot:
             self.tell("🆕 <b>Nuovi strumenti nel conto finto</b>: " + ", ".join(label(p) for p in CFD_PAIRS) + ".\n"
                       "Nei test sugli ultimi 2 anni la strategia in prova è andata bene anche lì, "
                       "sia nel primo periodo che in quello di verifica. Sempre e solo soldi finti.")
+        if not s.get("dax_v1"):              # una volta sola: aggiunge il DAX
+            s["coppie_attive"] = list(dict.fromkeys(list(s.get("coppie_attive", [])) + ["GER40"]))
+            s["dax_v1"] = True
+            self.settings_dirty = True
+            self.tell("🆕 <b>Nuovo strumento: DAX (Germania)</b>, con la stessa tattica di Dow Jones e S&P 500.\n"
+                      "Provato su 8 anni: in guadagno sia negli anni per sviluppare, sia in quelli di verifica e conferma. "
+                      "Sempre e solo soldi finti.")
         if s.get("reset_conto"):
             cap = float(s["capitale_iniziale"])
             chat, offset = self.state.get("tg_chat_id"), self.state.get("tg_offset", 0)
