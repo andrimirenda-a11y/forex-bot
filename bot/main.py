@@ -213,13 +213,8 @@ class Bot:
             return
         if self.now - first < timedelta(minutes=after_min):
             return
-        seen = self.state.setdefault("warn_times", {})
-        last = parse(seen.get(key))
-        if last and self.now - last < timedelta(hours=hours):
-            return
-        seen[key] = iso(self.now)
-        self.log(msg, "warn")
         # se riguarda uno strumento che apre sul conto (o il cambio del dollaro) da più di un'ora, lo dico su Telegram
+        # (controllo separato dal registro: prima l'avviso arrivava solo dopo 3 ore e mezza)
         if any(p in key for p in london.LIVE_PAIRS) or "rate-USD" in key:
             tg = self.state.setdefault("warn_tg_times", {})
             last_tg = parse(tg.get(key))
@@ -227,6 +222,12 @@ class Bot:
                 tg[key] = iso(self.now)
                 self.tell(f"⚠️ <b>Problema dati</b>: {msg} (da {int((self.now - first).total_seconds() // 60)} minuti). "
                           "Finché non torna, su quello strumento non apro nuove operazioni.")
+        seen = self.state.setdefault("warn_times", {})
+        last = parse(seen.get(key))
+        if last and self.now - last < timedelta(hours=hours):
+            return
+        seen[key] = iso(self.now)
+        self.log(msg, "warn")
 
     def source_ok(self, key):
         """La fonte ha risposto: azzero il conteggio dei rifiuti."""
