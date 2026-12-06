@@ -75,8 +75,8 @@ def default_state(settings):
 def locked_eur(pos):
     """Euro sicuri se lo stop (spostato in guadagno) venisse toccato adesso; None se lo stop non è in guadagno."""
     d = 1 if pos["side"] == "BUY" else -1
-    gap = (pos["sl"] - pos["entry"]) * d
-    if gap <= 0:
+    gap = (pos["sl"] - broker.be_price(pos)) * d      # oltre il pareggio vero (ingresso + costo di uscita)
+    if gap <= 1e-9:
         return None
     pip = PAIRS[pos["pair"]]["pip"]
     return round(pos.get("realized_eur", 0.0) + gap / pip * pos["pip_value_eur"], 2)
@@ -227,7 +227,8 @@ class Bot:
             slot = t.floor("15min")
             if len(df) and slot <= df.index[-1]:
                 slot = df.index[-1] + pd.Timedelta(seconds=1)   # dopo l'ultima candela vera
-            live = pd.DataFrame({"open": [price], "high": [price], "low": [price], "close": [price]}, index=[slot])
+            live = pd.DataFrame({"open": [price], "high": [price], "low": [price], "close": [price], "live": [pd.Timestamp(t).timestamp()]},
+                                index=[slot])
             self.m15[pair] = pd.concat([df, live])
             self.state["last_prices"][pair] = {"price": round(price, 6), "time": iso(t), "live": True}
             if pair in ("EURUSD",):
@@ -329,14 +330,14 @@ class Bot:
         for tr in closed:
             self.history.append(tr)
             emoji = {"TP": "🎯", "SL": "🛑", "BE": "⚖️", "TEMPO": "⏰", "PARZIALE": "✅", "PROTETTO": "🔒"}.get(tr["result"], "✖️")
-            label = {"TP": "Take profit raggiunto", "SL": "Stop loss", "BE": "Chiuso a pareggio",
+            titolo = {"TP": "Take profit raggiunto", "SL": "Stop loss", "BE": "Chiuso a pareggio",
                      "TEMPO": "Chiuso a fine giornata",
                      "PARZIALE": "Chiuso a pareggio dopo aver incassato i primi obiettivi",
                      "PROTETTO": "Chiuso col guadagno bloccato (lo stop seguiva il prezzo)"}.get(tr["result"], tr["result"])
-            self.log(f"Chiuso {tr['pair']} {tr['side']}: {label}, {signed_eur(tr['pnl_eur'])}", "trade")
+            self.log(f"Chiuso {tr['pair']} {tr['side']}: {titolo}, {signed_eur(tr['pnl_eur'])}", "trade")
             if self.settings.get("notifiche_chiusura", True):
                 self.tell(
-                    f"{emoji} <b>{label} – {tr['pair']}</b>\n"
+                    f"{emoji} <b>{titolo} – {label(tr['pair'])}</b>\n"
                     f"{tr['side']} {tr['lots']:.2f} lotti · ingresso {px(tr['pair'], tr['entry'])} → uscita {px(tr['pair'], tr['exit'])}\n"
                     f"Risultato: <b>{signed_eur(tr['pnl_eur'])}</b> ({tr['pnl_pips']:+.1f} {unit(tr['pair'])}, {tr['r_multiple']:+.2f}R)\n"
                     f"Conto: {eur(self.state['balance'])}"
@@ -350,8 +351,9 @@ class Bot:
         for pos in self.state["open_positions"]:
             for ev in pos.pop("events", []):
                 self.log(f"{pos['pair']}: {ev['msg']}")
-                if self.settings.get("notifiche_chiusura", True):
-                    self.tell(f"🔒 <b>{pos['pair']}</b>: il trade guadagna già 1R, stop spostato a pareggio. Ora non può più perdere.")
+                # il "guadagno bloccato" ha già il suo messaggio qui sopra: niente doppioni
+                if self.settings.get("notifiche_chiusura", True) and not ev["msg"].startswith(("Guadagno bloccato", "Obiettivo")):
+                    self.tell(f"🔒 <b>{label(pos['pair'])}</b>: {ev['msg']}")
 
     # ------------------------------------------------------------- freni di sicurezza
     def check_limits(self):
@@ -438,6 +440,12 @@ class Bot:
             except Exception:  # noqa: BLE001
                 self._events = getattr(self, "_events", [])
             self._events_t = time.time()
+            nxt = sorted([e for e in self._events if e["time"] > pd.Timestamp(self.now)], key=lambda e: e["time"])[:1]
+            msg = (f"Calendario notizie: {len(self._events)} notizie importanti" +
+                   (f", prossima {nxt[0]['title']} ({nxt[0]['currency']}) alle {rome(nxt[0]['time'])}" if nxt else ""))
+            if msg != getattr(self, "_events_msg", None):     # scrivo nel registro solo se è cambiato qualcosa
+                self._events_msg = msg
+                self.log(msg)
         return self._events
 
     def news_shield(self):
@@ -464,9 +472,10 @@ class Bot:
                 r_now = (price - pos["entry"]) / risk * (1 if pos["side"] == "BUY" else -1)
                 if r_now < 0.5:
                     continue
-                pos["sl"] = pos["entry"]
+                pos["sl"] = broker.be_price(pos)
                 pos["be_moved"] = True
                 pos["news_shield"] = True
+                pos["sl_moved"] = iso(self.now)   # le candele di prima non possono far scattare lo stop nuovo
                 pos.setdefault("events", []).append({"t": iso(self.now), "msg": f"Stop a pareggio prima della notizia {ev['title']}"})
                 if real:
                     self.log(f"{pos['pair']}: stop a pareggio prima della notizia {ev['title']} ({ev['currency']})")
@@ -989,7 +998,7 @@ class Bot:
             if len(df) and slot <= df.index[-1]:
                 slot = df.index[-1] + pd.Timedelta(seconds=1)
             self.m15[pair] = pd.concat([df, pd.DataFrame({"open": [price], "high": [price], "low": [price],
-                                                          "close": [price]}, index=[slot])])
+                                                          "close": [price], "live": [pd.Timestamp(t).timestamp()]}, index=[slot])])
             self.state["last_prices"][pair] = {"price": round(price, 6), "time": iso(t), "live": True}
             moved = True
         if moved:
