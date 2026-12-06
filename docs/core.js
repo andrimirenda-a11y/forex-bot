@@ -7,9 +7,9 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var PAIRS = ["EURUSD", "GBPUSD", "EURGBP", "USDJPY", "USDCHF", "AUDUSD", "USDCAD", "XAUUSD", "XAGUSD", "US500", "US30"];
+  var PAIRS = ["EURUSD", "GBPUSD", "EURGBP", "USDJPY", "USDCHF", "AUDUSD", "USDCAD", "XAUUSD", "XAGUSD", "US500", "US30", "GER40"];
   /* CFD: nome leggibile, dimensione del "punto" e decimali del prezzo */
-  var CFD = { XAUUSD: ["Oro", 0.1, 2], XAGUSD: ["Argento", 0.01, 3], US500: ["S&P 500", 1, 1], US30: ["Dow Jones", 1, 1] };
+  var CFD = { XAUUSD: ["Oro", 0.1, 2], XAGUSD: ["Argento", 0.01, 3], US500: ["S&P 500", 1, 1], US30: ["Dow Jones", 1, 1], GER40: ["DAX", 1, 1] };
   var LEVERAGES = [1, 2, 5, 10, 20, 30, 50, 100, 200, 500];
   var CONTRACT_SIZE = 100000;
   var MIN_LOT = 0.01;
