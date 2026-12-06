@@ -181,8 +181,10 @@ def test_guest_can_only_look(monkeypatch):
     for cmd in ("/start", "/stato", "/posizioni", "/statistiche", "/capitale 99999", "/stop"):
         b.guest_command(222, cmd)
     assert all(chat == 222 for chat, _ in out) and len(out) == 6
-    assert "solo Drew" in out[4][1] and "solo Drew" in out[5][1]
+    assert "conto finto tuo" in out[0][1]
+    assert "99.999" in out[4][1] and "solo Drew" in out[5][1]          # /capitale cambia solo il SUO conto
     assert b.settings.get("capitale_iniziale") == cap and not b.settings.get("pausa")
+    assert b.state["friends"]["222"]["start"] == 99999
 
 
 def test_channel_menu_buttons(monkeypatch):
@@ -212,3 +214,19 @@ def test_code_changed(monkeypatch):
     assert M.code_changed()
     monkeypatch.setattr(subprocess, "run", fake(""))  # rete giù: non riparte
     assert not M.code_changed()
+
+
+def test_friend_has_own_account(monkeypatch):
+    """Ogni amico ha il suo conto: parte da 300 € quando entra e segue in % solo le operazioni chiuse dopo."""
+    b, _ = make_bot(monkeypatch)
+    b.state.update({"start_balance": 300.0, "balance": 306.0})
+    b.history = [{"pair": "US30", "pnl_eur": 6.0, "closed_at": "2026-12-07T10:00:00Z", "opened_at": "2026-12-07T08:00:00Z"}]
+    b.now = pd.Timestamp("2026-12-07 12:00", tz="UTC").to_pydatetime()
+    txt = b.button_text("m:stato", 555, "Luca")
+    assert "Creato il tuo conto" in txt and "300,00" in txt                    # l'operazione di prima non conta
+    b.history.append({"pair": "GER40", "pnl_eur": 3.06, "closed_at": "2026-12-08T10:00:00Z", "opened_at": "2026-12-08T08:00:00Z"})
+    b.state["balance"] = 309.06                                              # +1% per il bot
+    acc, new = b.friend(555)
+    assert not new and abs(acc["equity"] - 303.0) < 0.01 and acc["trades"] == 1 and acc["wins"] == 1
+    assert "281" not in b.button_text("m:stato", 555) and "303,00" in b.button_text("m:stato", 555)
+    assert "Conto finto" in b.button_text("m:stato")                          # Drew vede il conto del bot
