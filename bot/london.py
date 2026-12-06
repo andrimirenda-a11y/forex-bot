@@ -30,12 +30,16 @@ TP_R = 20.0         # nessun obiettivo fisso: tetto di sicurezza lontanissimo, i
 TARGETS = []
 TRAIL = (1.5, 1.0)
 # Strumenti su cui la strategia apre davvero sul conto. Su 8 anni (2018-2026, Dukascopy) solo gli indici
-# sono stati in guadagno con costanza (US500+US30 +149R; valute -153R, metalli -53R), ma Drew ha scelto
+# sono stati in guadagno con costanza (US500+US30 circa +150R; valute circa -200R, metalli -53R), ma Drew ha scelto
 # di tenere aperte anche valute e metalli finché il conto è finto, per vederle dal vivo.
 LIVE_PAIRS = set(PAIRS)
-SMALL_DAY, RISK_SMALL, RISK_BIG = 1.0, 1.3, 0.7
+# Il peso "giornata piccola ieri" (x1,3 / x0,7) è spento: ricontrollato sugli 8 anni con i giorni corretti
+# (prima la domenica sera contava come giornata) non regge fuori dal periodo su cui l'avevo scelto.
+SMALL_DAY, RISK_SMALL, RISK_BIG = 1.0, 1.0, 1.0
 # range della notte stretto rispetto al movimento medio: la rottura ha più strada davanti -> rischio x1,2; largo -> x0,8
+# (ricontrollato sugli 8 anni: effetto piccolo ma utile soprattutto sugli indici, 2018-22 da +5,2 a +6,7R ogni 100 operazioni)
 NARROW, WIDE, RISK_NARROW, RISK_WIDE = 0.25, 0.40, 1.2, 0.8
+MIN_DAY_HOURS = 12
 NAME = "Breakout di Londra (in prova)"
 
 
@@ -44,21 +48,28 @@ def build(h1: pd.DataFrame, params: dict | None = None) -> pd.DataFrame:
     signal, entry, sl, tp, score, exit_at, range_hi, range_lo, dtrend (nessuno sguardo al futuro)."""
     df = h1.copy()
     # giornaliero UTC: solo giorni già chiusi
-    d = df.resample("1D").agg({"high": "max", "low": "min", "close": "last"}).dropna()
+    d = df.resample("1D").agg({"high": "max", "low": "min", "close": "last", "open": "count"}).dropna()
+    # i "giorni" con poche ore (la domenica sera, le festività) non sono giornate vere: li tolgo,
+    # così il lunedì guarda il venerdì e il movimento medio non viene abbassato per sbaglio
+    d = d[d.pop("open") >= MIN_DAY_HOURS]
     dpc = d["close"].shift()
     dtr = pd.concat([d["high"] - d["low"], (d["high"] - dpc).abs(), (d["low"] - dpc).abs()], axis=1).max(axis=1)
-    datr = dtr.rolling(14).mean().shift(1)
-    dtrend = np.sign(d["close"] - d["close"].rolling(20).mean()).shift(1)
-    dstrength = ((d["close"] - d["close"].rolling(20).mean()).abs() / dtr.rolling(14).mean()).shift(1)
-    # idea nuova: dopo una giornata "piccola" (ieri si è mosso meno del solito) la rottura di Londra è più affidabile
-    # -> rischio x1,3; dopo una giornata grande -> x0,7 (in media il rischio resta lo stesso).
-    # Sui 2 anni: prova +71,4R -> +83,4R, verifica +85,8R -> +105,8R, calo uguale (22,6R -> 22,5R); regge con soglie 0,8-1,2.
-    prev_small = ((d["high"] - d["low"]) < SMALL_DAY * dtr.rolling(14).mean()).shift(1)
+    atr14 = dtr.rolling(14).mean()
+    sma20 = d["close"].rolling(20).mean()
     key = df.index.floor("1D")
-    df["risk_mult"] = np.where(prev_small.reindex(key).fillna(False).values.astype(bool), RISK_SMALL, RISK_BIG)
-    df["datr"] = datr.reindex(key).values
-    df["dtrend"] = dtrend.reindex(key).values
-    df["dstrength"] = dstrength.reindex(key).values   # forza del trend in "giorni di movimento medio"
+    before = key - pd.Timedelta(1, "ns")
+
+    def prev(x: pd.Series) -> np.ndarray:
+        """Valore dell'ultima giornata vera già chiusa PRIMA del giorno della candela (oggi non conta mai)."""
+        return x.reindex(before, method="ffill").values
+
+    # dopo una giornata "piccola" (ieri si è mosso meno del solito) -> rischio RISK_SMALL, altrimenti RISK_BIG
+    # (oggi entrambi 1,0: ricontrollato sugli 8 anni non reggeva).
+    prev_small = prev(((d["high"] - d["low"]) < SMALL_DAY * atr14).astype(float))
+    df["risk_mult"] = np.where(prev_small == 1.0, RISK_SMALL, RISK_BIG)
+    df["datr"] = prev(atr14)
+    df["dtrend"] = prev(np.sign(d["close"] - sma20))
+    df["dstrength"] = prev((d["close"] - sma20).abs() / atr14)   # forza del trend in "giorni di movimento medio"
 
     loc = df.index.tz_convert(TZ)
     day = loc.normalize().tz_localize(None)
