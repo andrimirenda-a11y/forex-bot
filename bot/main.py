@@ -194,9 +194,14 @@ class Bot:
             s["menu_v2"] = True
             self.settings_dirty = True
             telegram.set_commands(self.state.get("tg_chat_id"))
-            if CHANNEL_ID and APP_URL:
-                telegram.send(int(CHANNEL_ID), "📱 Grafici, conto e operazioni in diretta (si aggiornano ogni secondo): "
-                              "tocca il pulsante qui sotto.", buttons=[("📱 Apri l'app", APP_URL)])
+        if not s.get("canale_menu_v1") and telegram.enabled() and CHANNEL_ID:
+            s["canale_menu_v1"] = True
+            self.settings_dirty = True
+            if True:                           # menu fisso in cima al canale (i canali non hanno il menu dei comandi)
+                mid = telegram.send(int(CHANNEL_ID), "📋 <b>Menu</b>: tocca un pulsante per vedere la situazione del bot "
+                                    "in questo momento.", keyboard=self.channel_menu())
+                if isinstance(mid, int) and not isinstance(mid, bool):
+                    telegram.pin(int(CHANNEL_ID), mid)
         if not s.get("canale_v1") and CHANNEL_ID:   # una volta sola: presentazione nel canale
             s["canale_v1"] = True
             self.settings_dirty = True
@@ -739,6 +744,13 @@ class Bot:
         ups = telegram.updates(self.state.get("tg_offset", 0))
         for u in ups:
             self.state["tg_offset"] = u["update_id"] + 1
+            if u.get("callback_query"):          # pulsante del menu nel canale
+                q = u["callback_query"]
+                try:
+                    telegram.answer_button(q.get("id"), self.button_text(q.get("data") or ""))
+                except Exception as e:  # noqa: BLE001
+                    print("pulsante canale:", e)
+                continue
             msg = u.get("message") or {}
             chat = (msg.get("chat") or {}).get("id")
             text = (msg.get("text") or "").strip()
@@ -777,6 +789,38 @@ class Bot:
             "/stop – chiude tutte le posizioni e mette in pausa\n/aiuto – questo elenco"
             + (f"\n\n📱 App: {APP_URL}" if APP_URL else "")
         )
+
+    def channel_menu(self):
+        kb = [[{"text": "📊 Conto", "callback_data": "m:stato"}, {"text": "📈 Aperte ora", "callback_data": "m:pos"}],
+              [{"text": "🏆 Risultati", "callback_data": "m:stat"}, {"text": "🕘 Quando apre", "callback_data": "m:info"}]]
+        if APP_URL:
+            kb.append([{"text": "📱 Apri l'app (grafici in diretta)", "url": APP_URL}])
+        return kb
+
+    def button_text(self, data):
+        """Testo corto (max 200 caratteri) per i pulsanti del menu nel canale."""
+        st = self.state
+        if data == "m:stato":
+            eq, start = broker.equity(st), st["start_balance"] or 1
+            today = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
+            d = sum(t["pnl_eur"] for t in self.history if parse(t["closed_at"]) >= today)
+            return (f"💼 Conto finto: {eur(eq)} ({(eq - start) / start * 100:+.1f}% dall'inizio)\n"
+                    f"Oggi: {signed_eur(d)}\nOperazioni aperte: {len(st['open_positions'])}")
+        if data == "m:pos":
+            ps = st["open_positions"]
+            if not ps:
+                return "Nessuna operazione aperta adesso. Il bot entra tra le 9 e le 14 (ora italiana)."
+            rows = [f"{label(p['pair'])} {'COMPRA' if p['side'] == 'BUY' else 'VENDE'}: {signed_eur(p.get('unrealized_eur') or 0)}"
+                    for p in ps]
+            return "📈 Aperte ora:\n" + "\n".join(rows)
+        if data == "m:stat":
+            s = evaluate.stats(self.history)
+            return (f"🏆 Da sempre: {s['trades']} operazioni, {s['win_rate']}% vinte, "
+                    f"risultato {signed_eur(s['net_eur'])}. Conto con soldi finti.")
+        if data == "m:info":
+            return ("🕘 Il bot apre da solo tra le 9 e le 14 (ora italiana) su S&P 500, Dow Jones e DAX, "
+                    "e chiude tutto entro le 21. Soldi finti: non è un consiglio di investimento.")
+        return "Menu non disponibile."
 
     def guest_command(self, chat, text):
         """Amici di Drew: possono solo guardare (stato, posizioni, statistiche). Niente impostazioni."""
@@ -1137,7 +1181,7 @@ class Bot:
             wait = int(max(1, min(25, next_cycle - time.time(), deadline - time.time(), next_fast - time.time())))
             before = self.state.get("tg_offset")
             res = telegram.call("getUpdates", offset=self.state.get("tg_offset", 0), timeout=wait,
-                                allowed_updates=["message"]) if telegram.enabled() else None
+                                allowed_updates=telegram.UPDATE_TYPES) if telegram.enabled() else None
             if res:
                 self.state["tg_offset"] = before
                 self.handle_commands()
