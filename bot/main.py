@@ -17,7 +17,7 @@ from datetime import timedelta
 
 import pandas as pd
 
-from . import adapt, broker, data, evaluate, learn, london, strategy, telegram
+from . import adapt, broker, data, evaluate, friends, learn, london, strategy, telegram
 from .config import (
     BACKTEST_FILE, CALIBRATION_FILE, DAILY_LOSS_LIMIT_PCT, DEFAULT_PARAMS, DEFAULT_SETTINGS,
     EQUITY_FILE, EUR_CROSSES, HISTORY_FILE, LESSONS_FILE, LOG_FILE, STUDY_FILE, MAX_OPEN_POSITIONS, MAX_PER_CURRENCY,
@@ -190,8 +190,8 @@ class Bot:
             self.tell("🆕 <b>Nuovo strumento: DAX (Germania)</b>, con la stessa tattica di Dow Jones e S&P 500.\n"
                       "Provato su 8 anni: in guadagno sia negli anni per sviluppare, sia in quelli di verifica e conferma. "
                       "Sempre e solo soldi finti.")
-        if not s.get("menu_v2") and telegram.enabled():   # una volta sola: menu per gli amici + menu completo per Drew
-            s["menu_v2"] = True
+        if not s.get("menu_v3") and telegram.enabled():   # una volta sola: menu per gli amici + menu completo per Drew
+            s["menu_v3"] = True
             self.settings_dirty = True
             telegram.set_commands(self.state.get("tg_chat_id"))
         if not s.get("canale_menu_v1") and telegram.enabled() and CHANNEL_ID:
@@ -214,7 +214,9 @@ class Bot:
         if s.get("reset_conto"):
             cap = float(s["capitale_iniziale"])
             chat, offset = self.state.get("tg_chat_id"), self.state.get("tg_offset", 0)
+            amici = self.state.get("friends", {})
             self.state = default_state(s)
+            self.state["friends"] = amici      # i conti degli amici ripartono da sé, non si cancellano
             self.state["tg_chat_id"], self.state["tg_offset"] = chat, offset
             self.history, self.signals, self.equity_curve = [], [], []
             s["reset_conto"] = False
@@ -747,7 +749,11 @@ class Bot:
             if u.get("callback_query"):          # pulsante del menu nel canale
                 q = u["callback_query"]
                 try:
-                    telegram.answer_button(q.get("id"), self.button_text(q.get("data") or ""))
+                    who = q.get("from") or {}
+                    uid = who.get("id")
+                    if uid is not None and uid == self.state.get("tg_chat_id"):
+                        uid = None                     # Drew vede il conto del bot
+                    telegram.answer_button(q.get("id"), self.button_text(q.get("data") or "", uid, who.get("first_name")))
                 except Exception as e:  # noqa: BLE001
                     print("pulsante canale:", e)
                 continue
@@ -797,8 +803,39 @@ class Bot:
             kb.append([{"text": "📱 Apri l'app (grafici in diretta)", "url": APP_URL}])
         return kb
 
-    def button_text(self, data):
-        """Testo corto (max 200 caratteri) per i pulsanti del menu nel canale."""
+    def friend(self, uid, name=None, capital=None):
+        """Conto finto personale di un amico (creato da 300 € la prima volta che preme o scrive)."""
+        fr = self.state.setdefault("friends", {})
+        new = str(uid) not in fr or capital is not None
+        if new:
+            friends.join(fr, uid, name, self.now, self.history, self.state.get("start_balance"),
+                         capital if capital is not None else friends.DEFAULT_START)
+        return friends.account(fr[str(uid)], self.state, self.history), new
+
+    def friend_text(self, data, uid, name=None):
+        acc, new = self.friend(uid, name)
+        intro = f"🆕 Creato il tuo conto finto da {eur(acc['start'])}: copia le operazioni del bot da adesso.\n" if new else ""
+        if data in ("m:stato", "/stato"):
+            ch = acc["equity"] - acc["start"]
+            return (intro + f"💼 Il tuo conto finto: {eur(acc['equity'])} ({ch / acc['start'] * 100:+.1f}% "
+                    f"da quando sei entrato con {eur(acc['start'])})\nOperazioni aperte: {len(self.state['open_positions'])}")
+        if data in ("m:pos", "/posizioni"):
+            ps = self.state["open_positions"]
+            if not ps:
+                return intro + "Nessuna operazione aperta adesso. Il bot entra tra le 9 e le 14 (ora italiana)."
+            rows = [f"{label(p['pair'])} {'COMPRA' if p['side'] == 'BUY' else 'VENDE'}: "
+                    f"{signed_eur((p.get('unrealized_eur') or 0) * acc['scale'])}" for p in ps]
+            return intro + "📈 Aperte ora (sul tuo conto):\n" + "\n".join(rows)
+        if data in ("m:stat", "/statistiche"):
+            res = acc["balance"] - acc["start"]
+            return (intro + f"🏆 Da quando sei entrato: {acc['trades']} operazioni chiuse, {acc['wins']} vinte, "
+                    f"risultato {signed_eur(res)}. Soldi finti.")
+        return intro + self.button_text(data)
+
+    def button_text(self, data, uid=None, name=None):
+        """Testo corto (max 200 caratteri) per i pulsanti del menu nel canale. uid = amico (conto suo)."""
+        if uid is not None and data != "m:info":
+            return self.friend_text(data, uid, name)[:200]
         st = self.state
         if data == "m:stato":
             eq, start = broker.equity(st), st["start_balance"] or 1
@@ -824,23 +861,28 @@ class Bot:
 
     def guest_command(self, chat, text):
         """Amici di Drew: possono solo guardare (stato, posizioni, statistiche). Niente impostazioni."""
-        cmd = text.split()[0].split("@")[0].lower()
+        parts = text.split()
+        cmd = parts[0].split("@")[0].lower()
         try:
-            if cmd == "/stato":
-                out = self.status_text()
-            elif cmd == "/posizioni":
-                out = self.positions_text()
-            elif cmd == "/statistiche":
-                out = evaluate.weekly_report(self.state, self.history, self.calibration, self.backtest, self.now,
-                                             self.study).replace("Report settimanale", "Statistiche")
+            if cmd in ("/stato", "/posizioni", "/statistiche"):
+                out = self.friend_text(cmd, chat)
+            elif cmd == "/capitale" and len(parts) > 1:
+                v = float(parts[1].replace(",", ".").replace("€", ""))
+                if not 50 <= v <= 1_000_000:
+                    raise ValueError("capitale")
+                acc, _ = self.friend(chat, capital=v)
+                out = f"💶 Il tuo conto finto riparte da <b>{eur(v)}</b> da adesso e copia le operazioni del bot."
             elif cmd in ("/start", "/aiuto", "/help"):
+                acc, new = self.friend(chat)
                 out = ("👋 Ciao! Questo è il bot di trading di Drew: fa operazioni da solo con <b>soldi finti</b> "
-                       "su S&amp;P 500, Dow Jones e DAX.\n\n<b>Cosa puoi vedere</b> (menu in basso):\n"
-                       "/stato – conto e posizioni aperte\n/posizioni – dettaglio delle posizioni\n"
-                       "/statistiche – risultati fin qui\n\nI comandi che cambiano qualcosa li può usare solo Drew. "
+                       "su S&amp;P 500, Dow Jones e DAX.\n\n"
+                       + (f"🆕 Ti ho creato un <b>conto finto tuo da {eur(acc['start'])}</b>: da adesso copia le operazioni del bot.\n\n"
+                          if new else f"Il tuo conto finto: <b>{eur(acc['equity'])}</b>.\n\n")
+                       + "<b>Menu</b> (in basso):\n/stato – il tuo conto\n/posizioni – operazioni aperte sul tuo conto\n"
+                       "/statistiche – i tuoi risultati\n/capitale 1000 – riparti con un altro capitale finto\n\n"
                        "Non è un consiglio di investimento.")
             else:
-                out = "🔒 Questo comando lo può usare solo Drew. Tu puoi usare /stato, /posizioni e /statistiche."
+                out = "🔒 Questo comando lo può usare solo Drew. Tu puoi usare /stato, /posizioni, /statistiche e /capitale."
         except Exception as e:  # noqa: BLE001
             out = "Non riesco a rispondere adesso, riprova tra poco."
             print("comando ospite:", e)
