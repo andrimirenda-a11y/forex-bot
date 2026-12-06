@@ -196,3 +196,19 @@ def test_channel_menu_buttons(monkeypatch):
         txt = b.button_text(d)
         assert 0 < len(txt) <= 200, (d, txt)
     assert "DAX" in b.button_text("m:pos")
+
+
+def test_code_changed(monkeypatch):
+    """Il bot riparte da solo quando su GitHub c'è codice nuovo (non deve aspettare 50 minuti)."""
+    import subprocess
+    sha_a, sha_b = "a" * 40, "b" * 40
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
+    assert not M.code_changed()                       # fuori da GitHub Actions: mai
+    monkeypatch.setenv("GITHUB_SHA", sha_a)
+    fake = lambda out: (lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=out, stderr=""))
+    monkeypatch.setattr(subprocess, "run", fake(f"{sha_a}\trefs/heads/main\n"))
+    assert not M.code_changed()
+    monkeypatch.setattr(subprocess, "run", fake(f"{sha_b}\trefs/heads/main\n"))
+    assert M.code_changed()
+    monkeypatch.setattr(subprocess, "run", fake(""))  # rete giù: non riparte
+    assert not M.code_changed()
