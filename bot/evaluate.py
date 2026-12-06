@@ -71,6 +71,30 @@ def verdict(s: dict, expected: dict | None) -> str:
     return "❌ <b>Non sta funzionando</b>: dal vivo perde. Meglio non passare ai soldi veri finché non migliora."
 
 
+# attese dalla ricerca (8 anni, 2.515 operazioni su S&P 500, Dow Jones e DAX): +0,08R di media, scarto 1,3R
+EXPECTED_R, EXPECTED_SD, RULES_SINCE = 0.079, 1.30, "2026-12-01T00:00:00Z"
+
+
+def expectation_check(history, live_pairs) -> str | None:
+    """Il bot va come previsto? Confronta la media in R delle operazioni vere (regole attuali) con la ricerca.
+    Con poche operazioni la fortuna pesa tanto: lo dico, e avviso solo se il risultato è fuori dal normale."""
+    tr = [t for t in history if t.get("pair") in live_pairs and t.get("r_multiple") is not None
+          and str(t.get("opened_at") or "") >= RULES_SINCE]
+    n = len(tr)
+    if n < 5:
+        return None
+    m = sum(float(t["r_multiple"]) for t in tr) / n
+    z = (m - EXPECTED_R) / (EXPECTED_SD / n ** 0.5)
+    base = f"Rispetto alle attese (+0,08R a operazione): finora {m:+.2f}R su {n} operazioni"
+    if n < 20:
+        return base + " — ancora troppo poche per giudicare."
+    if z < -2:
+        return base + " — ⚠️ sotto le attese più di quanto spieghi la sfortuna: ricontrollo la strategia."
+    if z > 2:
+        return base + " — sopra le attese (bene, ma non aspettarti che duri così)."
+    return base + " — nella norma."
+
+
 def weekly_report(state, history, calibration, backtest, now, study=None) -> str:
     week_ago = now - timedelta(days=7)
     week = [t for t in history if parse(t["closed_at"]) >= week_ago]
@@ -87,6 +111,10 @@ def weekly_report(state, history, calibration, backtest, now, study=None) -> str
         f"PF {sa['profit_factor']}, calo massimo {sa['max_dd_r']}R",
         "",
     ]
+    from .london import LIVE_PAIRS
+    exp = expectation_check(history, LIVE_PAIRS)
+    if exp:
+        lines += ["🧭 " + exp, ""]
     if any(p.get("strategy") == "prova" for p in state.get("open_positions", [])) or \
             not any((c or {}).get("enabled") for c in (calibration.get("pairs") or {}).values()):
         lines += ["🧪 Strategia usata: <b>breakout di Londra, in prova</b> (solo soldi finti).", ""]
@@ -104,7 +132,7 @@ def weekly_report(state, history, calibration, backtest, now, study=None) -> str
     st_closed = (study or {}).get("closed", [])
     if st_closed:
         ss = stats(st_closed)
-        lines.append(f"📝 <b>Operazioni di studio</b> (segnali che il conto non permetteva, seguiti sulla carta): "
+        lines.append(f"📝 <b>Operazioni di studio</b> (soprattutto valute e metalli, seguiti solo sulla carta): "
                      f"{ss['trades']}, vincite {ss['win_rate']}%, risultato {ss['net_r']:+}R")
         lines.append("")
     # il giudizio sulla strategia usa TUTTE le operazioni: vere + di studio (in R, indipendente dal capitale)
