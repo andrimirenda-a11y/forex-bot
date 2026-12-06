@@ -60,6 +60,24 @@ def rome(ts) -> str:
 
 
 # ----------------------------------------------------------------- stato
+def thin_equity(curve: list, now, max_points: int = 5000) -> list:
+    """Curva del conto senza perdere la storia (serve al grafico e al "calo massimo" dell'app):
+    ultime 24 ore = 1 punto al minuto (il bot ne scrive uno ogni pochi secondi), fino a 30 giorni = 1 all'ora,
+    prima = 1 al giorno. In ogni intervallo resta l'ULTIMO punto. Circa 1.440 + 720 + 1 punto al giorno."""
+    now = pd.Timestamp(now).to_pydatetime()
+    buckets: dict = {}
+    for p in curve:
+        try:
+            t = parse(p["t"])
+            age = (now - t).total_seconds()
+        except Exception:  # noqa: BLE001
+            continue
+        sec = 60 if age <= 86400 else (3600 if age <= 30 * 86400 else 86400)
+        buckets[(sec, int(t.timestamp()) // sec)] = (t, p)   # l'ultimo punto dell'intervallo sostituisce i precedenti
+    out = [p for _, p in sorted(buckets.values(), key=lambda x: x[0])]
+    return out[-max_points:]
+
+
 def default_state(settings):
     cap = float(settings["capitale_iniziale"])
     return {
@@ -844,7 +862,7 @@ class Bot:
         last_t = parse(self.equity_curve[-1]["t"]) if self.equity_curve else None
         if not last_t or (now_utc() - last_t) >= timedelta(minutes=55) or self.state["open_positions"]:
             self.equity_curve.append({"t": iso(now_utc()), "equity": st["equity"], "balance": st["balance"]})
-            self.equity_curve = self.equity_curve[-3000:]
+            self.equity_curve = thin_equity(self.equity_curve, now_utc())
 
     def save_all(self):
         self.snapshot()
@@ -960,13 +978,13 @@ class Bot:
         if st.get("trading_halted_until"):
             return f"Fermo per sicurezza fino al {rome(st['trading_halted_until'])}: {st.get('halt_reason')}."
         if not self.market_open():
-            return "Mercato forex chiuso nel weekend: si riparte domenica alle 23:00."
+            return "Borse chiuse nel weekend: si riparte domenica alle 23:00."
         if not active:
             return "Acceso, ma non fa trading: nessuna strategia ha ancora superato l'esame sui dati passati."
         names = ', '.join(label(a) for a in active)
         if all(self.strategy_for(a) == "prova" for a in active):
             return (f"Sta provando la strategia «{london.NAME}» con soldi finti su {names}. "
-                    "Cerca occasioni ogni mattina tra le 9 e le 15 italiane (mercato di Londra).")
+                    "Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra).")
         return f"Sta osservando {names}: entra solo quando trova un'occasione valida."
 
     def maybe_daily(self):
