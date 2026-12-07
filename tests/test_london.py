@@ -22,7 +22,8 @@ def load(pair):
 
 
 def test_live_london():
-    pair = "GBPUSD"
+    pair = "US500"                                     # sul conto ora vanno solo gli indici (LIVE_PAIRS)
+    assert pair in london.LIVE_PAIRS
     h1_all = load(pair)
     sig = london.build(h1_all)
     t_sig = sig.index[sig["signal"] != 0][-5]          # una candela di segnale vera
@@ -42,7 +43,7 @@ def test_live_london():
 
     def candles(sym, interval="1h", rng="60d"):
         now = pd.Timestamp(clock["now"])
-        if sym == "GBPUSD=X":
+        if sym == PAIRS[pair]["yahoo"]:
             h1 = h1_all
         else:
             h1 = pd.DataFrame({"open": 1.1, "high": 1.1, "low": 1.1, "close": 1.1}, index=h1_all.index)
