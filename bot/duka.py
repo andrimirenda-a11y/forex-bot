@@ -30,7 +30,8 @@ _session = requests.Session()
 _session.headers.update(UA)
 
 
-CFD_SYMBOLS = {"XAUUSD", "XAGUSD", "USA500IDXUSD", "USA30IDXUSD", "USATECHIDXUSD", "DEUIDXEUR", "LIGHTCMDUSD"}
+CFD_SYMBOLS = {"XAUUSD", "XAGUSD", "USA500IDXUSD", "USA30IDXUSD", "USATECHIDXUSD", "DEUIDXEUR", "LIGHTCMDUSD",
+               "GBRIDXGBP", "EUSIDXEUR", "FRAIDXEUR", "JPNIDXJPY", "AUSIDXAUD"}
 
 
 def point(symbol: str) -> float:
