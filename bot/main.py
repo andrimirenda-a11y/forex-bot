@@ -366,10 +366,9 @@ class Bot:
                       "La seguo lo stesso sulla carta, così il test della strategia resta completo.")
 
     def manage_positions(self):
-        try:
-            self.news_shield()
-        except Exception as e:  # noqa: BLE001
-            print("scudo notizie non riuscito:", e)
+        # (lo "scudo notizie", stop a pareggio prima delle notizie, è stato tolto il 7/12/2026: su 8 anni costava
+        # 34R perché il picco della notizia chiudeva a zero operazioni che poi vincevano. Il blocco degli ingressi
+        # ±60 minuti invece resta: le operazioni che evita perdono.)
         self.manage_study()
         if not self.state["open_positions"]:
             return
@@ -593,6 +592,10 @@ class Bot:
             elif mode == "prova" and pair not in london.LIVE_PAIRS:
                 note = "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta"
                 study_ok = True
+            elif mode == "prova" and bool(row.get("exhausted", False)):
+                note = ("notte molto agitata con un trend già fortissimo: su 8 anni queste rotture vanno quasi sempre "
+                        "male (spinta esaurita), la seguo solo sulla carta")
+                study_ok = True
             elif any(p["pair"] == pair for p in self.state["open_positions"]):
                 note = "posizione già aperta su questa coppia"
             elif len(self.state["open_positions"]) >= MAX_OPEN_POSITIONS:
@@ -677,6 +680,12 @@ class Bot:
         if getattr(self, "_fid_key", None) != key:
             try:
                 self._fid = adapt.weights(self.history, self.study.get("closed", []))
+                # sugli indici (gli unici sul conto) la fiducia adattiva non aiuta: su 8 anni toglieva il 17-41% del
+                # guadagno per unità di calo (giro 5, 7/12/2026). Rischio uguale per tutti: la fiducia resta solo
+                # come informazione.
+                for p in london.LIVE_PAIRS:
+                    if p in self._fid:
+                        self._fid[p] = {**self._fid[p], "mult": 1.0, "livello": "fissa"}
             except Exception as e:  # noqa: BLE001
                 self.log(f"fiducia non calcolabile: {e}")
                 self._fid = {}
@@ -720,7 +729,7 @@ class Bot:
         if test:
             lines.append(f"⏰ Se lo stop non la ferma prima, la chiudo da solo alle {rome(pos['exit_at'])} (ora italiana).")
             fd = self.fiducia().get(pair)
-            if fd:
+            if fd and fd.get("livello") != "fissa":
                 lines.append(f"🧠 Fiducia su {label(pair)}: <b>{fd['livello']}</b> (rischio ×{fd['mult']:.2f}) — "
                              f"si aggiorna da sola con i risultati delle ultime {fd['n']} operazioni")
             pr = entry_probs(pos)
