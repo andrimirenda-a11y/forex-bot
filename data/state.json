@@ -4,67 +4,67 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-07T09:34:35Z",
+ "last_run": "2026-12-07T09:36:42Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.085435,
-   "time": "2026-12-07T09:33:34Z",
+   "price": 1.085315,
+   "time": "2026-12-07T09:36:16Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.300745,
-   "time": "2026-12-07T09:33:35Z",
+   "price": 1.30063,
+   "time": "2026-12-07T09:36:17Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.834455,
-   "time": "2026-12-07T09:33:35Z",
+   "price": 0.83444,
+   "time": "2026-12-07T09:36:17Z",
    "live": true
   },
   "USDJPY": {
-   "price": 160.502,
-   "time": "2026-12-07T09:33:36Z",
+   "price": 160.484,
+   "time": "2026-12-07T09:36:18Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.85204,
-   "time": "2026-12-07T09:33:36Z",
+   "price": 0.85206,
+   "time": "2026-12-07T09:36:18Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.66025,
-   "time": "2026-12-07T09:33:36Z",
+   "price": 0.660205,
+   "time": "2026-12-07T09:36:19Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.421305,
-   "time": "2026-12-07T09:34:33Z",
+   "price": 1.4215,
+   "time": "2026-12-07T09:36:42Z",
    "live": true
   },
   "US500": {
-   "price": 7308.25,
-   "time": "2026-12-07T09:33:38Z",
+   "price": 7308.85,
+   "time": "2026-12-07T09:36:21Z",
    "live": true
   },
   "US30": {
-   "price": 50852.4,
-   "time": "2026-12-07T09:33:38Z",
+   "price": 50868.9,
+   "time": "2026-12-07T09:36:21Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3788.02,
-   "time": "2026-12-07T09:33:37Z",
+   "price": 3789.375,
+   "time": "2026-12-07T09:36:20Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 46.17655,
-   "time": "2026-12-07T09:33:36Z",
+   "price": 46.19605,
+   "time": "2026-12-07T09:36:21Z",
    "live": true
   },
   "GER40": {
    "price": 25905.8,
-   "time": "2026-12-07T09:33:38Z",
+   "time": "2026-12-07T09:36:21Z",
    "live": true
   }
  },
@@ -188,25 +188,25 @@
    "livello": "alta"
   },
   "US500": {
-   "mult": 1.5,
+   "mult": 1.0,
    "media_r": 0.125,
    "n": 120,
    "dal_vivo": 2,
-   "livello": "alta"
+   "livello": "fissa"
   },
   "US30": {
-   "mult": 1.5,
+   "mult": 1.0,
    "media_r": 0.162,
    "n": 120,
    "dal_vivo": 2,
-   "livello": "alta"
+   "livello": "fissa"
   },
   "GER40": {
-   "mult": 0.69,
+   "mult": 1.0,
    "media_r": -0.076,
    "n": 120,
    "dal_vivo": 0,
-   "livello": "normale"
+   "livello": "fissa"
   }
  }
 }
