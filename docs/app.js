@@ -859,8 +859,8 @@
       var onPaper = fk.filter(function (p) { return C.LIVE_PAIRS.indexOf(p) < 0; }).sort(byMult);
       html += '<h2 class="section-title">Come si sta adattando il bot</h2><div class="card">';
       if (onAcc.length) {
-        html += '<div class="muted small" style="margin-bottom:8px">Sul conto: ogni strumento ha una fiducia che si aggiorna da sola con i risultati ' +
-          "delle sue ultime operazioni. Se va bene rischia un po\' di più, se va male molto meno.</div>" + onAcc.map(function (p) { return fidRow(p, false); }).join("");
+        html += '<div class="muted small" style="margin-bottom:8px">Sul conto: stesso rischio per tutti e tre. Su 8 anni dare più rischio ' +
+          "a chi andava meglio non aiutava sugli indici, quindi la fiducia qui è fissa (×1).</div>" + onAcc.map(function (p) { return fidRow(p, false); }).join("");
       }
       if (onPaper.length) {
         html += '<details class="fid-paper"><summary class="muted small">📝 Solo sulla carta (' + onPaper.length + " strumenti, nessun soldo)</summary>" +
@@ -1049,7 +1049,7 @@
     }
     $("calcText").innerHTML = "Esempio sul <b>DAX</b> con uno stop tipico di <b>" + stop + " punti</b>: il bot aprirebbe <b>" + C.fmtLots(r.lots) +
       " lotti</b> e, se va male, perderesti circa <b>" + C.fmtEur(r.riskEur) + "</b>. Il rischio vero cambia un po\' da un\'operazione all\'altra " +
-      "(fiducia dello strumento, e se più indici vanno nella stessa direzione lo stesso giorno il rischio viene diviso tra loro).";
+      "(notte stretta o larga, e se più indici vanno nella stessa direzione lo stesso giorno il rischio viene diviso tra loro).";
     $("calcGrid").innerHTML =
       "<div><span>Lotti</span><b>" + C.fmtLots(r.lots) + "</b></div>" +
       "<div><span>Perdita se va male</span><b>" + C.fmtEur(r.riskEur) + "</b></div>" +
