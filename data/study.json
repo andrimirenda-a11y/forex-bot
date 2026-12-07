@@ -1,5 +1,46 @@
 {
- "open_positions": [],
+ "open_positions": [
+  {
+   "id": "USDCAD-20261207T0900",
+   "pair": "USDCAD",
+   "side": "SELL",
+   "entry": 1.42004,
+   "signal_price": 1.42012,
+   "sl": 1.42376,
+   "tp": 1.35257,
+   "sl_initial": 1.42376,
+   "lots": 0.0358,
+   "risk_eur": 8.46,
+   "pip_value_eur": 0.2324,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-07T09:00:39Z",
+   "last_check": "2026-12-07T09:00:39Z",
+   "last_tick": 1796634039.670397,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 1.42012,
+   "unrealized_eur": 0.0,
+   "unrealized_pips": 0.0,
+   "lots_initial": 0.0358,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "USDCAD",
+    "weekday": 0,
+    "hour": 9,
+    "width": 0.315,
+    "strength": 0.555
+   },
+   "exit_at": "2026-12-07T20:00:00Z"
+  }
+ ],
  "closed": [
   {
    "id": "US30-20261125T0800",
