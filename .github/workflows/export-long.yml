@@ -55,7 +55,11 @@ jobs:
               df.to_csv(f"research/h1L_{pair}.csv.gz", compression="gzip")
               return f"{pair} {len(df)} {df.index[0]} {df.index[-1]} mesi mancanti: {missing[:6]} {len(missing)}"
           with ThreadPoolExecutor(max_workers=11) as ex:
-              for line in ex.map(one, PAIRS.items()):
+              # strumenti solo per la ricerca (altri indici da provare con la stessa tattica)
+              extra = {"UK100": "duka:GBRIDXGBP", "EU50": "duka:EUSIDXEUR", "FRA40": "duka:FRAIDXEUR",
+                       "JPN225": "duka:JPNIDXJPY", "AUS200": "duka:AUSIDXAUD"}
+              jobs = list(PAIRS.items()) + [(k, {"yahoo": v}) for k, v in extra.items() if k not in PAIRS]
+              for line in ex.map(one, jobs):
                   print(line, flush=True)
           EOF
       - name: Salva
