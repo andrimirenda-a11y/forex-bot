@@ -1,49 +1,5 @@
 {
- "open_positions": [
-  {
-   "id": "USDCAD-20261207T0900",
-   "pair": "USDCAD",
-   "side": "SELL",
-   "entry": 1.42004,
-   "signal_price": 1.42012,
-   "sl": 1.42376,
-   "tp": 1.35257,
-   "sl_initial": 1.42376,
-   "lots": 0.0358,
-   "risk_eur": 8.46,
-   "pip_value_eur": 0.2324,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-07T09:00:39Z",
-   "last_check": "2026-12-07T15:45:03Z",
-   "last_tick": 1796659040.195,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 1.4234,
-   "unrealized_eur": -7.97,
-   "unrealized_pips": -34.4,
-   "lots_initial": 0.0358,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "USDCAD",
-    "weekday": 0,
-    "hour": 9,
-    "width": 0.315,
-    "strength": 0.555
-   },
-   "exit_at": "2026-12-07T20:00:00Z",
-   "best_price": 1.42,
-   "pip_value_now": 0.2317,
-   "exit_cost": 0.19
-  }
- ],
+ "open_positions": [],
  "closed": [
   {
    "id": "US30-20261125T0800",
@@ -94,7 +50,32 @@
     "strength": 2.267
    },
    "studio": true
+  },
+  {
+   "id": "USDCAD-20261207T0900",
+   "pair": "USDCAD",
+   "side": "SELL",
+   "entry": 1.42004,
+   "exit": 1.42391,
+   "sl_initial": 1.42376,
+   "tp": 1.35257,
+   "lots": 0.0358,
+   "opened_at": "2026-12-07T09:00:39Z",
+   "closed_at": "2026-12-07T15:58:51Z",
+   "result": "SL",
+   "pnl_eur": -8.97,
+   "pnl_pips": -38.7,
+   "r_multiple": -1.04,
+   "score": 50,
+   "ctx": {
+    "pair": "USDCAD",
+    "weekday": 0,
+    "hour": 9,
+    "width": 0.315,
+    "strength": 0.555
+   },
+   "studio": true
   }
  ],
- "balance": -9.39
+ "balance": -18.36
 }
