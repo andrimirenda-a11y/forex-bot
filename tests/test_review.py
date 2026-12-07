@@ -230,3 +230,22 @@ def test_friend_has_own_account(monkeypatch):
     assert not new and abs(acc["equity"] - 303.0) < 0.01 and acc["trades"] == 1 and acc["wins"] == 1
     assert "281" not in b.button_text("m:stato", 555) and "303,00" in b.button_text("m:stato", 555)
     assert "Conto finto" in b.button_text("m:stato")                          # Drew vede il conto del bot
+
+
+def test_live_indices_have_fixed_confidence(monkeypatch):
+    """Giro 5: sugli indici la fiducia adattiva non aiutava → rischio uguale (×1) per US500, US30, DAX."""
+    b, _ = make_bot(monkeypatch)
+    fid = b.fiducia()
+    for p in ("US500", "US30", "GER40"):
+        assert fid[p]["mult"] == 1.0 and fid[p]["livello"] == "fissa"
+
+
+def test_exhausted_flag():
+    """Giro 1: notte larga (≥0,35 del movimento medio) + trend fortissimo (≥1,5) = segnale 'esaurito'."""
+    from bot import london
+    df = pd.read_csv(Path(__file__).resolve().parent.parent / "research" / "h1L_US30.csv.gz", index_col=0)
+    df.index = pd.to_datetime(df.index, utc=True)
+    b = london.build(df[["open", "high", "low", "close"]].tail(6000))
+    s = b[b.signal != 0]
+    wr = (s.range_hi - s.range_lo) / s.datr
+    assert (s.exhausted == ((wr >= 0.35) & (s.dstrength >= 1.5))).all() and 0 < s.exhausted.sum() < len(s)
