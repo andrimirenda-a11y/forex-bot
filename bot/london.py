@@ -45,6 +45,7 @@ SMALL_DAY, RISK_SMALL, RISK_BIG = 1.0, 1.0, 1.0
 # (ricontrollato sugli 8 anni: effetto piccolo ma utile soprattutto sugli indici, 2018-22 da +5,2 a +6,7R ogni 100 operazioni)
 NARROW, WIDE, RISK_NARROW, RISK_WIDE = 0.25, 0.40, 1.2, 0.8
 MIN_DAY_HOURS = 12
+EXHAUST_WIDTH, EXHAUST_TREND = 0.35, 1.5
 NAME = "Breakout di Londra (in prova)"
 
 
@@ -99,6 +100,10 @@ def build(h1: pd.DataFrame, params: dict | None = None) -> pd.DataFrame:
     df["risk_mult"] = df["risk_mult"] * np.where(wr < NARROW, RISK_NARROW, np.where(wr > WIDE, RISK_WIDE, 1.0))
     sig = np.where(first & ok_w & (s == df["dtrend"]), s, 0)
     df["signal"] = sig.astype(int)
+    # "notte agitata e trend forte": rottura dopo una notte larga quando il trend dei giorni prima è già molto forte =
+    # spinta esaurita. Su 8 anni (US500, US30, DAX) −0,25R di media, t −4,0, negativa 8 anni su 9 (giro 1, 7/12/2026):
+    # il bot la segue solo sulla carta.
+    df["exhausted"] = (wr >= EXHAUST_WIDTH) & (df["dstrength"] >= EXHAUST_TREND)
     df["entry"] = df["close"]
     df["sl"] = np.where(sig == 1, df["range_lo"], np.where(sig == -1, df["range_hi"], np.nan))
     risk = (df["entry"] - df["sl"]).abs()
