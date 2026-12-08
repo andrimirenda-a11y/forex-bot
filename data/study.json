@@ -1,92 +1,5 @@
 {
- "open_positions": [
-  {
-   "id": "EURUSD-20261208T0900",
-   "pair": "EURUSD",
-   "side": "SELL",
-   "entry": 1.08495,
-   "signal_price": 1.085,
-   "sl": 1.08766,
-   "tp": 1.04335,
-   "sl_initial": 1.08766,
-   "lots": 0.0345,
-   "risk_eur": 8.45,
-   "pip_value_eur": 0.3175,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-08T09:00:55Z",
-   "last_check": "2026-12-08T19:45:01Z",
-   "last_tick": 1796759963.353,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 1.08637,
-   "unrealized_eur": -4.67,
-   "unrealized_pips": -14.7,
-   "lots_initial": 0.0345,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "EURUSD",
-    "weekday": 1,
-    "hour": 9,
-    "width": 0.282,
-    "strength": 1.35
-   },
-   "exit_at": "2026-12-08T20:00:00Z",
-   "best_price": 1.083595,
-   "pip_value_now": 0.3176,
-   "exit_cost": 0.16
-  },
-  {
-   "id": "USDCHF-20261208T0900",
-   "pair": "USDCHF",
-   "side": "BUY",
-   "entry": 0.85496,
-   "signal_price": 0.854885,
-   "sl": 0.85169,
-   "tp": 0.91259,
-   "sl_initial": 0.85169,
-   "lots": 0.0173,
-   "risk_eur": 5.95,
-   "pip_value_eur": 0.1861,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-08T09:00:55Z",
-   "last_check": "2026-12-08T19:45:01Z",
-   "last_tick": 1796759964.042,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 0.855515,
-   "unrealized_eur": 0.89,
-   "unrealized_pips": 4.8,
-   "lots_initial": 0.0173,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "USDCHF",
-    "weekday": 1,
-    "hour": 9,
-    "width": 0.403,
-    "strength": 1.921
-   },
-   "exit_at": "2026-12-08T20:00:00Z",
-   "best_price": 0.856315,
-   "pip_value_now": 0.1861,
-   "exit_cost": 0.14
-  }
- ],
+ "open_positions": [],
  "closed": [
   {
    "id": "US30-20261125T0800",
@@ -162,7 +75,57 @@
     "strength": 0.555
    },
    "studio": true
+  },
+  {
+   "id": "EURUSD-20261208T0900",
+   "pair": "EURUSD",
+   "side": "SELL",
+   "entry": 1.08495,
+   "exit": 1.086395,
+   "sl_initial": 1.08766,
+   "tp": 1.04335,
+   "lots": 0.0345,
+   "opened_at": "2026-12-08T09:00:55Z",
+   "closed_at": "2026-12-08T20:00:00Z",
+   "result": "TEMPO",
+   "pnl_eur": -4.59,
+   "pnl_pips": -14.5,
+   "r_multiple": -0.53,
+   "score": 50,
+   "ctx": {
+    "pair": "EURUSD",
+    "weekday": 1,
+    "hour": 9,
+    "width": 0.282,
+    "strength": 1.35
+   },
+   "studio": true
+  },
+  {
+   "id": "USDCHF-20261208T0900",
+   "pair": "USDCHF",
+   "side": "BUY",
+   "entry": 0.85496,
+   "exit": 0.855535,
+   "sl_initial": 0.85169,
+   "tp": 0.91259,
+   "lots": 0.0173,
+   "opened_at": "2026-12-08T09:00:55Z",
+   "closed_at": "2026-12-08T20:00:00Z",
+   "result": "TEMPO",
+   "pnl_eur": 1.07,
+   "pnl_pips": 5.7,
+   "r_multiple": 0.18,
+   "score": 50,
+   "ctx": {
+    "pair": "USDCHF",
+    "weekday": 1,
+    "hour": 9,
+    "width": 0.403,
+    "strength": 1.921
+   },
+   "studio": true
   }
  ],
- "balance": -18.36
+ "balance": -21.88
 }
