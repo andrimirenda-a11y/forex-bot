@@ -17,7 +17,7 @@ from datetime import timedelta
 
 import pandas as pd
 
-from . import adapt, broker, data, evaluate, friends, learn, london, strategy, telegram
+from . import adapt, broker, data, evaluate, friends, learn, london, nunzio, profile, strategy, telegram
 from .config import (
     BACKTEST_FILE, CALIBRATION_FILE, DAILY_LOSS_LIMIT_PCT, DEFAULT_PARAMS, DEFAULT_SETTINGS,
     EQUITY_FILE, EUR_CROSSES, HISTORY_FILE, LESSONS_FILE, LOG_FILE, STUDY_FILE, MAX_OPEN_POSITIONS, MAX_PER_CURRENCY,
@@ -31,7 +31,7 @@ from .storage import iso, load, now_utc, parse, save
 APP_URL = os.environ.get("APP_URL", "")
 # canale Telegram "Forex Bot Drew – segnali" (creato il 6/12/2026): lì vanno solo aperture, chiusure e report,
 # per chi segue senza poter dare comandi. Il bot vi è amministratore con il solo permesso di pubblicare.
-CHANNEL_ID = os.environ.get("TELEGRAM_CHANNEL", "-1005876792122").strip()
+CHANNEL_ID = "" if profile.FUSION else os.environ.get("TELEGRAM_CHANNEL", "-1005876792122").strip()
 
 
 # ----------------------------------------------------------------- formattazione
@@ -140,8 +140,8 @@ class Bot:
         self.log_items = self.log_items[-1000:]
 
     def tell(self, text, public=False):
-        telegram.send(self.state.get("tg_chat_id"), text)
-        if public and CHANNEL_ID and self.settings.get("canale_attivo", True):
+        telegram.send(self.state.get("tg_chat_id"), profile.TAG + text)
+        if public and CHANNEL_ID and not profile.FUSION and self.settings.get("canale_attivo", True):
             try:
                 telegram.send(int(CHANNEL_ID), text, buttons=[("📱 Apri l'app (grafici e operazioni in diretta)", APP_URL)])
             except Exception as e:  # noqa: BLE001
@@ -190,7 +190,7 @@ class Bot:
             self.tell("🆕 <b>Nuovo strumento: DAX (Germania)</b>, con la stessa tattica di Dow Jones e S&P 500.\n"
                       "Provato su 8 anni: in guadagno sia negli anni per sviluppare, sia in quelli di verifica e conferma. "
                       "Sempre e solo soldi finti.")
-        if not s.get("menu_v3") and telegram.enabled():   # una volta sola: menu per gli amici + menu completo per Drew
+        if not s.get("menu_v3") and telegram.enabled() and not profile.FUSION:   # una volta sola: menu per gli amici + menu completo per Drew
             s["menu_v3"] = True
             self.settings_dirty = True
             telegram.set_commands(self.state.get("tg_chat_id"))
@@ -211,6 +211,16 @@ class Bot:
                           "e ogni domenica il riepilogo della settimana.\n"
                           "Strumenti: S&amp;P 500, Dow Jones e DAX. Conto con <b>soldi finti</b>: è una prova, "
                           "non un consiglio di investimento.")
+        if profile.FUSION and not s.get("fusione_v1"):   # una volta sola: presentazione del secondo bot
+            s["fusione_v1"] = True
+            self.settings_dirty = True
+            self.tell("👋 <b>Partito il secondo bot</b>, con un conto finto tutto suo da "
+                      f"{eur(float(s['capitale_iniziale']))}.\n"
+                      "Mescola i due progetti: sugli indici (S&amp;P 500, Dow Jones, DAX) le nostre regole, sulle valute "
+                      "(EUR/USD, GBP/USD, AUD/USD, USD/JPY, USD/CHF) il metodo di Nunzio, con l'1% di rischio.\n"
+                      "Onestà: nei test sui nostri anni il metodo di Nunzio sulle valute perdeva. Qui lo vediamo dal vivo, "
+                      "con soldi finti, senza toccare il bot principale.\n"
+                      "I suoi messaggi iniziano sempre con 🧬. Nell'app: pulsante «🧬 Fusione» in alto.")
         if s.get("reset_conto"):
             cap = float(s["capitale_iniziale"])
             chat, offset = self.state.get("tg_chat_id"), self.state.get("tg_offset", 0)
@@ -576,6 +586,8 @@ class Bot:
             params = ({"breakeven_r": 0, "rr": london.TP_R, "targets": london.TARGETS, "be_after_target": True,
                        "trail": london.TRAIL}
                       if mode == "prova" else self.params_for(pair))
+            if profile.FUSION and pair in nunzio.PAIRS_NZ:     # Fusione: sulle valute il metodo di Nunzio
+                mode, mod, params = "nunzio", nunzio, {**nunzio.PARAMS, "pair": pair}
             built = mod.build(h1, params)
             row = built.iloc[-1]
             if row["signal"] == 0:
@@ -596,6 +608,10 @@ class Bot:
                 note = ("notte molto agitata con un trend già fortissimo: su 8 anni queste rotture vanno quasi sempre "
                         "male (spinta esaurita), la seguo solo sulla carta")
                 study_ok = True
+            elif mode == "nunzio" and any(p.get("strategy") == "nunzio" for p in self.state["open_positions"]):
+                note = "regola di Nunzio: una sola operazione sulle valute alla volta"
+            elif mode == "nunzio" and self.nunzio_loss_today() >= nunzio.DAILY_LOSS_PCT:
+                note = f"regola di Nunzio: oggi le valute hanno già perso il {nunzio.DAILY_LOSS_PCT:g}% del conto, riprendo domani"
             elif any(p["pair"] == pair for p in self.state["open_positions"]):
                 note = "posizione già aperta su questa coppia"
             elif len(self.state["open_positions"]) >= MAX_OPEN_POSITIONS:
@@ -633,6 +649,8 @@ class Bot:
                 eq = broker.equity(self.state)
                 free = eq - broker.margin_used(self.state)
                 mult = float(row["risk_mult"]) if mode == "prova" and "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
+                if mode == "nunzio":
+                    mult = nunzio.RISK_MULT       # valute: metà del rischio degli indici (vedi bot/nunzio.py)
                 if mode == "prova":
                     mult *= self.fiducia().get(pair, {}).get("mult", 1.0)
                     k = self.same_way_today(side) + 1
@@ -656,10 +674,21 @@ class Bot:
                 pos["strategy"] = "prova"
                 pos["exit_at"] = iso(row["exit_at"])
                 pos["ctx"] = ctx
+            elif mode == "nunzio":
+                pos["strategy"] = "nunzio"
             self.record_signal(pair, side, row, "aperto")
             self.log(f"Aperto {pair} {side} {pos['lots']:.2f} lotti a {px(pair, pos['entry'])}", "trade")
             if self.settings.get("notifiche_apertura", True):
                 self.tell(self.open_message(pos, sizing, params, self.next_news(pair, events)), public=True)
+
+    def nunzio_loss_today(self) -> float:
+        """Perdite di oggi (giorno di Londra) delle operazioni col metodo di Nunzio, in % del conto."""
+        today = pd.Timestamp(self.now).tz_convert(london.TZ).date()
+        pnl = sum(t.get("pnl_eur", 0.0) for t in self.history[-50:]
+                  if t.get("strategy") == "nunzio" and t.get("closed_at")
+                  and pd.Timestamp(parse(t["closed_at"])).tz_convert(london.TZ).date() == today)
+        bal = max(self.state.get("balance", 0.0) - pnl, 1e-9)       # conto a inizio giornata (circa)
+        return max(0.0, -pnl) / bal * 100
 
     def same_way_today(self, side: str) -> int:
         """Quante operazioni sul conto (strumenti in prova) sono state aperte OGGI (giorno di Londra) nella stessa
@@ -726,6 +755,9 @@ class Bot:
             "",
             f"📈 {pos['reason']}",
         ]
+        if pos.get("strategy") == "nunzio":
+            lines.append("🧬 <b>Metodo di Nunzio</b> (valute): a +15 pip lo stop va a +5, a +30 pip va a +15. "
+                         "Nessuna chiusura a orario.")
         if test:
             lines.append(f"⏰ Se lo stop non la ferma prima, la chiudo da solo alle {rome(pos['exit_at'])} (ora italiana).")
             fd = self.fiducia().get(pair)
@@ -750,7 +782,7 @@ class Bot:
 
     # ------------------------------------------------------------- comandi telegram
     def handle_commands(self):
-        if not telegram.enabled():
+        if not telegram.enabled() or profile.FUSION:   # la Fusione non legge i comandi (vedi bot/profile.py)
             return
         ups = telegram.updates(self.state.get("tg_offset", 0))
         for u in ups:
@@ -1233,7 +1265,7 @@ class Bot:
             wait = int(max(1, min(25, next_cycle - time.time(), deadline - time.time(), next_fast - time.time())))
             before = self.state.get("tg_offset")
             res = telegram.call("getUpdates", offset=self.state.get("tg_offset", 0), timeout=wait,
-                                allowed_updates=telegram.UPDATE_TYPES) if telegram.enabled() else None
+                                allowed_updates=telegram.UPDATE_TYPES) if telegram.enabled() and not profile.FUSION else None
             if res:
                 self.state["tg_offset"] = before
                 self.handle_commands()
