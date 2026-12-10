@@ -739,7 +739,8 @@ class Bot:
             *([f"🎯 Obiettivo {k + 1}: <b>{px(pair, tg['price'])}</b> → incassa 1/3 "
                f"(+{eur(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'])})"
                for k, tg in enumerate(pos.get("targets", []))]
-              or ([f"🎯 Nessun obiettivo fisso: la lascio correre finché sale" + ("" if buy else " (cioè finché il prezzo scende)"),
+              or ([f"Take profit (tetto): <b>{px(pair, pos['tp'])}</b>  ({tp_pips:.1f} {unit(pair)}) — di solito chiude prima",
+                   f"🎯 In pratica la lascio correre finché " + ("sale" if buy else "scende") + ", con lo stop che segue il prezzo",
                    f"🔒 Se arriva a <b>{px(pair, pos['entry'] + (1 if buy else -1) * pos['trail'][0] * abs(pos['entry'] - pos['sl_initial']))}</b> "
                    f"(+{eur(pos['risk_eur'] * pos['trail'][0])}) lo stop comincia a seguire il prezzo: "
                    f"da lì almeno +{eur(pos['risk_eur'] * (pos['trail'][0] - pos['trail'][1]))} sono al sicuro"]
@@ -750,7 +751,7 @@ class Bot:
             f"Lotti: <b>{pos['lots']:.2f}</b>  ·  1 {'punto' if unit(pair) == 'punti' else 'pip'} = {eur(pos['pip_value_eur'])}",
             f"Se tocca lo stop: <b>-{eur(pos['risk_eur'])}</b> ({pos['risk_eur'] / eq * 100:.1f}% del conto)",
             *([] if pos.get("trail") and not pos.get("targets") else
-              [f"Se arriva a tutti gli obiettivi: <b>+{eur(sum(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'] for tg in pos.get('targets', [])) or gain)}</b>"]),
+              [("Se arriva a tutti gli obiettivi" if pos.get("targets") else "Se arriva al take profit") + f": <b>+{eur(sum(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'] for tg in pos.get('targets', [])) or gain)}</b>"]),
             f"Margine bloccato (leva 1:{leverage_for(pair, self.settings['leva']):g}): {eur(pos['margin_eur'])}",
             "",
             f"📈 {pos['reason']}",
