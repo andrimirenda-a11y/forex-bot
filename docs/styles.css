@@ -517,3 +517,8 @@ details.tech[open] summary { margin-bottom: 10px; }
 /* fiducia: gruppo "solo sulla carta" richiudibile */
 .fid-paper { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
 .fid-paper summary { cursor: pointer; padding: 4px 0; }
+
+/* passaggio tra il bot base e la Fusione */
+.profile-switch { font-size: 12px; font-weight: 700; color: var(--text); text-decoration: none; padding: 5px 10px;
+  border-radius: 99px; border: 1px solid var(--border, rgba(127,127,127,.35)); white-space: nowrap; }
+.profile-switch:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
