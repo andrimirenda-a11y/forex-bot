@@ -43,6 +43,8 @@ def open_position(state, pair, side, entry, sl, tp, sizing, score, reason, when,
         pos["be_after_target"] = params.get("be_after_target", True)
     if params.get("trail"):
         pos["trail"] = list(params["trail"])
+    if params.get("steps"):              # stop a scatti in pip (metodo di Nunzio, solo nella Fusione)
+        pos["steps"] = [list(x) for x in params["steps"]]
     state["open_positions"].append(pos)
     return pos
 
@@ -145,6 +147,26 @@ def _trail(pos, c, long, risk, t, moved_at=None):
             pos.setdefault("events", []).append({"t": iso(t), "msg": "Guadagno bloccato: lo stop ora segue il prezzo"})
 
 
+def _steps(pos, c, long, t, moved_at=None):
+    """Stop a scatti: raggiunti +g pip di guadagno, lo stop va a +lock pip dall'ingresso (mai indietro)."""
+    st = pos.get("steps")
+    if not st:
+        return
+    pip = PAIRS[pos["pair"]]["pip"]
+    d = 1 if long else -1
+    gain = ((c["high"] if long else c["low"]) - pos["entry"]) * d / pip
+    lock = max((lk for g, lk in st if gain >= g), default=None)
+    if lock is None:
+        return
+    new_sl = round(float(pos["entry"] + d * lock * pip), 6)
+    if (new_sl - pos["sl"]) * d > 1e-12:
+        pos["sl"] = new_sl
+        pos["be_moved"] = True
+        pos["sl_bar"] = iso(t)
+        pos["sl_moved"] = iso(moved_at or t)
+        pos.setdefault("events", []).append({"t": iso(t), "msg": f"Guadagno bloccato: stop a +{lock:g} pip"})
+
+
 def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
     """Controlla ogni posizione aperta sulle candele (15 min) arrivate dall'ultimo controllo.
     Restituisce la lista dei trade chiusi (e aggiorna state)."""
@@ -231,6 +253,7 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
                 result = ("TP", pos["tp"], t + pd.Timedelta(minutes=15))
                 break
             _trail(pos, c, long, risk, t, now if _is_tick(c, t) else None)
+            _steps(pos, c, long, t, now if _is_tick(c, t) else None)
             # sposta lo stop a pareggio
             be = pos.get("breakeven_r") or 0
             if be and not pos["be_moved"]:
