@@ -461,7 +461,7 @@
         var eur = n(p.unrealized_eur);
         return simpleRow(p.side, C.fmtPair(p.pair),
           p.exit_at ? "chiude da sola alle " + C.fmtTime(p.exit_at) : "aperta " + C.timeAgo(p.opened_at),
-          '<span data-live-eur="' + esc(p.id) + '" class="' + cls(eur) + '">' + C.fmtEur(eur, { sign: true }) + "</span>", "goto-op");
+          '<span data-live-eur="' + esc(p.id) + '" class="' + cls(eur) + '">' + C.fmtEur(eur, { sign: true }) + "</span>", "goto-op", levelsLine(p));
       }).join("");
     }
     html += "</div>";
@@ -485,11 +485,11 @@
 
   var RESULT_TXT = { PARZIALE: ["✅", "incassati i primi obiettivi, resto a pareggio"], TP: ["🎯", "arrivata al tetto massimo"], SL: ["🛑", "stop"], BE: ["⚖️", "chiusa a pareggio"], PROTETTO: ["🔒", "chiusa col guadagno bloccato"],
     TEMPO: ["⏰", "chiusa a fine giornata"], STOP_MANUALE: ["✋", "chiusa da te"] };
-  function simpleRow(side, name, sub, right, extraCls) {
+  function simpleRow(side, name, sub, right, extraCls, extraHtml) {
     var buy = String(side).toUpperCase() === "BUY";
     return '<div class="srow ' + (extraCls || "") + '"><div><div class="srow-name">' + esc(name) +
       ' <span class="side ' + (buy ? "buy" : "sell") + '">' + (buy ? "COMPRA" : "VENDI") + "</span></div>" +
-      '<div class="srow-sub">' + esc(sub) + '</div></div><div class="srow-right">' + right + "</div></div>";
+      '<div class="srow-sub">' + esc(sub) + "</div>" + (extraHtml || "") + '</div><div class="srow-right">' + right + "</div></div>";
   }
   function closedRow(t) {
     var r = RESULT_TXT[t.result] || ["•", t.result || ""];
@@ -687,6 +687,32 @@
     }
   }
 
+  /* stop loss e take profit di una posizione: prezzo, euro se il prezzo ci arriva, distanza dal prezzo attuale */
+  function posLevels(p) {
+    var pair = p.pair, d = String(p.side).toUpperCase() === "BUY" ? 1 : -1;
+    var entry = n(p.entry), sl = n(p.sl), tp = n(p.tp), sl0 = n(p.sl_initial);
+    var price = n(p.last_price);
+    if (price === null) price = lastPrice(pair);
+    var pv = pipValue(p), pip = C.pipSize(pair), realized = n(p.realized_eur) || 0, cost = exitCost(p);
+    function eurAt(x) { return x === null || pv === null || entry === null ? null : realized + (x - entry) / pip * d * pv - cost; }
+    function dist(x) { return price !== null && x !== null ? Math.max(0, Math.round(Math.abs(x - price) / pip)) : null; }
+    var riskPx = sl0 !== null && entry !== null ? Math.abs(entry - sl0) : null;
+    return {
+      sl: sl, tp: tp, eurSl: eurAt(sl), eurTp: eurAt(tp), dSl: dist(sl), dTp: dist(tp),
+      // take profit a 20 volte il rischio (bot base): è solo un tetto, quasi mai raggiunto
+      tpFar: tp !== null && entry !== null && riskPx ? Math.abs(tp - entry) / riskPx >= 10 : false
+    };
+  }
+  function levelsLine(p) {
+    var L = posLevels(p), pair = p.pair;
+    if (L.sl === null && L.tp === null) return "";
+    return '<div class="srow-lv">' +
+      (L.sl !== null ? '<span class="' + (L.eurSl !== null && L.eurSl >= 0 ? 'pos">🔒' : 'neg">🛑') + ' Stop loss ' + C.fmtPrice(L.sl, pair) +
+        (L.eurSl !== null ? " (" + C.fmtEur(L.eurSl, { sign: true }) + ")" : "") + "</span>" : "") +
+      (L.tp !== null ? '<span class="pos">🎯 Take profit ' + C.fmtPrice(L.tp, pair) + (L.tpFar ? " (tetto)" : "") + "</span>" : "") +
+      "</div>";
+  }
+
   function positionCard(p) {
     var pair = p.pair, buy = String(p.side).toUpperCase() === "BUY", d = buy ? 1 : -1;
     var entry = n(p.entry), sl = n(p.sl), sl0 = n(p.sl_initial);
@@ -720,17 +746,35 @@
       '<div class="pc-now"><div class="pc-now-l">se chiudesse ora</div><div class="pc-now-v ' + cls(eur) + '" data-live-eur="' + esc(p.id) + '">' + C.fmtEur(eur, { sign: true }) + "</div></div></div>";
 
     // barra: perdita massima ← entrata → guadagno bloccato
-    var right = safe !== null ? Math.max(n(p.best_price) || price, price) + d * Math.abs(entry - sl0) * 0.5
+    var bestPx = n(p.best_price) === null ? price : price === null ? n(p.best_price) : (buy ? Math.max(n(p.best_price), price) : Math.min(n(p.best_price), price));
+    var right = safe !== null && bestPx !== null ? bestPx + d * Math.abs(entry - sl0) * 0.5
       : lockAt !== null ? lockAt : (tgs.length ? n(tgs[tgs.length - 1].price) : n(p.tp));
     var lo = Math.min(sl, right), hi = Math.max(sl, right);
     function pos(x) { return x === null || hi === lo ? null : Math.max(0, Math.min(1, (x - lo) / (hi - lo))) * 100; }
     function at(x) { var v = pos(x); return v === null ? null : (buy ? v : 100 - v); }
     var fNow = at(price), fEntry = at(entry);
+    var entryIn = entry !== null && entry >= lo && entry <= hi;   // entrata fuori dalla barra (stop già in guadagno): barra tutta verde, niente segno
     h += '<div class="pc-bar"><div class="pc-track">' +
-      (fEntry !== null ? '<div class="pc-split" style="left:' + fEntry.toFixed(1) + '%"></div><div class="pc-tick" style="left:' + fEntry.toFixed(1) + '%"><span>entrata</span></div>' : "") +
+      (fEntry !== null ? '<div class="pc-split" style="left:' + fEntry.toFixed(1) + '%"></div>' : "") +
+      (fEntry !== null && entryIn ? '<div class="pc-tick' + (fEntry < 10 ? " at-l" : fEntry > 90 ? " at-r" : "") + '" style="left:' + fEntry.toFixed(1) + '%"><span>entrata</span></div>' : "") +
       (fNow !== null ? '<div class="pc-dot ' + cls(eur) + '" style="left:' + fNow.toFixed(1) + '%"><span>ora <b data-live-price="' + esc(p.id) + '">' + C.fmtPrice(price, pair) + "</b></span></div>" : "") +
       '</div><div class="pc-ends"><span class="' + (worst !== null && worst >= 0 ? "pos" : "neg") + '">' + (safe !== null || atEntry ? "🛡️ minimo " : "🛑 ") + C.fmtEur(worst, { sign: true }) + "</span>" +
-      '<span class="pos">' + (safe !== null ? "↗ può crescere ancora" : lockAt !== null ? "🔒 almeno " + C.fmtEur(lockedEur, { sign: true }) : "🎯") + "</span></div></div>";
+      '<span class="pos">' + (safe !== null ? "↗ può crescere ancora" : lockAt !== null ? "🔒 almeno " + C.fmtEur(lockedEur, { sign: true }) : "🎯" + (n(p.tp) !== null ? " " + C.fmtEur(eurAt(n(p.tp)), { sign: true }) : "")) + "</span></div></div>";
+
+    // livelli chiari: entrata, stop loss, take profit (con prezzo, euro e distanza)
+    var L = posLevels(p);
+    function lvl(cls2, name, px, eurV, note) {
+      return '<div class="pc-lvl ' + cls2 + '"><div class="pc-lvl-n">' + name + '</div><div class="pc-lvl-p">' + (px === null ? "—" : C.fmtPrice(px, pair)) +
+        '</div><div class="pc-lvl-e">' + (eurV === null || eurV === undefined ? "" : C.fmtEur(eurV, { sign: true })) + '</div>' +
+        (note ? '<div class="pc-lvl-d">' + note + "</div>" : "") + "</div>";
+    }
+    function away(x) { return x === null ? "" : x === 0 ? "ci è arrivato" : "mancano " + x + " " + unit; }
+    h += '<div class="pc-levels">' +
+      lvl("", "Entrata", entry, null, price !== null ? "ora " + C.fmtPrice(price, pair) : "") +
+      lvl(worst !== null && worst >= 0 ? "ok" : "bad", safe !== null || atEntry ? "Stop loss 🔒" : "Stop loss", sl, worst, away(L.dSl)) +
+      lvl("ok tp", "Take profit", L.tp, L.eurTp,
+        L.tp === null ? "nessuno" : L.tpFar ? "è un tetto: di solito chiude prima" : away(L.dTp)) +
+      "</div>";
 
     // tre frasi semplici
     var rows = [];
@@ -742,7 +786,7 @@
       if (atEntry) rows[0] = ['ok', '🛡️', "<b>Non può più andare in perdita.</b> Se il prezzo torna a " + C.fmtPrice(sl, pair) + " chiude" + (realized ? " e ti restano " + C.fmtEur(realized, { sign: true }) : " a zero") + "."];
       if (lockAt !== null && !tgs.length) {
         rows.push(['ok', '🔒', "<b>Se " + good + " fino a " + C.fmtPrice(lockAt, pair) + "</b>" + (dist(lockAt) !== null ? " (mancano " + dist(lockAt) + " " + unit + ")" : "") +
-          ", il guadagno di almeno " + C.fmtEur(lockedEur, { sign: true }) + " diventa sicuro. Poi la lascio correre senza limite."]);
+          ", il guadagno di almeno " + C.fmtEur(lockedEur, { sign: true }) + " diventa sicuro. Poi lo stop segue il prezzo e la lascio correre."]);
       }
     }
     tgs.forEach(function (tg, k) {       // posizioni aperte con le regole vecchie (obiettivi fissi)
