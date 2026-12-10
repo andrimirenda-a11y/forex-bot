@@ -1,0 +1,182 @@
+{
+ "balance": 300.0,
+ "equity": 300.0,
+ "margin_used": 0,
+ "start_balance": 300.0,
+ "created": "2026-12-10T10:54:29Z",
+ "last_run": "2026-12-10T10:55:41Z",
+ "open_positions": [],
+ "last_prices": {
+  "EURUSD": {
+   "price": 1.08707,
+   "time": "2026-12-10T10:55:37Z",
+   "live": true
+  },
+  "GBPUSD": {
+   "price": 1.303115,
+   "time": "2026-12-10T10:55:37Z",
+   "live": true
+  },
+  "EURGBP": {
+   "price": 0.83421,
+   "time": "2026-12-10T10:55:37Z",
+   "live": true
+  },
+  "USDJPY": {
+   "price": 161.141,
+   "time": "2026-12-10T10:55:37Z",
+   "live": true
+  },
+  "USDCHF": {
+   "price": 0.85872,
+   "time": "2026-12-10T10:55:38Z",
+   "live": true
+  },
+  "AUDUSD": {
+   "price": 0.658635,
+   "time": "2026-12-10T10:55:36Z",
+   "live": true
+  },
+  "USDCAD": {
+   "price": 1.431645,
+   "time": "2026-12-10T10:55:39Z",
+   "live": true
+  },
+  "XAUUSD": {
+   "price": 3780.74,
+   "time": "2026-12-10T10:55:40Z",
+   "live": true
+  },
+  "XAGUSD": {
+   "price": 45.57855,
+   "time": "2026-12-10T10:55:40Z",
+   "live": true
+  },
+  "US500": {
+   "price": 7210.55,
+   "time": "2026-12-10T10:55:41Z",
+   "live": true
+  },
+  "US30": {
+   "price": 50367.1,
+   "time": "2026-12-10T10:55:41Z",
+   "live": true
+  },
+  "GER40": {
+   "price": 25828.7,
+   "time": "2026-12-10T10:55:41Z",
+   "live": true
+  }
+ },
+ "paused_pairs": {},
+ "trading_halted_until": null,
+ "halt_reason": null,
+ "last_bar": {
+  "EURUSD": "2026-12-10T09:00:00Z",
+  "GBPUSD": "2026-12-10T09:00:00Z",
+  "EURGBP": "2026-12-10T09:00:00Z",
+  "USDJPY": "2026-12-10T09:00:00Z",
+  "USDCHF": "2026-12-10T09:00:00Z",
+  "AUDUSD": "2026-12-10T09:00:00Z",
+  "USDCAD": "2026-12-10T09:00:00Z",
+  "XAUUSD": "2026-12-10T09:00:00Z",
+  "XAGUSD": "2026-12-10T09:00:00Z",
+  "US500": "2026-12-10T09:00:00Z",
+  "US30": "2026-12-10T09:00:00Z",
+  "GER40": "2026-12-10T09:00:00Z"
+ },
+ "tg_offset": 0,
+ "tg_chat_id": 794818610,
+ "last_weekly_report": null,
+ "last_error_notice": null,
+ "last_calibration_seen": "2026-11-21T21:07:44Z",
+ "fail_since": {},
+ "status_line": "Sta provando la strategia «Breakout di Londra (in prova)» con soldi finti su EUR/USD, GBP/USD, EUR/GBP, USD/JPY, USD/CHF, AUD/USD, USD/CAD, Oro, Argento, S&P 500, Dow Jones, DAX. Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra).",
+ "fiducia": {
+  "EURUSD": {
+   "mult": 1.5,
+   "media_r": 0.224,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "GBPUSD": {
+   "mult": 1.5,
+   "media_r": 0.194,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "EURGBP": {
+   "mult": 0.25,
+   "media_r": -0.218,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "bassa"
+  },
+  "USDJPY": {
+   "mult": 1.5,
+   "media_r": 0.188,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "USDCHF": {
+   "mult": 1.34,
+   "media_r": 0.085,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "AUDUSD": {
+   "mult": 1.46,
+   "media_r": 0.115,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "USDCAD": {
+   "mult": 1.5,
+   "media_r": 0.182,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "XAUUSD": {
+   "mult": 1.4,
+   "media_r": 0.101,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "XAGUSD": {
+   "mult": 1.5,
+   "media_r": 0.183,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "alta"
+  },
+  "US500": {
+   "mult": 1.0,
+   "media_r": 0.116,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "fissa"
+  },
+  "US30": {
+   "mult": 1.0,
+   "media_r": 0.181,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "fissa"
+  },
+  "GER40": {
+   "mult": 1.0,
+   "media_r": -0.076,
+   "n": 120,
+   "dal_vivo": 0,
+   "livello": "fissa"
+  }
+ },
+ "market_open": true
+}
