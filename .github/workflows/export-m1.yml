@@ -1,0 +1,87 @@
+name: Esporta dati al minuto degli indici
+# Candele da 1 minuto (Dukascopy, gratis) di S&P 500, Dow Jones e DAX dal 2018: servono solo alla ricerca,
+# per misurare quanto è precisa la simulazione con le candele orarie. Vanno sul branch `research-m1`
+# (non su main: sono ~100 MB e il bot scaricherebbe tutto a ogni giro).
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/export-m1.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: export-m1
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Riprendi quello già scaricato
+        run: |
+          mkdir -p m1
+          if git fetch -q origin research-m1; then git --work-tree=. checkout FETCH_HEAD -- m1 || true; fi
+          ls -la m1 | head -40
+      - name: Candele da 1 minuto, giorno per giorno, 2018-04 -> fine del mese scorso
+        run: |
+          python - <<'EOF'
+          import os
+          from concurrent.futures import ThreadPoolExecutor
+          from datetime import datetime, timedelta, timezone
+          import pandas as pd
+          from bot import duka
+          now = datetime.now(timezone.utc)
+          end = datetime(now.year, now.month, 1, tzinfo=timezone.utc)
+          SYMS = {"US500": "USA500IDXUSD", "US30": "USA30IDXUSD", "GER40": "DEUIDXEUR"}
+
+          def day(args):
+              sym, d = args
+              for k in range(4):
+                  try:
+                      return duka.day_m1(sym, d, now)
+                  except Exception:
+                      pass
+              return None
+
+          with ThreadPoolExecutor(max_workers=16) as ex:
+              for pair, sym in SYMS.items():
+                  for y in range(2018, end.year + 1):
+                      f = f"m1/m1_{pair}_{y}.csv.gz"
+                      y0 = datetime(y, 4 if y == 2018 else 1, 1, tzinfo=timezone.utc)
+                      y1 = min(datetime(y + 1, 1, 1, tzinfo=timezone.utc), end)
+                      if y0 >= y1 or (os.path.exists(f) and y < end.year):   # anno completo già scaricato
+                          continue
+                      days = [(sym, y0 + timedelta(days=i)) for i in range((y1 - y0).days)]
+                      parts, miss = [], 0
+                      for df in ex.map(day, days):
+                          if df is None:
+                              miss += 1
+                          elif not df.empty:
+                              parts.append(df)
+                      if not parts:
+                          print(pair, y, "nessun dato", flush=True)
+                          continue
+                      df = pd.concat(parts).sort_index()
+                      df = df[~df.index.duplicated()][["open", "high", "low", "close"]].round(3)
+                      df.to_csv(f, compression="gzip")
+                      print(pair, y, len(df), "minuti", df.index[0], df.index[-1], "giorni senza file:", miss, flush=True)
+          EOF
+          ls -la m1
+      - name: Salva sul branch research-m1
+        if: always()
+        run: |
+          git config user.name "forex-bot"
+          git config user.email "forex-bot@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/idx"
+          git read-tree --empty
+          git add -f m1
+          tree=$(git write-tree)
+          parent=$(git rev-parse -q --verify FETCH_HEAD 2>/dev/null || true)
+          if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then exit 0; fi
+          c=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Dati al minuto degli indici")
+          git push -f origin "$c:refs/heads/research-m1"
