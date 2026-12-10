@@ -1,10 +1,10 @@
 {
  "balance": 300.3,
- "equity": 300.3,
+ "equity": 300.42,
  "margin_used": 20.19,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-10T17:11:15Z",
+ "last_run": "2026-12-10T17:17:02Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261210T1700",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.0925,
    "margin_eur": 20.19,
    "opened_at": "2026-12-10T17:00:04Z",
-   "last_check": "2026-12-10T17:00:04Z",
-   "last_tick": 1796922004.911213,
+   "last_check": "2026-12-10T17:15:00Z",
+   "last_tick": 1796923019.805,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 0.652915,
-   "unrealized_eur": 0.0,
-   "unrealized_pips": 0.0,
+   "last_price": 0.652655,
+   "unrealized_eur": 0.12,
+   "unrealized_pips": 1.3,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -42,68 +42,70 @@
      15.0
     ]
    ],
-   "strategy": "nunzio"
+   "strategy": "nunzio",
+   "pip_value_now": 0.0926,
+   "exit_cost": 0.06
   }
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.0805,
-   "time": "2026-12-10T17:02:55Z",
+   "price": 1.08008,
+   "time": "2026-12-10T17:16:56Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.295315,
-   "time": "2026-12-10T17:02:55Z",
+   "price": 1.29464,
+   "time": "2026-12-10T17:16:57Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.834155,
-   "time": "2026-12-10T17:02:56Z",
+   "price": 0.83427,
+   "time": "2026-12-10T17:16:57Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.475,
-   "time": "2026-12-10T17:02:56Z",
+   "price": 161.528,
+   "time": "2026-12-10T17:16:57Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86226,
-   "time": "2026-12-10T17:02:56Z",
+   "price": 0.862655,
+   "time": "2026-12-10T17:16:59Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.652915,
-   "time": "2026-12-10T17:02:57Z",
+   "price": 0.652655,
+   "time": "2026-12-10T17:16:59Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.438345,
-   "time": "2026-12-10T17:02:57Z",
+   "price": 1.43902,
+   "time": "2026-12-10T17:17:01Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3737.185,
-   "time": "2026-12-10T17:02:57Z",
+   "price": 3730.63,
+   "time": "2026-12-10T17:17:01Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 44.52805,
-   "time": "2026-12-10T17:02:58Z",
+   "price": 44.46805,
+   "time": "2026-12-10T17:17:00Z",
    "live": true
   },
   "US500": {
-   "price": 7125.15,
-   "time": "2026-12-10T17:02:59Z",
+   "price": 7108.35,
+   "time": "2026-12-10T17:17:00Z",
    "live": true
   },
   "US30": {
-   "price": 49667.6,
-   "time": "2026-12-10T17:02:59Z",
+   "price": 49543.6,
+   "time": "2026-12-10T17:17:00Z",
    "live": true
   },
   "GER40": {
-   "price": 25630.6,
-   "time": "2026-12-10T17:02:59Z",
+   "price": 25568.6,
+   "time": "2026-12-10T17:17:00Z",
    "live": true
   }
  },
@@ -117,11 +119,11 @@
   "USDJPY": "2026-12-10T16:00:00Z",
   "USDCHF": "2026-12-10T16:00:00Z",
   "AUDUSD": "2026-12-10T16:00:00Z",
-  "USDCAD": "2026-12-10T15:00:00Z",
+  "USDCAD": "2026-12-10T16:00:00Z",
   "XAUUSD": "2026-12-10T15:00:00Z",
   "XAGUSD": "2026-12-10T16:00:00Z",
   "US500": "2026-12-10T16:00:00Z",
-  "US30": "2026-12-10T15:00:00Z",
+  "US30": "2026-12-10T16:00:00Z",
   "GER40": "2026-12-10T16:00:00Z"
  },
  "tg_offset": 0,
@@ -129,12 +131,8 @@
  "last_weekly_report": null,
  "last_error_notice": null,
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {
-  "h1-USDCAD": "2026-12-10T17:00:04Z",
-  "h1-XAUUSD": "2026-12-10T17:00:04Z",
-  "h1-US30": "2026-12-10T17:00:04Z"
- },
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +0,00 €.",
+ "fail_since": {},
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +0,12 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
