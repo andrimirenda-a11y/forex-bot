@@ -11,6 +11,10 @@
   /* CFD: nome leggibile, dimensione del "punto" e decimali del prezzo */
   /* strumenti che aprono operazioni vere sul conto (bot/london.py LIVE_PAIRS); gli altri sono solo "di studio" */
   var LIVE_PAIRS = ["US500", "US30", "GER40"];
+  /* Fusione (bot/nunzio.py): anche le valute col metodo di Nunzio vanno sul conto */
+  if (window.APP_CONFIG && window.APP_CONFIG.profile === "fusion") {
+    LIVE_PAIRS = LIVE_PAIRS.concat(["EURUSD", "GBPUSD", "AUDUSD", "USDJPY", "USDCHF"]);
+  }
   var CFD = { XAUUSD: ["Oro", 0.1, 2], XAGUSD: ["Argento", 0.01, 3], US500: ["S&P 500", 1, 1], US30: ["Dow Jones", 1, 1], GER40: ["DAX", 1, 1] };
   var LEVERAGES = [1, 2, 5, 10, 20, 30, 50, 100, 200, 500];
   var MIN_LOT = 0.01;
