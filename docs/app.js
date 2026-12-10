@@ -12,7 +12,7 @@
   var REFRESH_MS = 30000;
   var STALE_MIN = 40;
   var TOKEN_KEY = "fxbot_gh_token";
-  var SAVED_KEY = "fxbot_last_saved";
+  var SAVED_KEY = "fxbot_last_saved" + (CFG.profile === "fusion" ? "_fusion" : "");
   var PAIR_KEY = "fxbot_chart_pair";
   var RANGE_KEY = "fxbot_eq_range";
   var TV_SYMBOLS = { EURUSD: "FX:EURUSD", GBPUSD: "FX:GBPUSD", EURGBP: "FX:EURGBP", USDJPY: "FX:USDJPY", USDCHF: "FX:USDCHF", AUDUSD: "FX:AUDUSD", USDCAD: "FX:USDCAD",
@@ -99,7 +99,7 @@
       if (r.status === 404 || !r.ok) r.done();
       if (r.status === 404) {
         // branch dei dati non ancora creato: ripiego su main
-        if (!branchOverride && CFG.dataBranch && CFG.dataBranch !== (CFG.branch || "main")) return fetchJson(name, CFG.branch || "main");
+        if (!branchOverride && CFG.profile !== "fusion" && CFG.dataBranch && CFG.dataBranch !== (CFG.branch || "main")) return fetchJson(name, CFG.branch || "main");
         return { name: name, value: null, err: "missing" };
       }
       if (!r.ok) return { name: name, value: null, err: "network" };
@@ -1307,6 +1307,11 @@
 
   /* ================= avvio ================= */
   function init() {
+    if (CFG.profile === "fusion") {     // secondo bot: titolo diverso e pulsante per tornare al bot base
+      document.title = "Fusione · Forex Bot";
+      var bn = $("brandName"); if (bn) bn.textContent = "🧬 Fusione";
+      var sw = $("profileSwitch"); if (sw) { sw.textContent = "Bot base"; sw.href = "./"; }
+    }
     if (DEMO) $("demoPill").hidden = false;
     if (!DEMO && (!CFG.owner || !CFG.repo)) {
       var b = $("globalBanner");
