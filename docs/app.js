@@ -453,7 +453,9 @@
     var open = arr(st.open_positions).map(withLive);
     html += '<div class="card"><h3 class="card-title">Operazioni aperte' + (open.length ? " (" + open.length + ")" : "") + "</h3>";
     if (!open.length) {
-      html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : " Il bot entra solo ogni mattina tra le 9 e le 14 (ora italiana), su S&P 500, Dow Jones e DAX.") + "</div>";
+      html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : CFG.profile === "fusion"
+        ? " Sugli indici entra ogni mattina tra le 9 e le 14 (ora italiana); sulle valute col metodo di Nunzio a ogni ora."
+        : " Il bot entra solo ogni mattina tra le 9 e le 14 (ora italiana), su S&P 500, Dow Jones e DAX.") + "</div>";
     } else {
       html += open.map(function (p) {
         var eur = n(p.unrealized_eur);
