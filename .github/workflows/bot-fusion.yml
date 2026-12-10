@@ -1,0 +1,75 @@
+name: Bot Fusione
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # come il bot base, sfasato di 7 minuti
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write      # per prenotare da solo il giro successivo
+
+concurrency:
+  group: forex-bot-fusion
+  cancel-in-progress: false
+
+env:
+  BOT_PROFILE: fusion          # secondo bot «🧬 Fusione»: vedi bot/profile.py
+  DATA_BRANCH: data-fusion     # conto finto tutto suo, separato dal bot base
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # file storici Dukascopy già scaricati (non cambiano più): si tengono tra un giro e l'altro
+      - uses: actions/cache@v4
+        with:
+          path: .cache/duka
+          key: duka-${{ github.run_id }}
+          restore-keys: duka-
+
+      - name: Identità git e dati aggiornati (branch data)
+        run: |
+          git config user.name "forex-bot"
+          git config user.email "forex-bot@users.noreply.github.com"
+          git fetch -q origin +refs/heads/data:refs/remotes/origin/data || true
+          # la Fusione scrive solo a Drew: prendo la sua chat dal bot base (nessun segreto nuovo)
+          echo "TELEGRAM_CHAT_ID=$(git show origin/data:data/state.json | python -c 'import json,sys; print(json.load(sys.stdin).get("tg_chat_id") or "")')" >> "$GITHUB_ENV"
+          python -m bot.datasync pull
+
+      - name: Calibrazione (solo se manca, max una volta ogni 3 ore)
+        continue-on-error: true
+        timeout-minutes: 12
+        run: python -m bot.calibrate --if-missing
+
+      - name: Giro del bot (controllo del mercato ogni minuto per ~50 minuti)
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          LISTEN_MINUTES: "50"
+          CYCLE_SECONDS: "60"          # analisi completa del mercato
+          FAST_SECONDS: "5"            # controllo operazioni aperte con il prezzo in tempo reale
+          PUSH_DURING_RUN: "1"
+        run: python -m bot.main
+
+      - name: Salva i dati
+        if: always()
+        run: python -m bot.datasync push
+
+      # GitHub fa partire i giri programmati con molto ritardo: il bot prenota da solo il giro successivo,
+      # che parte appena finisce questo (il cron resta come riserva).
+      - name: Prenota il prossimo giro
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run bot-fusion.yml --ref main || echo "prenotazione non riuscita, ci pensa il cron"
