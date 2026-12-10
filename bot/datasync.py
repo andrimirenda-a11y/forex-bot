@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BRANCH = os.environ.get("DATA_BRANCH", "data")
 SETTINGS = "data/settings.json"
 MARK = ROOT / ".git" / "forexbot-settings-sync"
+NOPUSH = ROOT / ".git" / "forexbot-nopush"     # scritto da pull() quando i dati non sono affidabili
 
 
 def _git(*args, check=True, env=None, input_=None) -> str:
@@ -51,9 +52,43 @@ def _local_settings() -> str | None:
     return p.read_text() if p.exists() else None
 
 
+FRESH = ["state.json", "history.json", "signals.json", "equity.json", "log.json", "lessons.json", "study.json"]
+
+
+def _fresh_fusion() -> None:
+    """Primo giro della Fusione: conto nuovo da 300 € con le stesse impostazioni del bot base
+    (prese dal branch `data`), nessuna operazione o storia ereditata."""
+    import json
+    subprocess.run(["git", "fetch", "-q", "origin", "+refs/heads/data:refs/remotes/origin/data"],
+                   cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run(["git", "show", "origin/data:data/settings.json"], cwd=ROOT, capture_output=True, text=True)
+    try:
+        settings = json.loads(r.stdout) if r.returncode == 0 else json.loads((ROOT / SETTINGS).read_text())
+    except Exception:  # noqa: BLE001
+        settings = {}
+    settings.update({"capitale_iniziale": 300, "reset_conto": False})
+    (ROOT / SETTINGS).write_text(json.dumps(settings, ensure_ascii=False, indent=1))
+    for f in FRESH:
+        (ROOT / "data" / f).unlink(missing_ok=True)
+    for f in ("calibration.json", "backtest.json"):     # calibrazione più recente, quella del bot base
+        r = subprocess.run(["git", "show", f"origin/data:data/{f}"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            (ROOT / "data" / f).write_text(r.stdout)
+    print("datasync: Fusione, conto nuovo da 300 €")
+
+
 def pull() -> None:
     if not _fetch():
         print("datasync: branch dati non ancora creato, uso data/ di main")
+        from . import profile
+        missing = subprocess.run(["git", "ls-remote", "--exit-code", "origin", f"refs/heads/{BRANCH}"],
+                                 cwd=ROOT, capture_output=True, text=True).returncode == 2
+        if profile.FUSION and missing:       # solo se il branch non c'è davvero (non per un errore di rete)
+            _fresh_fusion()
+        elif profile.FUSION:
+            # dati della Fusione non raggiungibili: meglio saltare il giro che ripartire dai dati vecchi di main
+            NOPUSH.write_text("1")
+            raise SystemExit("datasync: dati della Fusione non raggiungibili, giro saltato")
         MARK.write_text(_h(_local_settings()))
         return
     main_cal = (ROOT / "data/calibration.json").read_text() if (ROOT / "data/calibration.json").exists() else None
@@ -75,6 +110,9 @@ def pull() -> None:
 def push(message: str | None = None, tries: int = 5) -> bool:
     """Pubblica data/. Restituisce True se nel frattempo l'app aveva cambiato le impostazioni
     (in quel caso data/settings.json locale viene aggiornato con la versione dell'app)."""
+    if NOPUSH.exists():
+        print("datasync: dati non affidabili in questo giro, non pubblico")
+        return False
     message = message or f"Dati bot {time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime())}"
     settings_from_app = False
     for attempt in range(tries):
