@@ -1159,6 +1159,11 @@ class Bot:
         if not active:
             return "Acceso, ma non fa trading: nessuna strategia ha ancora superato l'esame sui dati passati."
         names = ', '.join(label(a) for a in active)
+        if profile.FUSION:
+            fx = ', '.join(label(a) for a in active if a in nunzio.PAIRS_NZ)
+            idx = ', '.join(label(a) for a in active if a in london.LIVE_PAIRS)
+            return (f"Fusione con soldi finti: sugli indici ({idx}) le nostre regole, ogni mattina tra le 9 e le 14 "
+                    f"italiane; sulle valute ({fx}) il metodo di Nunzio, a ogni ora con le borse aperte.")
         if all(self.strategy_for(a) == "prova" for a in active):
             return (f"Sta provando la strategia «{london.NAME}» con soldi finti su {names}. "
                     "Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra).")
