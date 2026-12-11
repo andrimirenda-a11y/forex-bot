@@ -17,7 +17,7 @@ from datetime import timedelta
 
 import pandas as pd
 
-from . import adapt, broker, data, evaluate, friends, learn, london, nunzio, profile, strategy, telegram
+from . import adapt, broker, data, evaluate, friends, learn, livelli, london, nunzio, profile, strategy, telegram
 from .config import (
     BACKTEST_FILE, CALIBRATION_FILE, DAILY_LOSS_LIMIT_PCT, DEFAULT_PARAMS, DEFAULT_SETTINGS,
     EQUITY_FILE, EUR_CROSSES, HISTORY_FILE, LESSONS_FILE, LOG_FILE, STUDY_FILE, MAX_OPEN_POSITIONS, MAX_PER_CURRENCY,
@@ -340,7 +340,7 @@ class Bot:
         for pos in self.study["open_positions"]:
             pos.pop("events", None)
 
-    def open_study(self, pair, side, entry, sl, tp, row, params, why, ctx=None, lesson=None):
+    def open_study(self, pair, side, entry, sl, tp, row, params, why, ctx=None, lesson=None, strategy=None):
         """Segnale valido che il conto non permette: lo seguo lo stesso 'sulla carta' per giudicare la strategia."""
         if any(p["pair"] == pair for p in self.study["open_positions"] + self.state["open_positions"]):
             return
@@ -365,15 +365,19 @@ class Bot:
         pos = broker.open_position(self.study, pair, side, entry, sl, tp, sizing, row["score"], why, self.now, params)
         pos["studio"] = True
         pos["ctx"] = ctx
+        if strategy:
+            pos["strategy"] = strategy
         if lesson:
             pos["lesson"] = f"{lesson['key']}={lesson['value']}"
         if "exit_at" in row and pd.notna(row["exit_at"]):
             pos["exit_at"] = iso(row["exit_at"])
         self.log(f"Studio {pair} {side}: seguito sulla carta ({why})")
         if self.settings.get("notifiche_apertura", True):
-            self.tell(f"📝 <b>Operazione di studio – {label(pair)}</b> ({'compra' if side == 'BUY' else 'vendi'})\n"
+            self.tell(f"📝 <b>Operazione di studio – {label(pair)}</b> ({'compra' if side == 'BUY' else 'vendi'})"
+                      + ("  📐 <i>Livello giornaliero</i>" if strategy == "livelli" else "") + "\n"
                       f"Segnale valido, ma non la apro sul conto: {why}\n"
                       "La seguo lo stesso sulla carta, così il test della strategia resta completo.")
+        return pos
 
     def manage_positions(self):
         # (lo "scudo notizie", stop a pareggio prima delle notizie, è stato tolto il 7/12/2026: su 8 anni costava
@@ -499,11 +503,12 @@ class Bot:
         fut = [e for e in events if e["currency"] in (info["base"], info["quote"]) and e["time"] > pd.Timestamp(self.now)]
         return min(fut, key=lambda e: e["time"]) if fut else None
 
-    def record_signal(self, pair, side, row, status, note=None):
+    def record_signal(self, pair, side, row, status, note=None, strategy=None):
         self.signals.append({
             "time": iso(self.now), "pair": pair, "side": side, "entry": round(float(row["entry"]), 6),
             "sl": round(float(row["sl"]), 6), "tp": round(float(row["tp"]), 6), "score": int(row["score"]),
             "status": status, "note": note,
+            **({"strategy": strategy} if strategy == "livelli" else {}),
         })
         self.signals = self.signals[-500:]
 
@@ -589,97 +594,118 @@ class Bot:
             if profile.FUSION and pair in nunzio.PAIRS_NZ:     # Fusione: sulle valute il metodo di Nunzio
                 mode, mod, params = "nunzio", nunzio, {**nunzio.PARAMS, "pair": pair}
             built = mod.build(h1, params)
+            cands = []
             row = built.iloc[-1]
-            if row["signal"] == 0:
-                continue
-            side = "BUY" if row["signal"] == 1 else "SELL"
-            # filtri
-            note = None
-            study_ok = False
-            if not can_trade:
-                note = self.state.get("halt_reason") or "bot in pausa"
-                study_ok = True      # il conto è fermo per sicurezza, ma la strategia va comunque misurata
-            elif self.settings.get("pausa"):
-                note = "bot in pausa dalle impostazioni"
-            elif mode == "prova" and pair not in london.LIVE_PAIRS:
-                note = "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta"
-                study_ok = True
-            elif mode == "prova" and bool(row.get("exhausted", False)):
-                note = ("notte molto agitata con un trend già fortissimo: su 8 anni queste rotture vanno quasi sempre "
-                        "male (spinta esaurita), la seguo solo sulla carta")
-                study_ok = True
-            elif mode == "nunzio" and any(p.get("strategy") == "nunzio" for p in self.state["open_positions"]):
-                note = "regola di Nunzio: una sola operazione sulle valute alla volta"
-            elif mode == "nunzio" and self.nunzio_loss_today() >= nunzio.DAILY_LOSS_PCT:
-                note = f"regola di Nunzio: oggi le valute hanno già perso il {nunzio.DAILY_LOSS_PCT:g}% del conto, riprendo domani"
-            elif any(p["pair"] == pair for p in self.state["open_positions"]):
-                note = "posizione già aperta su questa coppia"
-            elif len(self.state["open_positions"]) >= MAX_OPEN_POSITIONS:
-                note = f"già {MAX_OPEN_POSITIONS} posizioni aperte"
-                study_ok = True
+            if row["signal"] != 0:
+                cands.append((mode, mod, params, row))
+            # V4 (bot/livelli.py): aggiunta al London sugli indici, valutata a ogni chiusura oraria (finestre 07-10 e
+            # 13-15 di Londra, le decide build). Se nella stessa candela segnalano entrambe, prima il London.
+            if mode == "prova" and pair in livelli.PAIRS and pair in london.LIVE_PAIRS:
+                try:
+                    lrow = livelli.build(h1, params).iloc[-1]
+                    if lrow["signal"] != 0:
+                        cands.append(("livelli", livelli, params, lrow))
+                except Exception as e:  # noqa: BLE001  (un errore di V4 non deve fermare il London)
+                    traceback.print_exc()
+                    self.log(f"{pair}: livelli giornalieri non calcolabili ({e})", "warn")
+            for c_mode, c_mod, c_params, c_row in cands:
+                self.act_on_signal(pair, c_mode, c_mod, c_params, c_row, events, can_trade)
+
+    def act_on_signal(self, pair, mode, mod, params, row, events, can_trade):
+        """Filtri, dimensione e apertura (o scarto / operazione di studio) di un segnale della candela appena chiusa."""
+        side = "BUY" if row["signal"] == 1 else "SELL"
+        # filtri
+        note = None
+        study_ok = False
+        if not can_trade:
+            note = self.state.get("halt_reason") or "bot in pausa"
+            study_ok = True      # il conto è fermo per sicurezza, ma la strategia va comunque misurata
+        elif self.settings.get("pausa"):
+            note = "bot in pausa dalle impostazioni"
+        elif mode == "prova" and pair not in london.LIVE_PAIRS:
+            note = "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta"
+            study_ok = True
+        elif mode == "prova" and bool(row.get("exhausted", False)):
+            note = ("notte molto agitata con un trend già fortissimo: su 8 anni queste rotture vanno quasi sempre "
+                    "male (spinta esaurita), la seguo solo sulla carta")
+            study_ok = True
+        elif mode == "nunzio" and any(p.get("strategy") == "nunzio" for p in self.state["open_positions"]):
+            note = "regola di Nunzio: una sola operazione sulle valute alla volta"
+        elif mode == "nunzio" and self.nunzio_loss_today() >= nunzio.DAILY_LOSS_PCT:
+            note = f"regola di Nunzio: oggi le valute hanno già perso il {nunzio.DAILY_LOSS_PCT:g}% del conto, riprendo domani"
+        elif any(p["pair"] == pair for p in self.state["open_positions"]):
+            note = "posizione già aperta su questa coppia"
+        elif len(self.state["open_positions"]) >= MAX_OPEN_POSITIONS:
+            note = f"già {MAX_OPEN_POSITIONS} posizioni aperte"
+            study_ok = True
+        else:
+            nb = self.news_block(pair, events)
+            if nb:
+                note = nb
             else:
-                nb = self.news_block(pair, events)
-                if nb:
-                    note = nb
-                else:
-                    ok_exp, why_exp = self.exposure_ok(pair, side)
-                    if not ok_exp:
-                        note = why_exp
-                        study_ok = True
-            # il prezzo attuale non deve essere già scappato
-            live = self.state["last_prices"].get(pair, {}).get("price")
-            entry = float(row["entry"])
-            sl, tp = float(row["sl"]), float(row["tp"])
-            if note is None and live:
-                risk = abs(entry - sl)
-                moved = (live - entry) if side == "BUY" else (entry - live)
-                if moved > 0.3 * risk:
-                    note = "il prezzo si è già mosso troppo dall'ingresso"
-                elif (side == "BUY" and live <= sl) or (side == "SELL" and live >= sl):
-                    note = "il prezzo è già oltre lo stop"
-                else:
-                    # ricalcolo su prezzo attuale mantenendo stop e target del segnale
-                    entry = live
-            ctx = learn.context(row, pair, self.now) if mode == "prova" else None
-            lesson = learn.blocked_by(ctx, self.lessons) if ctx and note is None else None
-            if lesson:
-                note = f"lezione imparata: {lesson['desc']}"
-                study_ok = True
-            if note is None:
-                eq = broker.equity(self.state)
-                free = eq - broker.margin_used(self.state)
-                mult = float(row["risk_mult"]) if mode == "prova" and "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
-                if mode == "nunzio":
-                    mult = nunzio.RISK_MULT       # valute: metà del rischio degli indici (vedi bot/nunzio.py)
-                if mode == "prova":
-                    mult *= self.fiducia().get(pair, {}).get("mult", 1.0)
-                    k = self.same_way_today(side) + 1
-                    if k > 1:    # indici che vanno nella stessa direzione lo stesso giorno: il rischio si somma
-                        mult /= k ** 0.5
-                sz_set = dict(self.settings, rischio_pct=self.settings["rischio_pct"] * mult)
-                sizing = size_position(pair, entry, sl, eq, free, sz_set, self.rates)
-                sizing["risk_mult"] = mult
-                if sizing.get("skip"):
-                    note = sizing["skip"]
+                ok_exp, why_exp = self.exposure_ok(pair, side)
+                if not ok_exp:
+                    note = why_exp
                     study_ok = True
-            if note:
-                self.record_signal(pair, side, row, "scartato", note)
-                self.log(f"Segnale {pair} {side} scartato: {note}")
-                if study_ok:
-                    self.open_study(pair, side, entry, sl, tp, row, params, note, ctx, lesson)
-                continue
-            reason = mod.describe(row, 1 if side == "BUY" else -1)
-            pos = broker.open_position(self.state, pair, side, entry, sl, tp, sizing, row["score"], reason, self.now, params)
-            if mode == "prova":
-                pos["strategy"] = "prova"
-                pos["exit_at"] = iso(row["exit_at"])
-                pos["ctx"] = ctx
-            elif mode == "nunzio":
-                pos["strategy"] = "nunzio"
-            self.record_signal(pair, side, row, "aperto")
-            self.log(f"Aperto {pair} {side} {pos['lots']:.2f} lotti a {px(pair, pos['entry'])}", "trade")
-            if self.settings.get("notifiche_apertura", True):
-                self.tell(self.open_message(pos, sizing, params, self.next_news(pair, events)), public=True)
+        # il prezzo attuale non deve essere già scappato
+        live = self.state["last_prices"].get(pair, {}).get("price")
+        entry = float(row["entry"])
+        sl, tp = float(row["sl"]), float(row["tp"])
+        if note is None and live:
+            risk = abs(entry - sl)
+            moved = (live - entry) if side == "BUY" else (entry - live)
+            if moved > 0.3 * risk:
+                note = "il prezzo si è già mosso troppo dall'ingresso"
+            elif (side == "BUY" and live <= sl) or (side == "SELL" and live >= sl):
+                note = "il prezzo è già oltre lo stop"
+            else:
+                # ricalcolo su prezzo attuale mantenendo stop e target del segnale
+                entry = live
+        ctx = learn.context(row, pair, self.now) if mode == "prova" else None
+        lesson = learn.blocked_by(ctx, self.lessons) if ctx and note is None else None
+        if lesson:
+            note = f"lezione imparata: {lesson['desc']}"
+            study_ok = True
+        if note is None:
+            eq = broker.equity(self.state)
+            free = eq - broker.margin_used(self.state)
+            mult = float(row["risk_mult"]) if mode == "prova" and "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
+            if mode == "nunzio":
+                mult = nunzio.RISK_MULT       # valute: metà del rischio degli indici (vedi bot/nunzio.py)
+            if mode in ("prova", "livelli"):
+                # fiducia (fissa a 1 sugli indici) e divisione 1/radice(k): London e V4 contano insieme
+                mult *= self.fiducia().get(pair, {}).get("mult", 1.0)
+                k = self.same_way_today(side) + 1
+                if k > 1:    # indici che vanno nella stessa direzione lo stesso giorno: il rischio si somma
+                    mult /= k ** 0.5
+            sz_set = dict(self.settings, rischio_pct=self.settings["rischio_pct"] * mult)
+            sizing = size_position(pair, entry, sl, eq, free, sz_set, self.rates)
+            sizing["risk_mult"] = mult
+            if sizing.get("skip"):
+                note = sizing["skip"]
+                study_ok = True
+        if note:
+            self.record_signal(pair, side, row, "scartato", note, strategy=mode)
+            self.log(f"Segnale {pair} {side} scartato: {note}")
+            if study_ok:
+                self.open_study(pair, side, entry, sl, tp, row, params, note, ctx, lesson,
+                                strategy="livelli" if mode == "livelli" else None)
+            return
+        reason = mod.describe(row, 1 if side == "BUY" else -1)
+        pos = broker.open_position(self.state, pair, side, entry, sl, tp, sizing, row["score"], reason, self.now, params)
+        if mode == "prova":
+            pos["strategy"] = "prova"
+            pos["exit_at"] = iso(row["exit_at"])
+            pos["ctx"] = ctx
+        elif mode == "livelli":
+            pos["strategy"] = "livelli"           # V4: operazione vera (non di studio), seguita a parte dal London
+            pos["exit_at"] = iso(row["exit_at"])
+        elif mode == "nunzio":
+            pos["strategy"] = "nunzio"
+        self.record_signal(pair, side, row, "aperto", strategy=mode)
+        self.log(f"Aperto {pair} {side} {pos['lots']:.2f} lotti a {px(pair, pos['entry'])}", "trade")
+        if self.settings.get("notifiche_apertura", True):
+            self.tell(self.open_message(pos, sizing, params, self.next_news(pair, events)), public=True)
 
     def nunzio_loss_today(self) -> float:
         """Perdite di oggi (giorno di Londra) delle operazioni col metodo di Nunzio, in % del conto."""
@@ -728,9 +754,11 @@ class Bot:
         sl_pips = abs(pos["entry"] - pos["sl"]) / PAIRS[pair]["pip"]
         gain = tp_pips * pos["pip_value_eur"]
         eq = broker.equity(self.state)
-        test = pos.get("strategy") == "prova"
+        lv = pos.get("strategy") == "livelli"
+        test = pos.get("strategy") == "prova" or lv
         head = (f"{'🟢 COMPRA' if buy else '🔴 VENDI'} <b>{label(pair)}</b>"
-                + ("  🧪 <i>strategia in prova</i>" if test else f"  (affidabilità {pos['score']}/100)"))
+                + ("  📐 <i>Livello giornaliero</i> (in prova)" if lv else
+                   "  🧪 <i>strategia in prova</i>" if test else f"  (affidabilità {pos['score']}/100)"))
         lines = [
             head,
             "",
@@ -765,7 +793,7 @@ class Bot:
             if fd and fd.get("livello") != "fissa":
                 lines.append(f"🧠 Fiducia su {label(pair)}: <b>{fd['livello']}</b> (rischio ×{fd['mult']:.2f}) — "
                              f"si aggiorna da sola con i risultati delle ultime {fd['n']} operazioni")
-            pr = entry_probs(pos)
+            pr = entry_probs(pos) if not lv else None      # le probabilità salvate sono del London
             if pr:
                 lines.append(f"📊 Probabilità (storico 2 anni): finisce in guadagno {pr['win'] * 100:.0f}% · "
                              f"arriva a bloccare il guadagno {pr['lock'] * 100:.0f}% · "
@@ -1009,7 +1037,8 @@ class Bot:
         out = []
         for p in ps:
             out.append(
-                f"<b>{p['pair']}</b> {p['side']} {p['lots']:.2f} lotti\n"
+                f"<b>{p['pair']}</b> {p['side']} {p['lots']:.2f} lotti"
+                + ("  📐 livello giornaliero" if p.get("strategy") == "livelli" else "") + "\n"
                 f"Ingresso {px(p['pair'], p['entry'])} · SL {px(p['pair'], p['sl'])} · TP {px(p['pair'], p['tp'])}\n"
                 f"Ora {px(p['pair'], p['last_price'])}: {signed_eur(p['unrealized_eur'])} ({p['unrealized_pips']:+.1f} {unit(p['pair'])})"
                 + (f"\n⏰ Chiusura automatica alle {rome(p['exit_at'])}" if p.get("exit_at") else "")
@@ -1164,10 +1193,12 @@ class Bot:
             fx = ', '.join(label(a) for a in active if a in nunzio.PAIRS_NZ)
             idx = ', '.join(label(a) for a in active if a in london.LIVE_PAIRS)
             return (f"Fusione con soldi finti: sugli indici ({idx}) le nostre regole, ogni mattina tra le 9 e le 14 "
-                    f"italiane; sulle valute ({fx}) il metodo di Nunzio, a ogni ora con le borse aperte.")
+                    f"italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute "
+                    f"({fx}) il metodo di Nunzio, a ogni ora con le borse aperte.")
         if all(self.strategy_for(a) == "prova" for a in active):
             return (f"Sta provando la strategia «{london.NAME}» con soldi finti su {names}. "
-                    "Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra).")
+                    "Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra); sugli indici anche le "
+                    "rotture di livelli giornalieri, la mattina e il pomeriggio fino alle 17.")
         return f"Sta osservando {names}: entra solo quando trova un'occasione valida."
 
     def maybe_daily(self):
