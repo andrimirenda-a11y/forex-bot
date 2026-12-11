@@ -551,5 +551,30 @@
   },
   "strategy": "prova",
   "diario": "🔎 <b>Cosa è andato storto</b>: lo stop è arrivato dopo 3.3 ore; era venerdì. Lo segno: se succede spesso, cambio le regole."
+ },
+ {
+  "id": "GER40-20261211T0800",
+  "pair": "GER40",
+  "side": "SELL",
+  "entry": 25136.75,
+  "exit": 25260.75,
+  "sl_initial": 25360.188,
+  "tp": 21134.988,
+  "lots": 0.01,
+  "opened_at": "2026-12-11T08:00:29Z",
+  "closed_at": "2026-12-11T20:00:00Z",
+  "result": "TEMPO",
+  "pnl_eur": -1.24,
+  "pnl_pips": -124.0,
+  "r_multiple": -0.55,
+  "score": 50,
+  "ctx": {
+   "pair": "GER40",
+   "weekday": 4,
+   "hour": 8,
+   "width": 0.376,
+   "strength": 0.848
+  },
+  "strategy": "prova"
  }
 ]
