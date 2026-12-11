@@ -1,10 +1,10 @@
 {
  "balance": 294.07,
- "equity": 289.9,
+ "equity": 289.75,
  "margin_used": 57.84,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-11T10:55:36Z",
+ "last_run": "2026-12-11T10:57:06Z",
  "open_positions": [
   {
    "id": "US30-20261211T0802",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.0185,
    "margin_eur": 45.27,
    "opened_at": "2026-12-11T08:02:44Z",
-   "last_check": "2026-12-11T10:45:11Z",
-   "last_tick": 1796986536.547369,
+   "last_check": "2026-12-11T10:45:03Z",
+   "last_tick": 1796986626.293564,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 49156.6,
-   "unrealized_eur": -4.24,
-   "unrealized_pips": -229.5,
+   "last_price": 49162.6,
+   "unrealized_eur": -4.35,
+   "unrealized_pips": -235.5,
    "lots_initial": 0.02,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -63,15 +63,15 @@
    "pip_value_eur": 0.01,
    "margin_eur": 12.57,
    "opened_at": "2026-12-11T08:02:44Z",
-   "last_check": "2026-12-11T10:45:11Z",
-   "last_tick": 1796986536.474117,
+   "last_check": "2026-12-11T10:45:03Z",
+   "last_tick": 1796986626.184466,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 25125.5,
-   "unrealized_eur": 0.07,
-   "unrealized_pips": 7.5,
+   "last_price": 25130.0,
+   "unrealized_eur": 0.03,
+   "unrealized_pips": 3.0,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -95,63 +95,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.083385,
-   "time": "2026-12-11T10:54:39Z",
+   "price": 1.083355,
+   "time": "2026-12-11T10:56:50Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.29575,
-   "time": "2026-12-11T10:54:39Z",
+   "price": 1.295935,
+   "time": "2026-12-11T10:56:50Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836105,
-   "time": "2026-12-11T10:54:39Z",
+   "price": 0.835955,
+   "time": "2026-12-11T10:56:51Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.2325,
-   "time": "2026-12-11T10:54:40Z",
+   "price": 161.217,
+   "time": "2026-12-11T10:56:50Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.856845,
-   "time": "2026-12-11T10:54:41Z",
+   "price": 0.856695,
+   "time": "2026-12-11T10:56:52Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.653645,
-   "time": "2026-12-11T10:54:40Z",
+   "price": 0.653755,
+   "time": "2026-12-11T10:56:51Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.433995,
-   "time": "2026-12-11T10:54:40Z",
+   "price": 1.433905,
+   "time": "2026-12-11T10:56:51Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3730.07,
-   "time": "2026-12-11T10:54:42Z",
+   "price": 3730.05,
+   "time": "2026-12-11T10:56:53Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 44.12155,
-   "time": "2026-12-11T10:54:42Z",
+   "price": 44.11055,
+   "time": "2026-12-11T10:56:54Z",
    "live": true
   },
   "US500": {
-   "price": 7048.25,
-   "time": "2026-12-11T10:54:43Z",
+   "price": 7047.65,
+   "time": "2026-12-11T10:56:54Z",
    "live": true
   },
   "US30": {
-   "price": 49156.6,
-   "time": "2026-12-11T10:55:36Z",
+   "price": 49162.6,
+   "time": "2026-12-11T10:57:06Z",
    "live": true
   },
   "GER40": {
-   "price": 25125.5,
-   "time": "2026-12-11T10:55:36Z",
+   "price": 25130.0,
+   "time": "2026-12-11T10:57:06Z",
    "live": true
   }
  },
@@ -178,7 +178,7 @@
  "last_error_notice": null,
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 2 operazioni aperte (Dow Jones, DAX): in questo momento -4,17 €.",
+ "status_line": "Ha 2 operazioni aperte (Dow Jones, DAX): in questo momento -4,32 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
