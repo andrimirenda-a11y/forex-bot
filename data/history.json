@@ -34,5 +34,31 @@
   "r_multiple": 0.56,
   "score": 50,
   "strategy": "nunzio"
+ },
+ {
+  "id": "US500-20261211T0802",
+  "pair": "US500",
+  "side": "SELL",
+  "entry": 6998.95,
+  "exit": 7044.25,
+  "sl_initial": 7043.486,
+  "tp": 6224.423,
+  "lots": 0.18,
+  "opened_at": "2026-12-11T08:02:44Z",
+  "closed_at": "2026-12-11T10:21:10Z",
+  "result": "SL",
+  "pnl_eur": -7.52,
+  "pnl_pips": -45.3,
+  "r_multiple": -1.02,
+  "score": 50,
+  "ctx": {
+   "pair": "US500",
+   "weekday": 4,
+   "hour": 8,
+   "width": 0.23,
+   "strength": 1.771
+  },
+  "strategy": "prova",
+  "diario": "🔎 <b>Cosa è andato storto</b>: lo stop è arrivato dopo 2.3 ore; era venerdì. Lo segno: se succede spesso, cambio le regole."
  }
 ]
