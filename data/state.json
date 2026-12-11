@@ -1,70 +1,200 @@
 {
  "balance": 301.59,
- "equity": 301.59,
- "margin_used": 0,
+ "equity": 301.65,
+ "margin_used": 116.12,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-11T08:01:44Z",
- "open_positions": [],
+ "last_run": "2026-12-11T08:03:45Z",
+ "open_positions": [
+  {
+   "id": "US500-20261211T0802",
+   "pair": "US500",
+   "side": "SELL",
+   "entry": 6998.95,
+   "signal_price": 6999.25,
+   "sl": 7043.486,
+   "tp": 6224.423,
+   "sl_initial": 7043.486,
+   "lots": 0.18,
+   "risk_eur": 7.37,
+   "pip_value_eur": 0.1665,
+   "margin_eur": 58.28,
+   "opened_at": "2026-12-11T08:02:44Z",
+   "last_check": "2026-12-11T08:00:07Z",
+   "last_tick": 1796976225.124453,
+   "score": 50,
+   "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 6999.45,
+   "unrealized_eur": -0.13,
+   "unrealized_pips": -0.8,
+   "lots_initial": 0.18,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "strategy": "prova",
+   "exit_at": "2026-12-11T20:00:00Z",
+   "ctx": {
+    "pair": "US500",
+    "weekday": 4,
+    "hour": 8,
+    "width": 0.23,
+    "strength": 1.771
+   },
+   "best_price": 6999.1,
+   "pip_value_now": 0.1665,
+   "exit_cost": 0.05
+  },
+  {
+   "id": "US30-20261211T0802",
+   "pair": "US30",
+   "side": "SELL",
+   "entry": 48928.6,
+   "signal_price": 48930.1,
+   "sl": 49174.387,
+   "tp": 44260.387,
+   "sl_initial": 49174.387,
+   "lots": 0.02,
+   "risk_eur": 4.52,
+   "pip_value_eur": 0.0185,
+   "margin_eur": 45.27,
+   "opened_at": "2026-12-11T08:02:44Z",
+   "last_check": "2026-12-11T08:00:07Z",
+   "last_tick": 1796976225.212718,
+   "score": 50,
+   "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 48931.6,
+   "unrealized_eur": -0.08,
+   "unrealized_pips": -4.5,
+   "lots_initial": 0.02,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "strategy": "prova",
+   "exit_at": "2026-12-11T20:00:00Z",
+   "ctx": {
+    "pair": "US30",
+    "weekday": 4,
+    "hour": 8,
+    "width": 0.276,
+    "strength": 1.717
+   },
+   "best_price": 48930.1,
+   "pip_value_now": 0.0185,
+   "exit_cost": 0.03
+  },
+  {
+   "id": "GER40-20261211T0802",
+   "pair": "GER40",
+   "side": "SELL",
+   "entry": 25133.75,
+   "signal_price": 25134.5,
+   "sl": 25360.188,
+   "tp": 21134.988,
+   "sl_initial": 25360.188,
+   "lots": 0.01,
+   "risk_eur": 2.26,
+   "pip_value_eur": 0.01,
+   "margin_eur": 12.57,
+   "opened_at": "2026-12-11T08:02:44Z",
+   "last_check": "2026-12-11T08:00:07Z",
+   "last_tick": 1796976224.891999,
+   "score": 50,
+   "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 25106.0,
+   "unrealized_eur": 0.27,
+   "unrealized_pips": 27.0,
+   "lots_initial": 0.01,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "strategy": "prova",
+   "exit_at": "2026-12-11T20:00:00Z",
+   "ctx": {
+    "pair": "GER40",
+    "weekday": 4,
+    "hour": 8,
+    "width": 0.376,
+    "strength": 0.848
+   },
+   "best_price": 25106.0,
+   "pip_value_now": 0.01,
+   "exit_cost": 0.01
+  }
+ ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.08105,
-   "time": "2026-12-11T08:01:40Z",
+   "price": 1.08095,
+   "time": "2026-12-11T08:03:06Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.29459,
-   "time": "2026-12-11T08:01:40Z",
+   "price": 1.29437,
+   "time": "2026-12-11T08:03:06Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.83505,
-   "time": "2026-12-11T08:01:40Z",
+   "price": 0.83513,
+   "time": "2026-12-11T08:03:07Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.211,
-   "time": "2026-12-11T08:01:41Z",
+   "price": 161.2,
+   "time": "2026-12-11T08:03:07Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86021,
-   "time": "2026-12-11T08:01:41Z",
+   "price": 0.86003,
+   "time": "2026-12-11T08:03:07Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.651475,
-   "time": "2026-12-11T08:01:42Z",
+   "price": 0.65158,
+   "time": "2026-12-11T08:03:07Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.436715,
-   "time": "2026-12-11T08:01:42Z",
+   "price": 1.4371,
+   "time": "2026-12-11T08:03:08Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3708.075,
-   "time": "2026-12-11T08:01:42Z",
+   "price": 3705.66,
+   "time": "2026-12-11T08:03:08Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 43.5563,
-   "time": "2026-12-11T08:01:43Z",
+   "price": 43.44355,
+   "time": "2026-12-11T08:03:09Z",
    "live": true
   },
   "US500": {
-   "price": 6999.25,
-   "time": "2026-12-11T08:01:43Z",
+   "price": 6999.45,
+   "time": "2026-12-11T08:03:45Z",
    "live": true
   },
   "US30": {
-   "price": 48916.6,
-   "time": "2026-12-11T08:01:43Z",
+   "price": 48931.6,
+   "time": "2026-12-11T08:03:45Z",
    "live": true
   },
   "GER40": {
-   "price": 25130.5,
-   "time": "2026-12-11T08:01:43Z",
+   "price": 25106.0,
+   "time": "2026-12-11T08:03:44Z",
    "live": true
   }
  },
@@ -79,11 +209,11 @@
   "USDCHF": "2026-12-11T07:00:00Z",
   "AUDUSD": "2026-12-11T07:00:00Z",
   "USDCAD": "2026-12-11T07:00:00Z",
-  "XAUUSD": "2026-12-11T06:00:00Z",
-  "XAGUSD": "2026-12-11T06:00:00Z",
-  "US500": "2026-12-11T06:00:00Z",
-  "US30": "2026-12-11T06:00:00Z",
-  "GER40": "2026-12-11T06:00:00Z"
+  "XAUUSD": "2026-12-11T07:00:00Z",
+  "XAGUSD": "2026-12-11T07:00:00Z",
+  "US500": "2026-12-11T07:00:00Z",
+  "US30": "2026-12-11T07:00:00Z",
+  "GER40": "2026-12-11T07:00:00Z"
  },
  "tg_offset": 0,
  "tg_chat_id": 794818610,
@@ -91,7 +221,7 @@
  "last_error_notice": null,
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Fusione con soldi finti: sugli indici (S&P 500, Dow Jones, DAX) le nostre regole, ogni mattina tra le 9 e le 14 italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute (EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD) il metodo di Nunzio, a ogni ora con le borse aperte.",
+ "status_line": "Ha 3 operazioni aperte (S&P 500, Dow Jones, DAX): in questo momento +0,06 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
