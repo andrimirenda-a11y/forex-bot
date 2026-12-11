@@ -1,10 +1,10 @@
 {
  "balance": 294.07,
- "equity": 289.58,
+ "equity": 289.61,
  "margin_used": 57.84,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-11T10:51:36Z",
+ "last_run": "2026-12-11T10:51:53Z",
  "open_positions": [
   {
    "id": "US30-20261211T0802",
@@ -20,8 +20,8 @@
    "pip_value_eur": 0.0185,
    "margin_eur": 45.27,
    "opened_at": "2026-12-11T08:02:44Z",
-   "last_check": "2026-12-11T10:45:01Z",
-   "last_tick": 1796986296.038324,
+   "last_check": "2026-12-11T10:45:04Z",
+   "last_tick": 1796986313.51061,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
@@ -63,15 +63,15 @@
    "pip_value_eur": 0.01,
    "margin_eur": 12.57,
    "opened_at": "2026-12-11T08:02:44Z",
-   "last_check": "2026-12-11T10:45:01Z",
-   "last_tick": 1796986296.124591,
+   "last_check": "2026-12-11T10:45:04Z",
+   "last_tick": 1796986313.599198,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 25143.0,
-   "unrealized_eur": -0.1,
-   "unrealized_pips": -10.0,
+   "last_price": 25139.5,
+   "unrealized_eur": -0.07,
+   "unrealized_pips": -6.5,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -146,12 +146,12 @@
   },
   "US30": {
    "price": 49164.6,
-   "time": "2026-12-11T10:51:36Z",
+   "time": "2026-12-11T10:51:53Z",
    "live": true
   },
   "GER40": {
-   "price": 25143.0,
-   "time": "2026-12-11T10:51:36Z",
+   "price": 25139.5,
+   "time": "2026-12-11T10:51:53Z",
    "live": true
   }
  },
@@ -178,7 +178,7 @@
  "last_error_notice": null,
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 2 operazioni aperte (Dow Jones, DAX): in questo momento -4,49 €.",
+ "status_line": "Ha 2 operazioni aperte (Dow Jones, DAX): in questo momento -4,46 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
