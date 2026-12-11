@@ -120,6 +120,7 @@
   }
   function posProbs(p, price, buy) {
     if (!PROBS || !PROBS.table) return null;
+    if (p.strategy === "livelli") return null;        // le probabilità salvate sono quelle del breakout di Londra
     var entry = n(p.entry), sl0 = n(p.sl_initial);
     if (entry === null || sl0 === null || entry === sl0) return null;
     var risk = Math.abs(entry - sl0), d = buy ? 1 : -1;
@@ -454,12 +455,12 @@
     html += '<div class="card"><h3 class="card-title">Operazioni aperte' + (open.length ? " (" + open.length + ")" : "") + "</h3>";
     if (!open.length) {
       html += '<div class="muted simple-empty">Nessuna in questo momento.' + (closedMkt ? "" : CFG.profile === "fusion"
-        ? " Sugli indici entra ogni mattina tra le 9 e le 14 (ora italiana); sulle valute col metodo di Nunzio a ogni ora."
-        : " Il bot entra solo ogni mattina tra le 9 e le 14 (ora italiana), su S&P 500, Dow Jones e DAX.") + "</div>";
+        ? " Sugli indici entra ogni mattina tra le 9 e le 14 (ora italiana), più le rotture di livelli giornalieri fino alle 17; sulle valute col metodo di Nunzio a ogni ora."
+        : " Il bot entra solo su S&P 500, Dow Jones e DAX: ogni mattina tra le 9 e le 14 (ora italiana) e, per le rotture di livelli giornalieri, anche il pomeriggio fino alle 17.") + "</div>";
     } else {
       html += open.map(function (p) {
         var eur = n(p.unrealized_eur);
-        return simpleRow(p.side, C.fmtPair(p.pair),
+        return simpleRow(p.side, C.stratTag(p) + C.fmtPair(p.pair),
           p.exit_at ? "chiude da sola alle " + C.fmtTime(p.exit_at) : "aperta " + C.timeAgo(p.opened_at),
           '<span data-live-eur="' + esc(p.id) + '" class="' + cls(eur) + '">' + C.fmtEur(eur, { sign: true }) + "</span>", "goto-op", levelsLine(p));
       }).join("");
@@ -497,7 +498,7 @@
     var right = t.studio
       ? '<span class="' + cls(n(t.r_multiple)) + '">' + (n(t.r_multiple) > 0 ? "+" : "") + C.fmtNum(n(t.r_multiple), 2) + "R</span>"
       : '<span class="' + cls(eur) + '">' + C.fmtEur(eur, { sign: true }) + "</span>";
-    return simpleRow(t.side, (t.studio ? "📝 " : "") + C.fmtPair(t.pair),
+    return simpleRow(t.side, (t.studio ? "📝 " : "") + C.stratTag(t) + C.fmtPair(t.pair),
       r[0] + " " + r[1] + " · " + C.fmtDateTime(t.closed_at), right);
   }
   function lessonsBox() {
@@ -740,7 +741,8 @@
     var lockedEur = lockAt !== null ? eurAt(entry + d * Math.abs(entry - sl0) * (n(p.trail[0]) - n(p.trail[1]))) : null;
 
     var h = '<div class="card pc">' +
-      '<div class="pc-top"><div><div class="pc-name">' + esc(C.fmtPair(pair)) + "</div>" +
+      '<div class="pc-top"><div><div class="pc-name">' + esc(C.stratTag(p) + C.fmtPair(pair)) + "</div>" +
+      (p.strategy === "livelli" ? '<div class="muted small">' + esc(C.stratName(p)) + " (in prova)</div>" : "") +
       '<div class="pc-sub"><span class="chip ' + (buy ? "up" : "down") + '">' + (buy ? "▲ punta al rialzo" : "▼ punta al ribasso") + "</span>" +
       '<span class="muted">aperta ' + esc(C.timeAgo(p.opened_at)) + "</span></div></div>" +
       '<div class="pc-now"><div class="pc-now-l">se chiudesse ora</div><div class="pc-now-v ' + cls(eur) + '" data-live-eur="' + esc(p.id) + '">' + C.fmtEur(eur, { sign: true }) + "</div></div></div>";
