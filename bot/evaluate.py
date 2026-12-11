@@ -78,8 +78,9 @@ EXPECTED_R, EXPECTED_SD, RULES_SINCE = 0.079, 1.30, "2026-12-01T00:00:00Z"
 def expectation_check(history, live_pairs) -> str | None:
     """Il bot va come previsto? Confronta la media in R delle operazioni vere (regole attuali) con la ricerca.
     Con poche operazioni la fortuna pesa tanto: lo dico, e avviso solo se il risultato è fuori dal normale."""
+    # le attese sono quelle del London: le rotture di livelli (V4, strategy "livelli") si giudicano a parte
     tr = [t for t in history if t.get("pair") in live_pairs and t.get("r_multiple") is not None
-          and str(t.get("opened_at") or "") >= RULES_SINCE]
+          and t.get("strategy") != "livelli" and str(t.get("opened_at") or "") >= RULES_SINCE]
     n = len(tr)
     if n < 5:
         return None
@@ -93,6 +94,23 @@ def expectation_check(history, live_pairs) -> str | None:
     if z > 2:
         return base + " — sopra le attese (bene, ma non aspettarti che duri così)."
     return base + " — nella norma."
+
+
+# rotture di livelli giornalieri (V4, bot/livelli.py), al minuto su 9 anni: circa +0,1R a operazione, ~1 a settimana
+LEVELS_EXPECTED_R = 0.10
+
+
+def levels_check(history) -> str | None:
+    """Le rotture di livelli giornalieri (aggiunta V4) seguite da sole, separate dal London."""
+    tr = [t for t in history if t.get("strategy") == "livelli" and t.get("r_multiple") is not None]
+    if not tr:
+        return None
+    n = len(tr)
+    m = sum(float(t["r_multiple"]) for t in tr) / n
+    eur = sum(float(t.get("pnl_eur") or 0) for t in tr)
+    return (f"Rotture di livelli giornalieri (aggiunta in prova): {n} operazion{'e' if n == 1 else 'i'}, "
+            f"media {m:+.2f}R, {eur:+.2f} € (attese circa +0,1R a operazione"
+            + (", ancora troppo poche per giudicare)" if n < 30 else ")"))
 
 
 def weekly_report(state, history, calibration, backtest, now, study=None) -> str:
@@ -118,6 +136,9 @@ def weekly_report(state, history, calibration, backtest, now, study=None) -> str
     if any(p.get("strategy") == "prova" for p in state.get("open_positions", [])) or \
             not any((c or {}).get("enabled") for c in (calibration.get("pairs") or {}).values()):
         lines += ["🧪 Strategia usata: <b>breakout di Londra, in prova</b> (solo soldi finti).", ""]
+    lv = levels_check(history)
+    if lv:
+        lines += ["📐 " + lv, ""]
     per = {}
     for t in history:
         per.setdefault(t["pair"], []).append(t)
