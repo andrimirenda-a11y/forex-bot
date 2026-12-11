@@ -65,6 +65,12 @@
     if (!isNum(v)) return "—";
     return fmtNum(v, priceDigits(pair));
   }
+  /* strategia dell'operazione: "livelli" = rottura di livelli giornalieri (bot/livelli.py, aggiunta V4 sugli indici) */
+  function stratTag(p) { return p && p.strategy === "livelli" ? "📐 " : ""; }
+  function stratName(p) {
+    var s = p && p.strategy;
+    return s === "livelli" ? "Livello giornaliero" : s === "prova" ? "Breakout di Londra" : s === "nunzio" ? "Metodo di Nunzio" : "";
+  }
   function fmtPair(pair) {
     pair = String(pair || "");
     if (CFD[pair]) return CFD[pair][0];
@@ -351,7 +357,7 @@
   return {
     PAIRS: PAIRS, LIVE_PAIRS: LIVE_PAIRS, LEVERAGES: LEVERAGES, DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     isNum: isNum, num: num,
-    fmtEur: fmtEur, fmtNum: fmtNum, fmtPct: fmtPct, fmtPctShort: fmtPctShort, fmtPrice: fmtPrice, fmtPair: fmtPair, fmtLots: fmtLots, unitName: unitName,
+    fmtEur: fmtEur, fmtNum: fmtNum, fmtPct: fmtPct, fmtPctShort: fmtPctShort, fmtPrice: fmtPrice, fmtPair: fmtPair, stratTag: stratTag, stratName: stratName, fmtLots: fmtLots, unitName: unitName,
     fmtDateTime: fmtDateTime, fmtTime: fmtTime, fmtDate: fmtDate, fmtDuration: fmtDuration, timeAgo: timeAgo, minutesSince: minutesSince,
     parseTime: parseTime, pipSize: pipSize, priceDigits: priceDigits,
     slTpFraction: slTpFraction, pipsBetween: pipsBetween,
