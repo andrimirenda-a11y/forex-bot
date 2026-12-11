@@ -1,10 +1,10 @@
 {
  "balance": 294.07,
- "equity": 290.81,
+ "equity": 290.17,
  "margin_used": 57.84,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-11T10:45:25Z",
+ "last_run": "2026-12-11T10:46:58Z",
  "open_positions": [
   {
    "id": "US30-20261211T0802",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.0185,
    "margin_eur": 45.27,
    "opened_at": "2026-12-11T08:02:44Z",
-   "last_check": "2026-12-11T10:45:04Z",
-   "last_tick": 1796985925.581957,
+   "last_check": "2026-12-11T10:45:11Z",
+   "last_tick": 1796986018.748181,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 49123.6,
-   "unrealized_eur": -3.63,
-   "unrealized_pips": -196.5,
+   "last_price": 49146.6,
+   "unrealized_eur": -4.05,
+   "unrealized_pips": -219.5,
    "lots_initial": 0.02,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -63,15 +63,15 @@
    "pip_value_eur": 0.01,
    "margin_eur": 12.57,
    "opened_at": "2026-12-11T08:02:44Z",
-   "last_check": "2026-12-11T10:45:04Z",
-   "last_tick": 1796985925.670328,
+   "last_check": "2026-12-11T10:45:11Z",
+   "last_tick": 1796986018.862118,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sotto il minimo della notte e il trend dei giorni scorsi è in discesa. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 25096.0,
-   "unrealized_eur": 0.37,
-   "unrealized_pips": 37.0,
+   "last_price": 25118.0,
+   "unrealized_eur": 0.15,
+   "unrealized_pips": 15.0,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -96,62 +96,62 @@
  "last_prices": {
   "EURUSD": {
    "price": 1.08323,
-   "time": "2026-12-11T10:44:53Z",
+   "time": "2026-12-11T10:45:59Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.29641,
-   "time": "2026-12-11T10:44:54Z",
+   "price": 1.296295,
+   "time": "2026-12-11T10:46:00Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.835545,
-   "time": "2026-12-11T10:44:54Z",
+   "price": 0.835625,
+   "time": "2026-12-11T10:46:01Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.177,
-   "time": "2026-12-11T10:44:55Z",
+   "price": 161.211,
+   "time": "2026-12-11T10:46:01Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.856685,
-   "time": "2026-12-11T10:44:55Z",
+   "price": 0.85692,
+   "time": "2026-12-11T10:46:02Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.6535,
-   "time": "2026-12-11T10:44:56Z",
+   "price": 0.653535,
+   "time": "2026-12-11T10:46:02Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.434115,
-   "time": "2026-12-11T10:44:56Z",
+   "price": 1.43421,
+   "time": "2026-12-11T10:46:03Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3728.66,
-   "time": "2026-12-11T10:44:57Z",
+   "price": 3731.085,
+   "time": "2026-12-11T10:46:04Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 44.01555,
-   "time": "2026-12-11T10:44:57Z",
+   "price": 44.06255,
+   "time": "2026-12-11T10:46:04Z",
    "live": true
   },
   "US500": {
-   "price": 7041.65,
-   "time": "2026-12-11T10:44:58Z",
+   "price": 7045.75,
+   "time": "2026-12-11T10:46:05Z",
    "live": true
   },
   "US30": {
-   "price": 49123.6,
-   "time": "2026-12-11T10:45:25Z",
+   "price": 49146.6,
+   "time": "2026-12-11T10:46:58Z",
    "live": true
   },
   "GER40": {
-   "price": 25096.0,
-   "time": "2026-12-11T10:45:25Z",
+   "price": 25118.0,
+   "time": "2026-12-11T10:46:58Z",
    "live": true
   }
  },
@@ -178,7 +178,7 @@
  "last_error_notice": null,
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 2 operazioni aperte (Dow Jones, DAX): in questo momento -3,26 €.",
+ "status_line": "Ha 2 operazioni aperte (Dow Jones, DAX): in questo momento -3,90 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
