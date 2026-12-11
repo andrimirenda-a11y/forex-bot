@@ -49,8 +49,11 @@ RULES_SINCE = "2026-12-01T00:00:00Z"
 
 def live_results(history: list, study_closed: list) -> dict[str, list[float]]:
     out: dict[str, list[float]] = {}
+    # la fiducia è quella del London (il punto di partenza è simulato col London): le rotture di livelli (V4,
+    # strategy "livelli") non la toccano
     live = [t for t in list(history or []) + list(study_closed or [])
-            if t.get("r_multiple") is not None and str(t.get("opened_at") or "") >= RULES_SINCE]
+            if t.get("r_multiple") is not None and t.get("strategy") != "livelli"
+            and str(t.get("opened_at") or "") >= RULES_SINCE]
     live.sort(key=lambda t: str(t.get("closed_at") or t.get("opened_at") or ""))
     for t in live:
         out.setdefault(t["pair"], []).append(float(t["r_multiple"]))
