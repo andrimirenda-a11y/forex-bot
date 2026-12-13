@@ -4,52 +4,52 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-13T22:30:02Z",
+ "last_run": "2026-12-13T22:42:17Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.079,
-   "time": "2026-12-13T22:29:53Z",
+   "price": 1.07901,
+   "time": "2026-12-13T22:42:12Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.292435,
-   "time": "2026-12-13T22:29:28Z",
+   "price": 1.29254,
+   "time": "2026-12-13T22:42:09Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.834845,
-   "time": "2026-12-13T22:29:56Z",
+   "price": 0.834825,
+   "time": "2026-12-13T22:42:12Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.416,
-   "time": "2026-12-13T22:29:56Z",
+   "price": 161.414,
+   "time": "2026-12-13T22:42:13Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86144,
-   "time": "2026-12-13T22:29:55Z",
+   "price": 0.861175,
+   "time": "2026-12-13T22:42:14Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.65235,
-   "time": "2026-12-13T22:29:54Z",
+   "price": 0.652275,
+   "time": "2026-12-13T22:42:01Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.43722,
-   "time": "2026-12-13T22:29:56Z",
+   "price": 1.43733,
+   "time": "2026-12-13T22:42:13Z",
    "live": true
   },
   "US500": {
-   "price": 7098.15,
-   "time": "2026-12-13T22:29:58Z",
+   "price": 7097.9,
+   "time": "2026-12-13T22:42:16Z",
    "live": true
   },
   "US30": {
    "price": 49103.0,
-   "time": "2026-12-13T22:29:58Z",
+   "time": "2026-12-13T22:42:17Z",
    "live": true
   },
   "XAUUSD": {
@@ -62,7 +62,7 @@
   },
   "GER40": {
    "price": 25248.6,
-   "time": "2026-12-13T22:29:59Z",
+   "time": "2026-12-13T22:42:17Z",
    "live": true
   }
  },
@@ -120,7 +120,10 @@
   "h1-GBPUSD": "2026-11-27T18:00:13Z"
  },
  "last_daily_report": "2026-12-11T21:00:48Z",
- "fail_since": {},
+ "fail_since": {
+  "m15-US500": "2026-12-13T22:31:04Z",
+  "m15-US30": "2026-12-13T22:31:04Z"
+ },
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
