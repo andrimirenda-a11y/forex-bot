@@ -311,7 +311,8 @@
   /* il saldo del conto "conta" fino al valore all'apertura dell'app (una volta sola) */
   var counted = false;
   function countUp(el, to) {
-    if (counted || REDUCED || to === null) return;
+    // pagina nascosta (scheda in secondo piano): l'animazione non partirebbe e resterebbe un numero sbagliato
+    if (counted || REDUCED || to === null || document.hidden) return;
     counted = true;
     var from = to - Math.max(3, Math.abs(to) * 0.04), t0 = performance.now(), dur = 1100;
     el.dataset.counting = "1";
