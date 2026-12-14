@@ -1,10 +1,10 @@
 {
  "balance": 288.18,
- "equity": 291.53,
+ "equity": 291.43,
  "margin_used": 61.83,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-14T12:26:04Z",
+ "last_run": "2026-12-14T12:26:18Z",
  "open_positions": [
   {
    "id": "USDJPY-20261214T0600",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.1148,
    "margin_eur": 61.83,
    "opened_at": "2026-12-14T06:00:16Z",
-   "last_check": "2026-12-14T12:15:07Z",
-   "last_tick": 1797251163.422,
+   "last_check": "2026-12-14T12:15:09Z",
+   "last_tick": 1797251177.011,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 161.876,
-   "unrealized_eur": 3.35,
-   "unrealized_pips": 29.2,
+   "last_price": 161.867,
+   "unrealized_eur": 3.25,
+   "unrealized_pips": 28.3,
    "lots_initial": 0.02,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -66,8 +66,8 @@
    "live": true
   },
   "USDJPY": {
-   "price": 161.876,
-   "time": "2026-12-14T12:26:03Z",
+   "price": 161.867,
+   "time": "2026-12-14T12:26:17Z",
    "live": true
   },
   "USDCHF": {
@@ -81,8 +81,8 @@
    "live": true
   },
   "USDCAD": {
-   "price": 1.44013,
-   "time": "2026-12-14T12:26:03Z",
+   "price": 1.440225,
+   "time": "2026-12-14T12:26:18Z",
    "live": true
   },
   "XAUUSD": {
@@ -91,8 +91,8 @@
    "live": true
   },
   "XAGUSD": {
-   "price": 43.00255,
-   "time": "2026-12-14T12:26:03Z",
+   "price": 43.0004,
+   "time": "2026-12-14T12:26:17Z",
    "live": true
   },
   "US500": {
@@ -134,7 +134,7 @@
  "last_error_notice": null,
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (USD/JPY): in questo momento +3,35 €.",
+ "status_line": "Ha 1 operazione aperta (USD/JPY): in questo momento +3,25 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
