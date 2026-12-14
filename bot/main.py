@@ -343,12 +343,15 @@ class Bot:
     def open_study(self, pair, side, entry, sl, tp, row, params, why, ctx=None, lesson=None, strategy=None):
         """Segnale valido che il conto non permette: lo seguo lo stesso 'sulla carta' per giudicare la strategia."""
         if any(p["pair"] == pair for p in self.study["open_positions"] + self.state["open_positions"]):
+            self.log(f"Studio {pair} {side}: non lo seguo, c'è già un'operazione aperta su {label(pair)}")
             return
         info = PAIRS[pair]
         live = self.state["last_prices"].get(pair, {}).get("price")
         if live:
             moved = (live - entry) if side == "BUY" else (entry - live)
             if moved > 0.3 * abs(entry - sl) or (side == "BUY" and live <= sl) or (side == "SELL" and live >= sl):
+                # stessa regola delle operazioni vere: ingresso già scappato -> non si entra (prima era silenzioso)
+                self.log(f"Studio {pair} {side}: non lo seguo, il prezzo si era già mosso troppo dall'ingresso")
                 return
             entry = live
         sl_pips = abs(entry - sl) / info["pip"]
