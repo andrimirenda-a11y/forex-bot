@@ -1,113 +1,70 @@
 {
- "balance": 288.18,
- "equity": 289.97,
- "margin_used": 61.83,
+ "balance": 289.81,
+ "equity": 289.81,
+ "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-14T17:26:52Z",
- "open_positions": [
-  {
-   "id": "USDJPY-20261214T0600",
-   "pair": "USDJPY",
-   "side": "BUY",
-   "entry": 161.578,
-   "signal_price": 161.572,
-   "sl": 161.728,
-   "tp": 162.075,
-   "sl_initial": 161.371,
-   "lots": 0.02,
-   "risk_eur": 2.31,
-   "pip_value_eur": 0.1148,
-   "margin_eur": 61.83,
-   "opened_at": "2026-12-14T06:00:16Z",
-   "last_check": "2026-12-14T17:15:07Z",
-   "last_tick": 1797269212.743,
-   "score": 50,
-   "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
-   "be_moved": true,
-   "breakeven_r": 0,
-   "last_price": 161.7395,
-   "unrealized_eur": 1.79,
-   "unrealized_pips": 15.6,
-   "lots_initial": 0.02,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "steps": [
-    [
-     15.0,
-     5.0
-    ],
-    [
-     30.0,
-     15.0
-    ]
-   ],
-   "strategy": "nunzio",
-   "pip_value_now": 0.1151,
-   "exit_cost": 0.07,
-   "sl_bar": "2026-12-14T09:15:07Z",
-   "sl_moved": "2026-12-14T09:19:45Z"
-  }
- ],
+ "last_run": "2026-12-14T17:28:27Z",
+ "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.074285,
-   "time": "2026-12-14T17:26:11Z",
+   "price": 1.074325,
+   "time": "2026-12-14T17:28:22Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.28458,
-   "time": "2026-12-14T17:26:10Z",
+   "price": 1.2845,
+   "time": "2026-12-14T17:28:22Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.83629,
-   "time": "2026-12-14T17:26:10Z",
+   "price": 0.836375,
+   "time": "2026-12-14T17:28:22Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.7395,
-   "time": "2026-12-14T17:26:52Z",
+   "price": 161.712,
+   "time": "2026-12-14T17:28:22Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86648,
-   "time": "2026-12-14T17:26:12Z",
+   "price": 0.86643,
+   "time": "2026-12-14T17:28:24Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.64508,
-   "time": "2026-12-14T17:26:13Z",
+   "price": 0.64506,
+   "time": "2026-12-14T17:28:24Z",
    "live": true
   },
   "USDCAD": {
    "price": 1.44268,
-   "time": "2026-12-14T17:26:52Z",
+   "time": "2026-12-14T17:28:27Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3657.46,
-   "time": "2026-12-14T17:26:13Z",
+   "price": 3657.625,
+   "time": "2026-12-14T17:28:24Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.80405,
-   "time": "2026-12-14T17:26:52Z",
+   "price": 41.76105,
+   "time": "2026-12-14T17:28:27Z",
    "live": true
   },
   "US500": {
-   "price": 7019.6,
-   "time": "2026-12-14T17:26:14Z",
+   "price": 7004.85,
+   "time": "2026-12-14T17:28:25Z",
    "live": true
   },
   "US30": {
-   "price": 48663.2,
-   "time": "2026-12-14T17:26:14Z",
+   "price": 48575.9,
+   "time": "2026-12-14T17:28:25Z",
    "live": true
   },
   "GER40": {
-   "price": 25258.8,
-   "time": "2026-12-14T17:26:14Z",
+   "price": 25227.3,
+   "time": "2026-12-14T17:28:25Z",
    "live": true
   }
  },
@@ -134,7 +91,7 @@
  "last_error_notice": null,
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (USD/JPY): in questo momento +1,79 €.",
+ "status_line": "Fusione con soldi finti: sugli indici (S&P 500, Dow Jones, DAX) le nostre regole, ogni mattina tra le 9 e le 14 italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute (EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD) il metodo di Nunzio, a ogni ora con le borse aperte.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -159,9 +116,9 @@
   },
   "USDJPY": {
    "mult": 1.5,
-   "media_r": 0.188,
+   "media_r": 0.192,
    "n": 120,
-   "dal_vivo": 0,
+   "dal_vivo": 1,
    "livello": "alta"
   },
   "USDCHF": {
