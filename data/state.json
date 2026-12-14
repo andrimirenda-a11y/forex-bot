@@ -4,67 +4,67 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-14T19:59:36Z",
+ "last_run": "2026-12-14T20:07:00Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.074245,
-   "time": "2026-12-14T19:59:36Z",
+   "price": 1.074345,
+   "time": "2026-12-14T20:06:51Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.284905,
-   "time": "2026-12-14T19:59:34Z",
+   "price": 1.285,
+   "time": "2026-12-14T20:06:49Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836065,
-   "time": "2026-12-14T19:59:29Z",
+   "price": 0.836045,
+   "time": "2026-12-14T20:06:40Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.825,
-   "time": "2026-12-14T19:59:35Z",
+   "price": 161.816,
+   "time": "2026-12-14T20:06:56Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.866635,
-   "time": "2026-12-14T19:59:30Z",
+   "price": 0.86666,
+   "time": "2026-12-14T20:06:57Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.64589,
-   "time": "2026-12-14T19:59:32Z",
+   "price": 0.64593,
+   "time": "2026-12-14T20:06:57Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.442375,
-   "time": "2026-12-14T19:59:34Z",
+   "price": 1.442485,
+   "time": "2026-12-14T20:06:58Z",
    "live": true
   },
   "US500": {
-   "price": 7028.45,
-   "time": "2026-12-14T19:59:32Z",
+   "price": 7024.9,
+   "time": "2026-12-14T20:06:59Z",
    "live": true
   },
   "US30": {
-   "price": 48718.8,
-   "time": "2026-12-14T19:59:32Z",
+   "price": 48737.4,
+   "time": "2026-12-14T20:06:59Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3663.125,
-   "time": "2026-12-14T19:59:31Z",
+   "price": 3666.66,
+   "time": "2026-12-14T20:06:58Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.9513,
-   "time": "2026-12-14T19:59:35Z",
+   "price": 42.01285,
+   "time": "2026-12-14T20:06:58Z",
    "live": true
   },
   "GER40": {
-   "price": 25281.2,
-   "time": "2026-12-14T19:59:32Z",
+   "price": 25287.2,
+   "time": "2026-12-14T20:06:59Z",
    "live": true
   }
  },
@@ -72,18 +72,18 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-14T18:00:00Z",
-  "GBPUSD": "2026-12-14T18:00:00Z",
-  "EURGBP": "2026-12-14T18:00:00Z",
-  "USDJPY": "2026-12-14T18:00:00Z",
-  "USDCHF": "2026-12-14T18:00:00Z",
-  "AUDUSD": "2026-12-14T18:00:00Z",
-  "USDCAD": "2026-12-14T18:00:00Z",
-  "XAUUSD": "2026-12-14T18:00:00Z",
-  "XAGUSD": "2026-12-14T18:00:00Z",
-  "US500": "2026-12-14T18:00:00Z",
-  "US30": "2026-12-14T18:00:00Z",
-  "GER40": "2026-12-14T18:00:00Z"
+  "EURUSD": "2026-12-14T19:00:00Z",
+  "GBPUSD": "2026-12-14T19:00:00Z",
+  "EURGBP": "2026-12-14T19:00:00Z",
+  "USDJPY": "2026-12-14T19:00:00Z",
+  "USDCHF": "2026-12-14T19:00:00Z",
+  "AUDUSD": "2026-12-14T19:00:00Z",
+  "USDCAD": "2026-12-14T19:00:00Z",
+  "XAUUSD": "2026-12-14T19:00:00Z",
+  "XAGUSD": "2026-12-14T19:00:00Z",
+  "US500": "2026-12-14T19:00:00Z",
+  "US30": "2026-12-14T19:00:00Z",
+  "GER40": "2026-12-14T19:00:00Z"
  },
  "tg_offset": 615229880,
  "tg_chat_id": 794818610,
@@ -126,16 +126,16 @@
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
-   "media_r": 0.207,
+   "media_r": 0.217,
    "n": 120,
-   "dal_vivo": 2,
+   "dal_vivo": 3,
    "livello": "alta"
   },
   "GBPUSD": {
    "mult": 1.5,
-   "media_r": 0.218,
+   "media_r": 0.232,
    "n": 120,
-   "dal_vivo": 2,
+   "dal_vivo": 3,
    "livello": "alta"
   },
   "EURGBP": {
@@ -147,9 +147,9 @@
   },
   "USDJPY": {
    "mult": 1.5,
-   "media_r": 0.188,
+   "media_r": 0.19,
    "n": 120,
-   "dal_vivo": 0,
+   "dal_vivo": 1,
    "livello": "alta"
   },
   "USDCHF": {
@@ -160,17 +160,17 @@
    "livello": "alta"
   },
   "AUDUSD": {
-   "mult": 1.46,
-   "media_r": 0.115,
+   "mult": 1.5,
+   "media_r": 0.127,
    "n": 120,
-   "dal_vivo": 0,
+   "dal_vivo": 1,
    "livello": "alta"
   },
   "USDCAD": {
    "mult": 1.5,
-   "media_r": 0.171,
+   "media_r": 0.173,
    "n": 120,
-   "dal_vivo": 1,
+   "dal_vivo": 2,
    "livello": "alta"
   },
   "XAUUSD": {
@@ -182,9 +182,9 @@
   },
   "XAGUSD": {
    "mult": 1.5,
-   "media_r": 0.183,
+   "media_r": 0.188,
    "n": 120,
-   "dal_vivo": 0,
+   "dal_vivo": 1,
    "livello": "alta"
   },
   "US500": {
