@@ -1,10 +1,10 @@
 {
  "balance": 289.81,
- "equity": 292.5,
+ "equity": 292.37,
  "margin_used": 39.86,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-15T07:04:10Z",
+ "last_run": "2026-12-15T07:05:42Z",
  "open_positions": [
   {
    "id": "GBPUSD-20261214T1800",
@@ -12,7 +12,7 @@
    "side": "SELL",
    "entry": 1.284595,
    "signal_price": 1.28466,
-   "sl": 1.284095,
+   "sl": 1.283095,
    "tp": 1.27952,
    "sl_initial": 1.287807,
    "lots": 0.01,
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.0931,
    "margin_eur": 39.86,
    "opened_at": "2026-12-14T18:00:05Z",
-   "last_check": "2026-12-15T07:00:05Z",
-   "last_tick": 1797318250.706,
+   "last_check": "2026-12-15T07:00:07Z",
+   "last_tick": 1797318342.255,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 1.281645,
-   "unrealized_eur": 2.69,
-   "unrealized_pips": 28.8,
+   "last_price": 1.281785,
+   "unrealized_eur": 2.56,
+   "unrealized_pips": 27.4,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -45,69 +45,69 @@
    "strategy": "nunzio",
    "pip_value_now": 0.0932,
    "exit_cost": 0.06,
-   "sl_bar": "2026-12-15T07:00:00Z",
-   "sl_moved": "2026-12-15T07:00:05Z"
+   "sl_bar": "2026-12-15T07:00:08Z",
+   "sl_moved": "2026-12-15T07:04:29Z"
   }
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.073035,
-   "time": "2026-12-15T07:03:42Z",
+   "price": 1.072985,
+   "time": "2026-12-15T07:05:03Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.281645,
-   "time": "2026-12-15T07:04:10Z",
+   "price": 1.281785,
+   "time": "2026-12-15T07:05:42Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.83708,
-   "time": "2026-12-15T07:03:42Z",
+   "price": 0.83712,
+   "time": "2026-12-15T07:05:04Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.9345,
-   "time": "2026-12-15T07:03:43Z",
+   "price": 161.9325,
+   "time": "2026-12-15T07:05:05Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.868465,
-   "time": "2026-12-15T07:03:43Z",
+   "price": 0.868425,
+   "time": "2026-12-15T07:05:05Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.645235,
-   "time": "2026-12-15T07:03:44Z",
+   "price": 0.645215,
+   "time": "2026-12-15T07:05:06Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.442755,
-   "time": "2026-12-15T07:03:45Z",
+   "price": 1.443075,
+   "time": "2026-12-15T07:05:06Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3699.015,
-   "time": "2026-12-15T07:03:45Z",
+   "price": 3699.545,
+   "time": "2026-12-15T07:05:06Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 42.70005,
-   "time": "2026-12-15T07:03:44Z",
+   "price": 42.68705,
+   "time": "2026-12-15T07:05:07Z",
    "live": true
   },
   "US500": {
-   "price": 7039.55,
-   "time": "2026-12-15T07:03:46Z",
+   "price": 7042.15,
+   "time": "2026-12-15T07:05:07Z",
    "live": true
   },
   "US30": {
-   "price": 48886.6,
-   "time": "2026-12-15T07:03:46Z",
+   "price": 48894.6,
+   "time": "2026-12-15T07:05:07Z",
    "live": true
   },
   "GER40": {
-   "price": 25306.6,
-   "time": "2026-12-15T07:03:46Z",
+   "price": 25318.2,
+   "time": "2026-12-15T07:05:07Z",
    "live": true
   }
  },
@@ -115,7 +115,7 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-15T05:00:00Z",
+  "EURUSD": "2026-12-15T06:00:00Z",
   "GBPUSD": "2026-12-15T06:00:00Z",
   "EURGBP": "2026-12-15T06:00:00Z",
   "USDJPY": "2026-12-15T06:00:00Z",
@@ -134,7 +134,7 @@
  "last_error_notice": null,
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (GBP/USD): in questo momento +2,69 €.",
+ "status_line": "Ha 1 operazione aperta (GBP/USD): in questo momento +2,56 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
