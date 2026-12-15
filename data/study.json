@@ -1,5 +1,86 @@
 {
- "open_positions": [],
+ "open_positions": [
+  {
+   "id": "GBPUSD-20261215T0800",
+   "pair": "GBPUSD",
+   "side": "SELL",
+   "entry": 1.28363,
+   "signal_price": 1.283695,
+   "sl": 1.28491,
+   "tp": 1.24039,
+   "sl_initial": 1.28491,
+   "lots": 0.086,
+   "risk_eur": 9.73,
+   "pip_value_eur": 0.8009,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-15T08:00:28Z",
+   "last_check": "2026-12-15T08:00:28Z",
+   "last_tick": 1797321628.15996,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 1.283695,
+   "unrealized_eur": 0.0,
+   "unrealized_pips": 0.0,
+   "lots_initial": 0.086,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "GBPUSD",
+    "weekday": 1,
+    "hour": 8,
+    "width": 0.246,
+    "strength": 2.641
+   },
+   "exit_at": "2026-12-15T20:00:00Z"
+  },
+  {
+   "id": "EURGBP-20261215T0800",
+   "pair": "EURGBP",
+   "side": "BUY",
+   "entry": 0.83669,
+   "signal_price": 0.836625,
+   "sl": 0.83547,
+   "tp": 0.86025,
+   "sl_initial": 0.83547,
+   "lots": 0.0078,
+   "risk_eur": 1.08,
+   "pip_value_eur": 0.0936,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-15T08:00:28Z",
+   "last_check": "2026-12-15T08:00:28Z",
+   "last_tick": 1797321628.15996,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 0.836625,
+   "unrealized_eur": 0.0,
+   "unrealized_pips": 0.0,
+   "lots_initial": 0.0078,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "EURGBP",
+    "weekday": 1,
+    "hour": 8,
+    "width": 0.404,
+    "strength": 0.379
+   },
+   "exit_at": "2026-12-15T20:00:00Z"
+  }
+ ],
  "closed": [
   {
    "id": "US30-20261125T0800",
