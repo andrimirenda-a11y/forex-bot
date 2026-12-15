@@ -1,51 +1,6 @@
 {
  "open_positions": [
   {
-   "id": "GBPUSD-20261215T0800",
-   "pair": "GBPUSD",
-   "side": "SELL",
-   "entry": 1.28363,
-   "signal_price": 1.283695,
-   "sl": 1.282615,
-   "tp": 1.24039,
-   "sl_initial": 1.28491,
-   "lots": 0.086,
-   "risk_eur": 9.73,
-   "pip_value_eur": 0.8009,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-15T08:00:28Z",
-   "last_check": "2026-12-15T12:30:06Z",
-   "last_tick": 1797338299.031,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": true,
-   "breakeven_r": 0,
-   "last_price": 1.282585,
-   "unrealized_eur": 7.85,
-   "unrealized_pips": 9.8,
-   "lots_initial": 0.086,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "GBPUSD",
-    "weekday": 1,
-    "hour": 8,
-    "width": 0.246,
-    "strength": 2.641
-   },
-   "exit_at": "2026-12-15T20:00:00Z",
-   "best_price": 1.281335,
-   "pip_value_now": 0.8013,
-   "exit_cost": 0.52,
-   "sl_bar": "2026-12-15T12:00:03Z",
-   "sl_moved": "2026-12-15T12:05:38Z"
-  },
-  {
    "id": "EURGBP-20261215T0800",
    "pair": "EURGBP",
    "side": "BUY",
@@ -59,15 +14,15 @@
    "pip_value_eur": 0.0936,
    "margin_eur": 0.0,
    "opened_at": "2026-12-15T08:00:28Z",
-   "last_check": "2026-12-15T12:30:06Z",
-   "last_tick": 1797338294.454,
+   "last_check": "2026-12-15T12:30:01Z",
+   "last_tick": 1797338396.066,
    "score": 50,
    "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 0.836815,
-   "unrealized_eur": 0.06,
-   "unrealized_pips": 0.6,
+   "last_price": 0.836935,
+   "unrealized_eur": 0.17,
+   "unrealized_pips": 1.8,
    "lots_initial": 0.0078,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -464,7 +419,32 @@
     "strength": 1.145
    },
    "studio": true
+  },
+  {
+   "id": "GBPUSD-20261215T0800",
+   "pair": "GBPUSD",
+   "side": "SELL",
+   "entry": 1.28363,
+   "exit": 1.282705,
+   "sl_initial": 1.28491,
+   "tp": 1.24039,
+   "lots": 0.086,
+   "opened_at": "2026-12-15T08:00:28Z",
+   "closed_at": "2026-12-15T12:38:42Z",
+   "result": "PROTETTO",
+   "pnl_eur": 7.41,
+   "pnl_pips": 9.3,
+   "r_multiple": 0.72,
+   "score": 50,
+   "ctx": {
+    "pair": "GBPUSD",
+    "weekday": 1,
+    "hour": 8,
+    "width": 0.246,
+    "strength": 2.641
+   },
+   "studio": true
   }
  ],
- "balance": 82.1
+ "balance": 89.51
 }
