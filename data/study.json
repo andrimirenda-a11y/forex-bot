@@ -1,51 +1,5 @@
 {
- "open_positions": [
-  {
-   "id": "EURGBP-20261215T0816",
-   "pair": "EURGBP",
-   "side": "BUY",
-   "entry": 0.836505,
-   "signal_price": 0.83644,
-   "sl": 0.83718,
-   "tp": 0.86025,
-   "sl_initial": 0.83547,
-   "lots": 0.01,
-   "risk_eur": 1.16,
-   "pip_value_eur": 0.12,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-15T08:16:02Z",
-   "last_check": "2026-12-15T15:15:01Z",
-   "last_tick": 1797348440.467,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": true,
-   "breakeven_r": 0,
-   "last_price": 0.837385,
-   "unrealized_eur": 0.97,
-   "unrealized_pips": 8.2,
-   "lots_initial": 0.01,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "EURGBP",
-    "weekday": 1,
-    "hour": 8,
-    "width": 0.404,
-    "strength": 0.379
-   },
-   "exit_at": "2026-12-15T20:00:00Z",
-   "best_price": 0.838215,
-   "pip_value_now": 0.1193,
-   "exit_cost": 0.08,
-   "sl_bar": "2026-12-15T14:45:01Z",
-   "sl_moved": "2026-12-15T14:50:16Z"
-  }
- ],
+ "open_positions": [],
  "closed": [
   {
    "id": "XAGUSD-20261214T0800",
@@ -96,7 +50,32 @@
     "strength": 1.145
    },
    "studio": true
+  },
+  {
+   "id": "EURGBP-20261215T0816",
+   "pair": "EURGBP",
+   "side": "BUY",
+   "entry": 0.836505,
+   "exit": 0.8371,
+   "sl_initial": 0.83547,
+   "tp": 0.86025,
+   "lots": 0.01,
+   "opened_at": "2026-12-15T08:16:02Z",
+   "closed_at": "2026-12-15T15:28:49Z",
+   "result": "PROTETTO",
+   "pnl_eur": 0.71,
+   "pnl_pips": 5.9,
+   "r_multiple": 0.57,
+   "score": 50,
+   "ctx": {
+    "pair": "EURGBP",
+    "weekday": 1,
+    "hour": 8,
+    "width": 0.404,
+    "strength": 0.379
+   },
+   "studio": true
   }
  ],
- "balance": 9.84
+ "balance": 10.55
 }
