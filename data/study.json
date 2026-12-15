@@ -14,15 +14,15 @@
    "pip_value_eur": 0.0936,
    "margin_eur": 0.0,
    "opened_at": "2026-12-15T08:00:28Z",
-   "last_check": "2026-12-15T17:30:08Z",
-   "last_tick": 1797356317.932,
+   "last_check": "2026-12-15T17:30:02Z",
+   "last_tick": 1797356413.243,
    "score": 50,
    "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 0.837905,
-   "unrealized_eur": 1.07,
-   "unrealized_pips": 11.5,
+   "last_price": 0.83803,
+   "unrealized_eur": 1.19,
+   "unrealized_pips": 12.8,
    "lots_initial": 0.0078,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -42,49 +42,6 @@
    "best_price": 0.83821,
    "pip_value_now": 0.0931,
    "exit_cost": 0.06
-  },
-  {
-   "id": "USDJPY-20261215T1300",
-   "pair": "USDJPY",
-   "side": "BUY",
-   "entry": 162.052,
-   "signal_price": 162.046,
-   "sl": 161.733,
-   "tp": 168.18,
-   "sl_initial": 161.733,
-   "lots": 0.0451,
-   "risk_eur": 8.11,
-   "pip_value_eur": 0.2591,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-15T13:00:52Z",
-   "last_check": "2026-12-15T17:30:08Z",
-   "last_tick": 1797356320.024,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 161.762,
-   "unrealized_eur": -7.66,
-   "unrealized_pips": -29.6,
-   "lots_initial": 0.0451,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "USDJPY",
-    "weekday": 1,
-    "hour": 13,
-    "width": 0.29,
-    "strength": 2.066
-   },
-   "exit_at": "2026-12-15T20:00:00Z",
-   "best_price": 162.1255,
-   "pip_value_now": 0.2588,
-   "exit_cost": 0.16
   }
  ],
  "closed": [
@@ -487,7 +444,32 @@
     "strength": 2.641
    },
    "studio": true
+  },
+  {
+   "id": "USDJPY-20261215T1300",
+   "pair": "USDJPY",
+   "side": "BUY",
+   "entry": 162.052,
+   "exit": 161.718,
+   "sl_initial": 161.733,
+   "tp": 168.18,
+   "lots": 0.0451,
+   "opened_at": "2026-12-15T13:00:52Z",
+   "closed_at": "2026-12-15T17:39:14Z",
+   "result": "SL",
+   "pnl_eur": -8.64,
+   "pnl_pips": -33.4,
+   "r_multiple": -1.05,
+   "score": 50,
+   "ctx": {
+    "pair": "USDJPY",
+    "weekday": 1,
+    "hour": 13,
+    "width": 0.29,
+    "strength": 2.066
+   },
+   "studio": true
   }
  ],
- "balance": 89.51
+ "balance": 80.87
 }
