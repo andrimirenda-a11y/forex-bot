@@ -1,5 +1,86 @@
 {
- "open_positions": [],
+ "open_positions": [
+  {
+   "id": "EURGBP-20261216T0800",
+   "pair": "EURGBP",
+   "side": "BUY",
+   "entry": 0.84032,
+   "signal_price": 0.840255,
+   "sl": 0.83759,
+   "tp": 0.89051,
+   "sl_initial": 0.83759,
+   "lots": 0.0046,
+   "risk_eur": 1.45,
+   "pip_value_eur": 0.0544,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-16T08:00:01Z",
+   "last_check": "2026-12-16T08:00:01Z",
+   "last_tick": 1797408001.829833,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 0.840255,
+   "unrealized_eur": 0.0,
+   "unrealized_pips": 0.0,
+   "lots_initial": 0.0046,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "EURGBP",
+    "weekday": 2,
+    "hour": 8,
+    "width": 0.333,
+    "strength": 1.01
+   },
+   "exit_at": "2026-12-16T20:00:00Z"
+  },
+  {
+   "id": "USDCAD-20261216T0800",
+   "pair": "USDCAD",
+   "side": "BUY",
+   "entry": 1.445015,
+   "signal_price": 1.444935,
+   "sl": 1.44165,
+   "tp": 1.50864,
+   "sl_initial": 1.44165,
+   "lots": 0.0329,
+   "risk_eur": 6.96,
+   "pip_value_eur": 0.2118,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-16T08:00:01Z",
+   "last_check": "2026-12-16T08:00:01Z",
+   "last_tick": 1797408001.829833,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 1.444935,
+   "unrealized_eur": 0.0,
+   "unrealized_pips": 0.0,
+   "lots_initial": 0.0329,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "USDCAD",
+    "weekday": 2,
+    "hour": 8,
+    "width": 0.435,
+    "strength": 1.7
+   },
+   "exit_at": "2026-12-16T20:00:00Z"
+  }
+ ],
  "closed": [
   {
    "id": "XAGUSD-20261214T0800",
