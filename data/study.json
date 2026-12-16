@@ -1,92 +1,5 @@
 {
- "open_positions": [
-  {
-   "id": "USDCAD-20261216T0800",
-   "pair": "USDCAD",
-   "side": "BUY",
-   "entry": 1.445015,
-   "signal_price": 1.444935,
-   "sl": 1.44165,
-   "tp": 1.50864,
-   "sl_initial": 1.44165,
-   "lots": 0.0329,
-   "risk_eur": 6.96,
-   "pip_value_eur": 0.2118,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-16T08:00:01Z",
-   "last_check": "2026-12-16T19:45:02Z",
-   "last_tick": 1797451168.019,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 1.448005,
-   "unrealized_eur": 6.2,
-   "unrealized_pips": 29.1,
-   "lots_initial": 0.0329,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "USDCAD",
-    "weekday": 2,
-    "hour": 8,
-    "width": 0.435,
-    "strength": 1.7
-   },
-   "exit_at": "2026-12-16T20:00:00Z",
-   "best_price": 1.449095,
-   "pip_value_now": 0.2131,
-   "exit_cost": 0.17
-  },
-  {
-   "id": "XAGUSD-20261216T1000",
-   "pair": "XAGUSD",
-   "side": "SELL",
-   "entry": 42.07205,
-   "signal_price": 42.08705,
-   "sl": 42.816,
-   "tp": 25.428,
-   "sl_initial": 42.816,
-   "lots": 0.0026,
-   "risk_eur": 8.7,
-   "pip_value_eur": 0.1193,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-16T10:00:30Z",
-   "last_check": "2026-12-16T19:45:02Z",
-   "last_tick": 1797451168.195,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 42.21155,
-   "unrealized_eur": -1.88,
-   "unrealized_pips": -15.5,
-   "lots_initial": 0.0026,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "XAGUSD",
-    "weekday": 2,
-    "hour": 10,
-    "width": 0.329,
-    "strength": 0.408
-   },
-   "exit_at": "2026-12-16T20:00:00Z",
-   "best_price": 41.36255,
-   "pip_value_now": 0.1219,
-   "exit_cost": 0.18
-  }
- ],
+ "open_positions": [],
  "closed": [
   {
    "id": "XAGUSD-20261214T0800",
@@ -187,7 +100,57 @@
     "strength": 1.01
    },
    "studio": true
+  },
+  {
+   "id": "USDCAD-20261216T0800",
+   "pair": "USDCAD",
+   "side": "BUY",
+   "entry": 1.445015,
+   "exit": 1.447885,
+   "sl_initial": 1.44165,
+   "tp": 1.50864,
+   "lots": 0.0329,
+   "opened_at": "2026-12-16T08:00:01Z",
+   "closed_at": "2026-12-16T20:00:00Z",
+   "result": "TEMPO",
+   "pnl_eur": 6.12,
+   "pnl_pips": 28.7,
+   "r_multiple": 0.85,
+   "score": 50,
+   "ctx": {
+    "pair": "USDCAD",
+    "weekday": 2,
+    "hour": 8,
+    "width": 0.435,
+    "strength": 1.7
+   },
+   "studio": true
+  },
+  {
+   "id": "XAGUSD-20261216T1000",
+   "pair": "XAGUSD",
+   "side": "SELL",
+   "entry": 42.07205,
+   "exit": 42.25405,
+   "sl_initial": 42.816,
+   "tp": 25.428,
+   "lots": 0.0026,
+   "opened_at": "2026-12-16T10:00:30Z",
+   "closed_at": "2026-12-16T20:00:00Z",
+   "result": "TEMPO",
+   "pnl_eur": -2.22,
+   "pnl_pips": -18.2,
+   "r_multiple": -0.24,
+   "score": 50,
+   "ctx": {
+    "pair": "XAGUSD",
+    "weekday": 2,
+    "hour": 10,
+    "width": 0.329,
+    "strength": 0.408
+   },
+   "studio": true
   }
  ],
- "balance": 9.01
+ "balance": 12.91
 }
