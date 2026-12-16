@@ -1,10 +1,10 @@
 {
  "balance": 288.2,
- "equity": 290.53,
+ "equity": 290.52,
  "margin_used": 19.94,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-16T08:39:24Z",
+ "last_run": "2026-12-16T08:40:59Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261216T0001",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.0929,
    "margin_eur": 19.94,
    "opened_at": "2026-12-16T00:01:58Z",
-   "last_check": "2026-12-16T08:30:02Z",
-   "last_tick": 1797410363.845,
+   "last_check": "2026-12-16T08:30:07Z",
+   "last_tick": 1797410459.1,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.64015,
-   "unrealized_eur": 2.33,
-   "unrealized_pips": 25.0,
+   "last_price": 0.640155,
+   "unrealized_eur": 2.32,
+   "unrealized_pips": 24.9,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -51,63 +51,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.07217,
-   "time": "2026-12-16T08:39:12Z",
+   "price": 1.072145,
+   "time": "2026-12-16T08:40:14Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.27746,
-   "time": "2026-12-16T08:39:12Z",
+   "price": 1.27753,
+   "time": "2026-12-16T08:40:16Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.83926,
-   "time": "2026-12-16T08:39:24Z",
+   "price": 0.839255,
+   "time": "2026-12-16T08:40:59Z",
    "live": true
   },
   "USDJPY": {
-   "price": 162.1145,
-   "time": "2026-12-16T08:39:13Z",
+   "price": 162.117,
+   "time": "2026-12-16T08:40:17Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.8716,
-   "time": "2026-12-16T08:39:13Z",
+   "price": 0.87184,
+   "time": "2026-12-16T08:40:18Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.64015,
-   "time": "2026-12-16T08:39:23Z",
+   "price": 0.640155,
+   "time": "2026-12-16T08:40:59Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.445635,
-   "time": "2026-12-16T08:39:23Z",
+   "price": 1.44566,
+   "time": "2026-12-16T08:40:58Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3667.275,
-   "time": "2026-12-16T08:39:15Z",
+   "price": 3666.635,
+   "time": "2026-12-16T08:40:19Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 42.10555,
-   "time": "2026-12-16T08:39:15Z",
+   "price": 42.08255,
+   "time": "2026-12-16T08:40:19Z",
    "live": true
   },
   "US500": {
-   "price": 6937.65,
-   "time": "2026-12-16T08:39:15Z",
+   "price": 6939.25,
+   "time": "2026-12-16T08:40:20Z",
    "live": true
   },
   "US30": {
-   "price": 47891.2,
-   "time": "2026-12-16T08:39:15Z",
+   "price": 47887.8,
+   "time": "2026-12-16T08:40:20Z",
    "live": true
   },
   "GER40": {
-   "price": 24975.5,
-   "time": "2026-12-16T08:39:16Z",
+   "price": 24981.0,
+   "time": "2026-12-16T08:40:20Z",
    "live": true
   }
  },
@@ -134,7 +134,7 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +2,33 €.",
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +2,32 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
