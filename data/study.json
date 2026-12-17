@@ -1,49 +1,5 @@
 {
- "open_positions": [
-  {
-   "id": "EURGBP-20261217T0900",
-   "pair": "EURGBP",
-   "side": "BUY",
-   "entry": 0.83691,
-   "signal_price": 0.836845,
-   "sl": 0.83606,
-   "tp": 0.85853,
-   "sl_initial": 0.83606,
-   "lots": 0.0144,
-   "risk_eur": 1.35,
-   "pip_value_eur": 0.1722,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-17T09:00:48Z",
-   "last_check": "2026-12-17T11:45:01Z",
-   "last_tick": 1797508712.57,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 0.83703,
-   "unrealized_eur": 0.09,
-   "unrealized_pips": 0.5,
-   "lots_initial": 0.0144,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "EURGBP",
-    "weekday": 3,
-    "hour": 9,
-    "width": 0.272,
-    "strength": 0.283
-   },
-   "exit_at": "2026-12-17T20:00:00Z",
-   "best_price": 0.837405,
-   "pip_value_now": 0.172,
-   "exit_cost": 0.11
-  }
- ],
+ "open_positions": [],
  "closed": [
   {
    "id": "US30-20261125T0800",
@@ -669,7 +625,32 @@
     "strength": 3.302
    },
    "studio": true
+  },
+  {
+   "id": "EURGBP-20261217T0900",
+   "pair": "EURGBP",
+   "side": "BUY",
+   "entry": 0.83691,
+   "exit": 0.839075,
+   "sl_initial": 0.83606,
+   "tp": 0.85853,
+   "lots": 0.0144,
+   "opened_at": "2026-12-17T09:00:48Z",
+   "closed_at": "2026-12-17T12:00:11Z",
+   "result": "PROTETTO",
+   "pnl_eur": 3.72,
+   "pnl_pips": 21.6,
+   "r_multiple": 2.55,
+   "score": 50,
+   "ctx": {
+    "pair": "EURGBP",
+    "weekday": 3,
+    "hour": 9,
+    "width": 0.272,
+    "strength": 0.283
+   },
+   "studio": true
   }
  ],
- "balance": 86.18
+ "balance": 89.9
 }
