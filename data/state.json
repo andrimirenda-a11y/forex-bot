@@ -1,10 +1,10 @@
 {
  "balance": 292.61,
- "equity": 291.68,
+ "equity": 291.65,
  "margin_used": 31.23,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-17T03:02:04Z",
+ "last_run": "2026-12-17T03:02:33Z",
  "open_positions": [
   {
    "id": "USDCHF-20261216T1700",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.1073,
    "margin_eur": 31.23,
    "opened_at": "2026-12-16T17:00:30Z",
-   "last_check": "2026-12-17T03:00:05Z",
-   "last_tick": 1797476524.006,
+   "last_check": "2026-12-17T03:00:10Z",
+   "last_tick": 1797476552.601,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 0.87252,
-   "unrealized_eur": -0.93,
-   "unrealized_pips": -8.7,
+   "last_price": 0.872495,
+   "unrealized_eur": -0.96,
+   "unrealized_pips": -8.9,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -69,8 +69,8 @@
    "live": true
   },
   "USDCHF": {
-   "price": 0.87252,
-   "time": "2026-12-17T03:02:04Z",
+   "price": 0.872495,
+   "time": "2026-12-17T03:02:32Z",
    "live": true
   },
   "AUDUSD": {
@@ -132,7 +132,7 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (USD/CHF): in questo momento -0,93 €.",
+ "status_line": "Ha 1 operazione aperta (USD/CHF): in questo momento -0,96 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
