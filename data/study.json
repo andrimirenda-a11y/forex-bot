@@ -1,49 +1,5 @@
 {
- "open_positions": [
-  {
-   "id": "USDCHF-20261217T0800",
-   "pair": "USDCHF",
-   "side": "BUY",
-   "entry": 0.873515,
-   "signal_price": 0.87344,
-   "sl": 0.87204,
-   "tp": 0.8985,
-   "sl_initial": 0.87204,
-   "lots": 0.0592,
-   "risk_eur": 8.89,
-   "pip_value_eur": 0.6348,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-17T08:00:33Z",
-   "last_check": "2026-12-17T08:30:00Z",
-   "last_tick": 1797496536.782,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 0.87214,
-   "unrealized_eur": -9.2,
-   "unrealized_pips": -14.5,
-   "lots_initial": 0.0592,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "USDCHF",
-    "weekday": 3,
-    "hour": 8,
-    "width": 0.136,
-    "strength": 3.302
-   },
-   "exit_at": "2026-12-17T20:00:00Z",
-   "best_price": 0.873585,
-   "pip_value_now": 0.6348,
-   "exit_cost": 0.48
-  }
- ],
+ "open_positions": [],
  "closed": [
   {
    "id": "US30-20261125T0800",
@@ -644,7 +600,32 @@
     "strength": 0.408
    },
    "studio": true
+  },
+  {
+   "id": "USDCHF-20261217T0800",
+   "pair": "USDCHF",
+   "side": "BUY",
+   "entry": 0.873515,
+   "exit": 0.871945,
+   "sl_initial": 0.87204,
+   "tp": 0.8985,
+   "lots": 0.0592,
+   "opened_at": "2026-12-17T08:00:33Z",
+   "closed_at": "2026-12-17T08:36:41Z",
+   "result": "SL",
+   "pnl_eur": -9.97,
+   "pnl_pips": -15.7,
+   "r_multiple": -1.06,
+   "score": 50,
+   "ctx": {
+    "pair": "USDCHF",
+    "weekday": 3,
+    "hour": 8,
+    "width": 0.136,
+    "strength": 3.302
+   },
+   "studio": true
   }
  ],
- "balance": 96.15
+ "balance": 86.18
 }
