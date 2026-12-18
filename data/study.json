@@ -1,5 +1,49 @@
 {
- "open_positions": [],
+ "open_positions": [
+  {
+   "id": "XAGUSD-20261218T1000",
+   "pair": "XAGUSD",
+   "side": "SELL",
+   "entry": 42.54255,
+   "signal_price": 42.55755,
+   "sl": 43.424,
+   "tp": 25.406,
+   "sl_initial": 43.424,
+   "lots": 0.0021,
+   "risk_eur": 8.68,
+   "pip_value_eur": 0.1002,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-18T10:00:14Z",
+   "last_check": "2026-12-18T10:00:02Z",
+   "last_tick": 1797588311.698,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 42.53155,
+   "unrealized_eur": -0.04,
+   "unrealized_pips": -0.4,
+   "lots_initial": 0.0021,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "XAGUSD",
+    "weekday": 4,
+    "hour": 10,
+    "width": 0.359,
+    "strength": 0.059
+   },
+   "exit_at": "2026-12-18T20:00:00Z",
+   "best_price": 42.53155,
+   "pip_value_now": 0.0979,
+   "exit_cost": 0.15
+  }
+ ],
  "closed": [
   {
    "id": "XAGUSD-20261214T0800",
