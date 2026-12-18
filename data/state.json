@@ -1,70 +1,109 @@
 {
  "balance": 289.4,
  "equity": 289.4,
- "margin_used": 0,
+ "margin_used": 33.33,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-18T13:59:04Z",
- "open_positions": [],
+ "last_run": "2026-12-18T14:08:35Z",
+ "open_positions": [
+  {
+   "id": "EURUSD-20261218T1400",
+   "pair": "EURUSD",
+   "side": "SELL",
+   "entry": 1.06901,
+   "signal_price": 1.06906,
+   "sl": 1.071364,
+   "tp": 1.06405,
+   "sl_initial": 1.071364,
+   "lots": 0.01,
+   "risk_eur": 2.16,
+   "pip_value_eur": 0.0935,
+   "margin_eur": 33.33,
+   "opened_at": "2026-12-18T14:00:32Z",
+   "last_check": "2026-12-18T14:00:32Z",
+   "last_tick": 1797602432.169115,
+   "score": 50,
+   "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 1.06906,
+   "unrealized_eur": 0.0,
+   "unrealized_pips": 0.0,
+   "lots_initial": 0.01,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "steps": [
+    [
+     15.0,
+     5.0
+    ],
+    [
+     30.0,
+     15.0
+    ]
+   ],
+   "strategy": "nunzio"
+  }
+ ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.06935,
-   "time": "2026-12-18T13:58:20Z",
+   "price": 1.06906,
+   "time": "2026-12-18T14:08:26Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.280485,
-   "time": "2026-12-18T13:58:21Z",
+   "price": 1.279815,
+   "time": "2026-12-18T14:08:26Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.835115,
-   "time": "2026-12-18T13:58:21Z",
+   "price": 0.83533,
+   "time": "2026-12-18T14:08:28Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6425,
-   "time": "2026-12-18T13:58:22Z",
+   "price": 161.6775,
+   "time": "2026-12-18T14:08:28Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86876,
-   "time": "2026-12-18T13:58:22Z",
+   "price": 0.86908,
+   "time": "2026-12-18T14:08:28Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.646655,
-   "time": "2026-12-18T13:58:22Z",
+   "price": 0.646205,
+   "time": "2026-12-18T14:08:29Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.444165,
-   "time": "2026-12-18T13:59:03Z",
+   "price": 1.44443,
+   "time": "2026-12-18T14:08:30Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3638.905,
-   "time": "2026-12-18T13:58:24Z",
+   "price": 3637.225,
+   "time": "2026-12-18T14:08:30Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 42.36905,
-   "time": "2026-12-18T13:59:03Z",
+   "price": 42.22055,
+   "time": "2026-12-18T14:08:31Z",
    "live": true
   },
   "US500": {
-   "price": 7179.2,
-   "time": "2026-12-18T13:58:25Z",
+   "price": 7178.75,
+   "time": "2026-12-18T14:08:32Z",
    "live": true
   },
   "US30": {
-   "price": 48986.2,
-   "time": "2026-12-18T13:58:25Z",
+   "price": 48955.2,
+   "time": "2026-12-18T14:08:32Z",
    "live": true
   },
   "GER40": {
-   "price": 25312.1,
-   "time": "2026-12-18T13:58:25Z",
+   "price": 25309.6,
+   "time": "2026-12-18T14:08:32Z",
    "live": true
   }
  },
@@ -72,26 +111,30 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-18T12:00:00Z",
-  "GBPUSD": "2026-12-18T12:00:00Z",
-  "EURGBP": "2026-12-18T12:00:00Z",
-  "USDJPY": "2026-12-18T12:00:00Z",
-  "USDCHF": "2026-12-18T12:00:00Z",
-  "AUDUSD": "2026-12-18T12:00:00Z",
-  "USDCAD": "2026-12-18T12:00:00Z",
-  "XAUUSD": "2026-12-18T12:00:00Z",
+  "EURUSD": "2026-12-18T13:00:00Z",
+  "GBPUSD": "2026-12-18T13:00:00Z",
+  "EURGBP": "2026-12-18T13:00:00Z",
+  "USDJPY": "2026-12-18T13:00:00Z",
+  "USDCHF": "2026-12-18T13:00:00Z",
+  "AUDUSD": "2026-12-18T13:00:00Z",
+  "USDCAD": "2026-12-18T13:00:00Z",
+  "XAUUSD": "2026-12-18T13:00:00Z",
   "XAGUSD": "2026-12-18T12:00:00Z",
-  "US500": "2026-12-18T12:00:00Z",
-  "US30": "2026-12-18T12:00:00Z",
-  "GER40": "2026-12-18T12:00:00Z"
+  "US500": "2026-12-18T13:00:00Z",
+  "US30": "2026-12-18T13:00:00Z",
+  "GER40": "2026-12-18T13:00:00Z"
  },
  "tg_offset": 0,
  "tg_chat_id": 794818610,
  "last_weekly_report": "2026-12-13T17:00:09Z",
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {},
- "status_line": "Fusione con soldi finti: sugli indici (S&P 500, Dow Jones, DAX) le nostre regole, ogni mattina tra le 9 e le 14 italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute (EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD) il metodo di Nunzio, a ogni ora con le borse aperte.",
+ "fail_since": {
+  "m15-AUDUSD": "2026-12-18T14:00:32Z",
+  "m15-XAUUSD": "2026-12-18T14:00:32Z",
+  "m15-XAGUSD": "2026-12-18T14:00:32Z"
+ },
+ "status_line": "Ha 1 operazione aperta (EUR/USD): in questo momento +0,00 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
