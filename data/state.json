@@ -1,10 +1,10 @@
 {
  "balance": 289.4,
- "equity": 290.77,
+ "equity": 290.75,
  "margin_used": 33.33,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-18T15:06:24Z",
+ "last_run": "2026-12-18T15:07:04Z",
  "open_positions": [
   {
    "id": "EURUSD-20261218T1400",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.0935,
    "margin_eur": 33.33,
    "opened_at": "2026-12-18T14:00:32Z",
-   "last_check": "2026-12-18T15:00:02Z",
-   "last_tick": 1797606382.951,
+   "last_check": "2026-12-18T15:00:08Z",
+   "last_tick": 1797606423.456,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 1.067495,
-   "unrealized_eur": 1.37,
-   "unrealized_pips": 14.6,
+   "last_price": 1.06752,
+   "unrealized_eur": 1.35,
+   "unrealized_pips": 14.4,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -51,8 +51,8 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.067495,
-   "time": "2026-12-18T15:06:22Z",
+   "price": 1.06752,
+   "time": "2026-12-18T15:07:03Z",
    "live": true
   },
   "GBPUSD": {
@@ -81,8 +81,8 @@
    "live": true
   },
   "USDCAD": {
-   "price": 1.444035,
-   "time": "2026-12-18T15:06:22Z",
+   "price": 1.44372,
+   "time": "2026-12-18T15:07:02Z",
    "live": true
   },
   "XAUUSD": {
@@ -91,8 +91,8 @@
    "live": true
   },
   "XAGUSD": {
-   "price": 42.28805,
-   "time": "2026-12-18T15:06:23Z",
+   "price": 42.31555,
+   "time": "2026-12-18T15:07:04Z",
    "live": true
   },
   "US500": {
@@ -134,7 +134,7 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (EUR/USD): in questo momento +1,37 €.",
+ "status_line": "Ha 1 operazione aperta (EUR/USD): in questo momento +1,35 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
