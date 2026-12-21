@@ -1,49 +1,6 @@
 {
  "open_positions": [
   {
-   "id": "USDCHF-20261221T0800",
-   "pair": "USDCHF",
-   "side": "BUY",
-   "entry": 0.868895,
-   "signal_price": 0.86882,
-   "sl": 0.86658,
-   "tp": 0.91173,
-   "sl_initial": 0.86658,
-   "lots": 0.0295,
-   "risk_eur": 7.14,
-   "pip_value_eur": 0.3186,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-21T08:00:00Z",
-   "last_check": "2026-12-21T10:45:02Z",
-   "last_tick": 1797850648.531,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 0.86675,
-   "unrealized_eur": -7.05,
-   "unrealized_pips": -22.2,
-   "lots_initial": 0.0295,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "USDCHF",
-    "weekday": 0,
-    "hour": 8,
-    "width": 0.275,
-    "strength": 2.37
-   },
-   "exit_at": "2026-12-21T20:00:00Z",
-   "best_price": 0.86942,
-   "pip_value_now": 0.3177,
-   "exit_cost": 0.24
-  },
-  {
    "id": "XAGUSD-20261221T0900",
    "pair": "XAGUSD",
    "side": "SELL",
@@ -57,15 +14,15 @@
    "pip_value_eur": 0.0928,
    "margin_eur": 0.0,
    "opened_at": "2026-12-21T09:00:49Z",
-   "last_check": "2026-12-21T10:45:02Z",
-   "last_tick": 1797850648.134,
+   "last_check": "2026-12-21T10:45:06Z",
+   "last_tick": 1797850741.358,
    "score": 50,
    "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 42.71255,
-   "unrealized_eur": -0.18,
-   "unrealized_pips": -1.9,
+   "last_price": 42.72105,
+   "unrealized_eur": -0.26,
+   "unrealized_pips": -2.8,
    "lots_initial": 0.002,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -887,7 +844,32 @@
     "strength": 2.602
    },
    "studio": true
+  },
+  {
+   "id": "USDCHF-20261221T0800",
+   "pair": "USDCHF",
+   "side": "BUY",
+   "entry": 0.868895,
+   "exit": 0.86647,
+   "sl_initial": 0.86658,
+   "tp": 0.91173,
+   "lots": 0.0295,
+   "opened_at": "2026-12-21T08:00:00Z",
+   "closed_at": "2026-12-21T10:58:18Z",
+   "result": "SL",
+   "pnl_eur": -7.7,
+   "pnl_pips": -24.3,
+   "r_multiple": -1.05,
+   "score": 50,
+   "ctx": {
+    "pair": "USDCHF",
+    "weekday": 0,
+    "hour": 8,
+    "width": 0.275,
+    "strength": 2.37
+   },
+   "studio": true
   }
  ],
- "balance": 63.04
+ "balance": 55.34
 }
