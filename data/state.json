@@ -1,10 +1,10 @@
 {
  "balance": 289.81,
- "equity": 290.76,
+ "equity": 290.37,
  "margin_used": 71.78,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-21T08:03:54Z",
+ "last_run": "2026-12-21T08:05:22Z",
  "open_positions": [
   {
    "id": "EURUSD-20261218T2100",
@@ -20,8 +20,8 @@
    "pip_value_eur": 0.0937,
    "margin_eur": 33.33,
    "opened_at": "2026-12-18T21:00:06Z",
-   "last_check": "2026-12-21T08:00:04Z",
-   "last_tick": 1797840234.324,
+   "last_check": "2026-12-21T08:00:08Z",
+   "last_tick": 1797840322.274,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": false,
@@ -60,15 +60,15 @@
    "pip_value_eur": 0.03,
    "margin_eur": 38.45,
    "opened_at": "2026-12-21T08:00:52Z",
-   "last_check": "2026-12-21T08:00:04Z",
-   "last_tick": 1797840234.067169,
+   "last_check": "2026-12-21T08:00:08Z",
+   "last_tick": 1797840322.048266,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 25688.1,
-   "unrealized_eur": 1.59,
-   "unrealized_pips": 53.0,
+   "last_price": 25675.1,
+   "unrealized_eur": 1.2,
+   "unrealized_pips": 40.0,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -85,7 +85,7 @@
     "width": 0.347,
     "strength": 0.031
    },
-   "best_price": 25688.1,
+   "best_price": 25700.6,
    "pip_value_now": 0.03,
    "exit_cost": 0.02
   }
@@ -93,62 +93,62 @@
  "last_prices": {
   "EURUSD": {
    "price": 1.06741,
-   "time": "2026-12-21T08:03:54Z",
+   "time": "2026-12-21T08:05:22Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.27629,
-   "time": "2026-12-21T08:03:32Z",
+   "price": 1.27639,
+   "time": "2026-12-21T08:04:38Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836405,
-   "time": "2026-12-21T08:03:32Z",
+   "price": 0.836345,
+   "time": "2026-12-21T08:04:38Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.752,
-   "time": "2026-12-21T08:03:33Z",
+   "price": 161.7255,
+   "time": "2026-12-21T08:04:39Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.868865,
-   "time": "2026-12-21T08:03:33Z",
+   "price": 0.86875,
+   "time": "2026-12-21T08:04:39Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.647485,
-   "time": "2026-12-21T08:03:33Z",
+   "price": 0.64751,
+   "time": "2026-12-21T08:04:39Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.441265,
-   "time": "2026-12-21T08:03:34Z",
+   "price": 1.441295,
+   "time": "2026-12-21T08:04:40Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3645.705,
-   "time": "2026-12-21T08:03:35Z",
+   "price": 3646.075,
+   "time": "2026-12-21T08:04:40Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 42.66555,
-   "time": "2026-12-21T08:03:35Z",
+   "price": 42.66405,
+   "time": "2026-12-21T08:04:41Z",
    "live": true
   },
   "US500": {
-   "price": 7327.65,
-   "time": "2026-12-21T08:03:36Z",
+   "price": 7327.75,
+   "time": "2026-12-21T08:04:41Z",
    "live": true
   },
   "US30": {
-   "price": 49640.8,
-   "time": "2026-12-21T08:03:36Z",
+   "price": 49637.8,
+   "time": "2026-12-21T08:04:42Z",
    "live": true
   },
   "GER40": {
-   "price": 25688.1,
-   "time": "2026-12-21T08:03:54Z",
+   "price": 25675.1,
+   "time": "2026-12-21T08:05:22Z",
    "live": true
   }
  },
@@ -175,7 +175,7 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 2 operazioni aperte (EUR/USD, DAX): in questo momento +0,95 €.",
+ "status_line": "Ha 2 operazioni aperte (EUR/USD, DAX): in questo momento +0,56 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
