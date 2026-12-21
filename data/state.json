@@ -1,10 +1,10 @@
 {
  "balance": 289.81,
- "equity": 289.65,
+ "equity": 289.71,
  "margin_used": 71.78,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-21T08:33:09Z",
+ "last_run": "2026-12-21T08:34:44Z",
  "open_positions": [
   {
    "id": "EURUSD-20261218T2100",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.0937,
    "margin_eur": 33.33,
    "opened_at": "2026-12-18T21:00:06Z",
-   "last_check": "2026-12-21T08:30:01Z",
-   "last_tick": 1797841989.79,
+   "last_check": "2026-12-21T08:30:06Z",
+   "last_tick": 1797842084.323,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 1.067715,
-   "unrealized_eur": -0.93,
-   "unrealized_pips": -9.9,
+   "last_price": 1.06767,
+   "unrealized_eur": -0.89,
+   "unrealized_pips": -9.5,
    "lots_initial": 0.01,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -60,15 +60,15 @@
    "pip_value_eur": 0.03,
    "margin_eur": 38.45,
    "opened_at": "2026-12-21T08:00:52Z",
-   "last_check": "2026-12-21T08:30:01Z",
-   "last_tick": 1797841989.461601,
+   "last_check": "2026-12-21T08:30:06Z",
+   "last_tick": 1797842084.293653,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 25660.6,
-   "unrealized_eur": 0.77,
-   "unrealized_pips": 25.5,
+   "last_price": 25661.6,
+   "unrealized_eur": 0.79,
+   "unrealized_pips": 26.5,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -92,63 +92,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.067715,
-   "time": "2026-12-21T08:33:09Z",
+   "price": 1.06767,
+   "time": "2026-12-21T08:34:44Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.27635,
-   "time": "2026-12-21T08:33:04Z",
+   "price": 1.276445,
+   "time": "2026-12-21T08:34:11Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836515,
-   "time": "2026-12-21T08:33:04Z",
+   "price": 0.83647,
+   "time": "2026-12-21T08:34:11Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6375,
-   "time": "2026-12-21T08:33:05Z",
+   "price": 161.6305,
+   "time": "2026-12-21T08:34:11Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86893,
-   "time": "2026-12-21T08:33:06Z",
+   "price": 0.86894,
+   "time": "2026-12-21T08:34:12Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.64778,
-   "time": "2026-12-21T08:33:06Z",
+   "price": 0.64791,
+   "time": "2026-12-21T08:34:12Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.441455,
-   "time": "2026-12-21T08:33:05Z",
+   "price": 1.44143,
+   "time": "2026-12-21T08:34:11Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3643.565,
-   "time": "2026-12-21T08:33:07Z",
+   "price": 3643.435,
+   "time": "2026-12-21T08:34:14Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 42.57555,
-   "time": "2026-12-21T08:33:06Z",
+   "price": 42.57655,
+   "time": "2026-12-21T08:34:13Z",
    "live": true
   },
   "US500": {
-   "price": 7324.85,
-   "time": "2026-12-21T08:33:08Z",
+   "price": 7326.25,
+   "time": "2026-12-21T08:34:14Z",
    "live": true
   },
   "US30": {
-   "price": 49641.8,
-   "time": "2026-12-21T08:33:08Z",
+   "price": 49646.8,
+   "time": "2026-12-21T08:34:14Z",
    "live": true
   },
   "GER40": {
-   "price": 25660.6,
-   "time": "2026-12-21T08:33:09Z",
+   "price": 25661.6,
+   "time": "2026-12-21T08:34:44Z",
    "live": true
   }
  },
@@ -175,7 +175,7 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 2 operazioni aperte (EUR/USD, DAX): in questo momento -0,16 €.",
+ "status_line": "Ha 2 operazioni aperte (EUR/USD, DAX): in questo momento -0,10 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
