@@ -1,10 +1,10 @@
 {
  "balance": 270.31,
- "equity": 273.56,
+ "equity": 273.6,
  "margin_used": 69.27,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-21T11:30:00Z",
+ "last_run": "2026-12-21T11:30:18Z",
  "open_positions": [
   {
    "id": "GER40-20261221T0800",
@@ -20,8 +20,8 @@
    "pip_value_eur": 0.03,
    "margin_eur": 38.45,
    "opened_at": "2026-12-21T08:00:00Z",
-   "last_check": "2026-12-21T11:15:08Z",
-   "last_tick": 1797852599.757646,
+   "last_check": "2026-12-21T11:30:00Z",
+   "last_tick": 1797852618.657836,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
@@ -63,15 +63,15 @@
    "pip_value_eur": 0.0841,
    "margin_eur": 30.82,
    "opened_at": "2026-12-21T11:19:41Z",
-   "last_check": "2026-12-21T11:15:08Z",
-   "last_tick": 1797852599.651475,
+   "last_check": "2026-12-21T11:30:00Z",
+   "last_tick": 1797852618.491598,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 7333.55,
-   "unrealized_eur": 0.02,
-   "unrealized_pips": 0.2,
+   "last_price": 7334.05,
+   "unrealized_eur": 0.06,
+   "unrealized_pips": 0.7,
    "lots_initial": 0.09,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -89,69 +89,69 @@
     "strength": 0.691
    },
    "best_price": 7334.65,
-   "pip_value_now": 0.0841,
+   "pip_value_now": 0.084,
    "exit_cost": 0.03
   }
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.070765,
-   "time": "2026-12-21T11:29:04Z",
+   "price": 1.07085,
+   "time": "2026-12-21T11:30:11Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.278575,
-   "time": "2026-12-21T11:29:05Z",
+   "price": 1.278655,
+   "time": "2026-12-21T11:30:13Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.837475,
-   "time": "2026-12-21T11:29:05Z",
+   "price": 0.83748,
+   "time": "2026-12-21T11:30:14Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.536,
-   "time": "2026-12-21T11:29:06Z",
+   "price": 161.513,
+   "time": "2026-12-21T11:30:14Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86663,
-   "time": "2026-12-21T11:29:06Z",
+   "price": 0.866515,
+   "time": "2026-12-21T11:30:15Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.648635,
-   "time": "2026-12-21T11:29:07Z",
+   "price": 0.64864,
+   "time": "2026-12-21T11:30:11Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.44118,
-   "time": "2026-12-21T11:29:07Z",
+   "price": 1.44117,
+   "time": "2026-12-21T11:30:16Z",
    "live": true
   },
   "US500": {
-   "price": 7333.55,
-   "time": "2026-12-21T11:29:59Z",
+   "price": 7334.05,
+   "time": "2026-12-21T11:30:18Z",
    "live": true
   },
   "US30": {
-   "price": 49736.8,
-   "time": "2026-12-21T11:29:11Z",
+   "price": 49739.8,
+   "time": "2026-12-21T11:30:18Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3645.65,
-   "time": "2026-12-21T11:29:10Z",
+   "price": 3647.58,
+   "time": "2026-12-21T11:30:17Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 42.73805,
-   "time": "2026-12-21T11:30:00Z",
+   "price": 42.78755,
+   "time": "2026-12-21T11:30:17Z",
    "live": true
   },
   "GER40": {
    "price": 25742.6,
-   "time": "2026-12-21T11:29:59Z",
+   "time": "2026-12-21T11:30:18Z",
    "live": true
   }
  },
@@ -177,7 +177,7 @@
  "last_weekly_report": "2026-12-20T17:00:03Z",
  "last_error_notice": "2026-12-02T14:00:02Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Ha 2 operazioni aperte (DAX, S&P 500): in questo momento +3,25 €.",
+ "status_line": "Ha 2 operazioni aperte (DAX, S&P 500): in questo momento +3,29 €.",
  "market_open": true,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
