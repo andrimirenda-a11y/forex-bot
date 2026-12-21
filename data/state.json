@@ -1,10 +1,10 @@
 {
  "balance": 287.28,
- "equity": 289.56,
+ "equity": 289.66,
  "margin_used": 38.45,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-21T10:20:54Z",
+ "last_run": "2026-12-21T10:21:23Z",
  "open_positions": [
   {
    "id": "GER40-20261221T0800",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.03,
    "margin_eur": 38.45,
    "opened_at": "2026-12-21T08:00:52Z",
-   "last_check": "2026-12-21T10:15:01Z",
-   "last_tick": 1797848454.443489,
+   "last_check": "2026-12-21T10:15:06Z",
+   "last_tick": 1797848483.906451,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 25711.1,
-   "unrealized_eur": 2.28,
-   "unrealized_pips": 76.0,
+   "last_price": 25714.6,
+   "unrealized_eur": 2.38,
+   "unrealized_pips": 79.5,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -92,8 +92,8 @@
    "live": true
   },
   "XAGUSD": {
-   "price": 42.71435,
-   "time": "2026-12-21T10:20:53Z",
+   "price": 42.71605,
+   "time": "2026-12-21T10:21:23Z",
    "live": true
   },
   "US500": {
@@ -107,8 +107,8 @@
    "live": true
   },
   "GER40": {
-   "price": 25711.1,
-   "time": "2026-12-21T10:20:54Z",
+   "price": 25714.6,
+   "time": "2026-12-21T10:21:23Z",
    "live": true
   }
  },
@@ -135,7 +135,7 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (DAX): in questo momento +2,28 €.",
+ "status_line": "Ha 1 operazione aperta (DAX): in questo momento +2,38 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
