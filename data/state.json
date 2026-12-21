@@ -1,10 +1,10 @@
 {
  "balance": 270.31,
- "equity": 271.12,
+ "equity": 271.45,
  "margin_used": 38.45,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-21T09:23:53Z",
+ "last_run": "2026-12-21T09:25:30Z",
  "open_positions": [
   {
    "id": "GER40-20261221T0800",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.03,
    "margin_eur": 38.45,
    "opened_at": "2026-12-21T08:00:00Z",
-   "last_check": "2026-12-21T09:15:04Z",
-   "last_tick": 1797845033.752011,
+   "last_check": "2026-12-21T09:15:08Z",
+   "last_tick": 1797845130.731645,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 25662.1,
-   "unrealized_eur": 0.81,
-   "unrealized_pips": 27.0,
+   "last_price": 25673.1,
+   "unrealized_eur": 1.14,
+   "unrealized_pips": 38.0,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -52,63 +52,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.06938,
-   "time": "2026-12-21T09:23:21Z",
+   "price": 1.069395,
+   "time": "2026-12-21T09:24:26Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.27749,
-   "time": "2026-12-21T09:23:52Z",
+   "price": 1.277415,
+   "time": "2026-12-21T09:25:29Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.83704,
-   "time": "2026-12-21T09:23:21Z",
+   "price": 0.837085,
+   "time": "2026-12-21T09:24:29Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6305,
-   "time": "2026-12-21T09:23:18Z",
+   "price": 161.6425,
+   "time": "2026-12-21T09:24:29Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86804,
-   "time": "2026-12-21T09:23:52Z",
+   "price": 0.86821,
+   "time": "2026-12-21T09:25:29Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.64796,
-   "time": "2026-12-21T09:23:24Z",
+   "price": 0.64793,
+   "time": "2026-12-21T09:24:31Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.44206,
-   "time": "2026-12-21T09:23:24Z",
+   "price": 1.442145,
+   "time": "2026-12-21T09:24:31Z",
    "live": true
   },
   "US500": {
-   "price": 7328.45,
-   "time": "2026-12-21T09:23:26Z",
+   "price": 7328.25,
+   "time": "2026-12-21T09:24:33Z",
    "live": true
   },
   "US30": {
-   "price": 49641.2,
-   "time": "2026-12-21T09:23:27Z",
+   "price": 49628.8,
+   "time": "2026-12-21T09:24:33Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3643.47,
-   "time": "2026-12-21T09:23:25Z",
+   "price": 3643.665,
+   "time": "2026-12-21T09:24:31Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 42.64605,
-   "time": "2026-12-21T09:23:53Z",
+   "price": 42.64205,
+   "time": "2026-12-21T09:25:29Z",
    "live": true
   },
   "GER40": {
-   "price": 25662.1,
-   "time": "2026-12-21T09:23:53Z",
+   "price": 25673.1,
+   "time": "2026-12-21T09:25:30Z",
    "live": true
   }
  },
@@ -134,7 +134,7 @@
  "last_weekly_report": "2026-12-20T17:00:03Z",
  "last_error_notice": "2026-12-02T14:00:02Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Ha 1 operazione aperta (DAX): in questo momento +0,81 €.",
+ "status_line": "Ha 1 operazione aperta (DAX): in questo momento +1,14 €.",
  "market_open": true,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
