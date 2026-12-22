@@ -681,7 +681,7 @@ class Bot:
                         kind = "no"
                         text = (f"Alle {it(done.index[0] + pd.Timedelta(hours=1))} il prezzo è uscito "
                                 f"{'sopra' if r['ct_signal'] == 1 else 'sotto'} il range, ma CONTRO il trend ({trend}): "
-                                f"sul conto non entro, la seguo solo sulla carta ↩️.")
+                                + ("sul conto non entro, la seguo solo sulla carta ↩️." if live else "niente, nemmeno sulla carta."))
                 elif win_open:
                     kind = "ready"
                     want, bad = ((f"compro se un'ora chiude sopra {px(pair, hi)}", f"sotto {px(pair, lo)}") if tr == 1 else
