@@ -557,3 +557,5 @@ details.tech[open] summary { margin-bottom: 10px; }
 .th-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
 .th-top .muted { font-size: 12px; white-space: nowrap; }
 .th-foot { font-size: 12px; margin-top: 6px; }
+.th-live { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.th-live b { color: var(--text, #fff); }
