@@ -1387,7 +1387,9 @@
     if (CFG.profile === "fusion") {     // secondo bot: titolo diverso e pulsante per tornare al bot base
       document.title = "Fusione · Forex Bot";
       var bn = $("brandName"); if (bn) bn.textContent = "🧬 Fusione";
-      var sw = $("profileSwitch"); if (sw) { sw.textContent = "Bot base"; sw.href = "./"; }
+      var sw = $("profileSwitch"); if (sw) { sw.textContent = "Bot base"; sw.href = "./?base"; }
+    } else {
+      var sw2 = $("profileSwitch"); if (sw2) sw2.href = "./";
     }
     if (DEMO) $("demoPill").hidden = false;
     if (!DEMO && (!CFG.owner || !CFG.repo)) {
