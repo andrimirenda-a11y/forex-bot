@@ -174,6 +174,45 @@ def build(h1: pd.DataFrame, params: dict | None = None) -> pd.DataFrame:
     return df
 
 
+def watch(h1: pd.DataFrame):
+    """Per l'app: il prossimo livello giornaliero da rompere oggi nel verso del trend, come lo vede build() adesso.
+    Restituisce (verso, prezzo che una chiusura oraria deve superare, zona_lo, zona_hi) oppure None."""
+    df = h1[["open", "high", "low", "close"]]
+    if len(df) < ATR_H + 2:
+        return None
+    d = daily(df)
+    p = int(np.searchsorted(d.index.values, df.index[-1].floor("1D").to_datetime64(), side="left")) - 1
+    if p < LOOK:
+        return None
+    dh, dl, dc = d["high"].values, d["low"].values, d["close"].values
+    dpc = d["close"].shift()
+    dtr = pd.concat([d["high"] - d["low"], (d["high"] - dpc).abs(), (d["low"] - dpc).abs()], axis=1).max(axis=1)
+    datr = dtr.rolling(ATR_D).mean().values
+    sma = d["close"].rolling(SMA_N).mean()
+    slope = (sma - sma.shift(SLOPE_LAG)).values
+    if not (np.isfinite(datr[p]) and np.isfinite(slope[p])) or slope[p] == 0:
+        return None
+    sh, sl = swings(dh, dl)
+    idx = np.arange(p - LOOK + 1, p - 1)
+    zl, zh = zones(np.concatenate([dh[idx][sh[idx]], dl[idx][sl[idx]]]), ZONE_TOL * datr[p])
+    pc = df["close"].shift()
+    htr = pd.concat([df["high"] - df["low"], (df["high"] - pc).abs(), (df["low"] - pc).abs()], axis=1).max(axis=1)
+    a = float(htr.rolling(ATR_H).mean().iloc[-1])
+    c = float(df["close"].iloc[-1])
+    if not len(zl) or not (a > 0):
+        return None
+    if slope[p] > 0:
+        ok = (zl > dc[p]) & (zh + BREAK_BUF * a > c)
+        if not ok.any():
+            return None
+        j = int(np.argmin(np.where(ok, zh, np.inf)))
+        return 1, float(zh[j] + BREAK_BUF * a), float(zl[j]), float(zh[j])
+    ok = (zh < dc[p]) & (zl - BREAK_BUF * a < c)
+    if not ok.any():
+        return None
+    j = int(np.argmax(np.where(ok, zl, -np.inf)))
+    return -1, float(zl[j] - BREAK_BUF * a), float(zl[j]), float(zh[j])
+
 def _n(x) -> str:
     return f"{float(x):,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
