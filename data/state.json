@@ -1,10 +1,10 @@
 {
  "balance": 295.17,
- "equity": 299.07,
+ "equity": 299.05,
  "margin_used": 60.61,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-22T18:11:04Z",
+ "last_run": "2026-12-22T18:12:35Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261221T1600",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.2803,
    "margin_eur": 60.61,
    "opened_at": "2026-12-21T16:00:19Z",
-   "last_check": "2026-12-22T18:00:00Z",
-   "last_tick": 1797963060.448,
+   "last_check": "2026-12-22T18:00:04Z",
+   "last_tick": 1797963155.15,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.65008,
-   "unrealized_eur": 3.9,
-   "unrealized_pips": 13.9,
+   "last_price": 0.650075,
+   "unrealized_eur": 3.88,
+   "unrealized_pips": 13.8,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -51,63 +51,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.070225,
-   "time": "2026-12-22T18:10:58Z",
+   "price": 1.070215,
+   "time": "2026-12-22T18:12:00Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.27955,
-   "time": "2026-12-22T18:10:58Z",
+   "price": 1.279515,
+   "time": "2026-12-22T18:12:00Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.8364,
-   "time": "2026-12-22T18:10:59Z",
+   "price": 0.83642,
+   "time": "2026-12-22T18:12:05Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6625,
-   "time": "2026-12-22T18:10:59Z",
+   "price": 161.6605,
+   "time": "2026-12-22T18:12:08Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.864575,
-   "time": "2026-12-22T18:11:00Z",
+   "price": 0.864635,
+   "time": "2026-12-22T18:12:10Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.65008,
-   "time": "2026-12-22T18:11:00Z",
+   "price": 0.650075,
+   "time": "2026-12-22T18:12:35Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.43466,
-   "time": "2026-12-22T18:11:00Z",
+   "price": 1.434665,
+   "time": "2026-12-22T18:12:10Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3587.835,
-   "time": "2026-12-22T18:11:01Z",
+   "price": 3588.65,
+   "time": "2026-12-22T18:12:35Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.09005,
-   "time": "2026-12-22T18:11:01Z",
+   "price": 41.10605,
+   "time": "2026-12-22T18:12:33Z",
    "live": true
   },
   "US500": {
-   "price": 7292.65,
-   "time": "2026-12-22T18:11:02Z",
+   "price": 7293.35,
+   "time": "2026-12-22T18:12:35Z",
    "live": true
   },
   "US30": {
-   "price": 49710.6,
-   "time": "2026-12-22T18:11:02Z",
+   "price": 49709.4,
+   "time": "2026-12-22T18:12:12Z",
    "live": true
   },
   "GER40": {
-   "price": 26030.8,
-   "time": "2026-12-22T18:11:02Z",
+   "price": 26031.4,
+   "time": "2026-12-22T18:12:12Z",
    "live": true
   }
  },
@@ -123,8 +123,8 @@
   "AUDUSD": "2026-12-22T17:00:00Z",
   "USDCAD": "2026-12-22T17:00:00Z",
   "XAUUSD": "2026-12-22T17:00:00Z",
-  "XAGUSD": "2026-12-22T16:00:00Z",
-  "US500": "2026-12-22T16:00:00Z",
+  "XAGUSD": "2026-12-22T17:00:00Z",
+  "US500": "2026-12-22T17:00:00Z",
   "US30": "2026-12-22T16:00:00Z",
   "GER40": "2026-12-22T17:00:00Z"
  },
@@ -133,14 +133,8 @@
  "last_weekly_report": "2026-12-20T17:00:17Z",
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {
-  "m15-AUDUSD": "2026-12-22T18:00:03Z",
-  "m15-XAUUSD": "2026-12-22T18:00:03Z",
-  "m15-XAGUSD": "2026-12-22T18:00:03Z",
-  "m15-US500": "2026-12-22T18:00:03Z",
-  "m15-US30": "2026-12-22T18:00:03Z"
- },
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +3,90 €.",
+ "fail_since": {},
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +3,88 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -271,12 +265,12 @@
    "kind": "study"
   },
   "XAGUSD": {
-   "t": "2026-12-22T17:00:00Z",
+   "t": "2026-12-22T18:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sotto il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "US500": {
-   "t": "2026-12-22T17:00:00Z",
+   "t": "2026-12-22T18:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): sul conto non entro, la seguo solo sulla carta ↩️. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
    "kind": "no"
   },
