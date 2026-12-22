@@ -768,9 +768,10 @@
     if (lockAt !== null && !tgs.length && safe === null) marks.push({ px: lockAt, t: "🔒 stop segue", k: "" });
     if (n(p.tp) !== null && !tgs.length && lockAt === null) marks.push({ px: n(p.tp), t: "🎯 take profit", k: "" });
     var marksH = marks.map(function (m) {
-      var f = at(m.px);
+      var f = at(m.px), g = eurAt(m.px);
       if (f === null || m.px < lo - 1e-12 || m.px > hi + 1e-12) return "";
       return '<div class="pc-tick lv' + (f < 12 ? " at-l" : f > 88 ? " at-r" : "") + '" style="left:' + f.toFixed(1) + '%"><span>' + esc(m.t) +
+        (g !== null ? "<br><b>" + C.fmtEur(g, { sign: true }) + "</b>" : "") +
         (m.k ? "<br><i>" + esc(m.k) + "</i>" : "") + "</span></div>";
     }).join("");
     var entryIn = entry !== null && entry >= lo && entry <= hi;   // entrata fuori dalla barra (stop già in guadagno): barra tutta verde, niente segno
