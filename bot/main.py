@@ -670,6 +670,7 @@ class Bot:
         bar_end = built.index[-1] + pd.Timedelta(hours=1)
         open_here = any(p["pair"] == pair for p in self.state["open_positions"])
         kind, text = "wait", ""
+        th_level = None          # (prezzo, verso) che una chiusura oraria deve superare: l'app mostra quanto manca
         if mode == "prova":
             live = pair in london.LIVE_PAIRS
             loc_end = bar_end.tz_convert(london.TZ)
@@ -726,14 +727,34 @@ class Bot:
                     kind = "ready"
                     want, bad = ((f"compro se un'ora chiude sopra {px(pair, hi)}", f"sotto {px(pair, lo)}") if tr == 1 else
                                  (f"vendo se un'ora chiude sotto {px(pair, lo)}", f"sopra {px(pair, hi)}"))
+                    th_level = (hi, 1) if tr == 1 else (lo, -1)
                     text = (f"Trend {trend}: {want} (entro le 14 italiane), se non c'è una notizia importante vicina "
                             f"e il prezzo non è già scappato. Se invece chiude {bad} è contro trend: non entro, la seguo "
                             f"solo sulla carta.")
                 else:
                     kind = "no"
-                    text = "Stamattina il prezzo è rimasto dentro il range della notte: nessuna rottura, oggi niente."
-                if not win_open and live and pair in livelli.PAIRS and loc_end.hour < 16:
-                    text += " Fino alle 17 controllo anche i livelli giornalieri 📐."
+                    text = "Stamattina il prezzo è rimasto dentro il range della notte: nessuna rottura col metodo di Londra."
+            if live and pair in livelli.PAIRS and loc_end.hour >= london.TRADE_END and not open_here:
+                # pomeriggio: il metodo di Londra ha già deciso; ora conta la rottura dei livelli giornalieri (V4)
+                lv_today = [g for g in self.signals if g.get("pair") == pair and g.get("strategy") == "livelli"
+                            and pd.Timestamp(g["time"]).tz_convert(london.TZ).normalize() == loc_end.normalize()]
+                w = livelli.watch(built) if loc_end.hour < 16 and not lv_today else None
+                if lv_today:
+                    g = lv_today[-1]
+                    extra = ("📐 Nel pomeriggio ho trovato una rottura di livello giornaliero: " +
+                             ("l'ho aperta." if g.get("status") == "aperto" else f"non aperta ({g.get('note') or 'filtro del bot'})."))
+                elif loc_end.hour >= 16:
+                    extra = "Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9)."
+                elif w:
+                    lvl_dir, lvl = w[0], w[1]
+                    kind = "ready"
+                    extra = (f"📐 Fino alle 17 guardo i livelli giornalieri: {'compro' if lvl_dir == 1 else 'vendo'} se un'ora "
+                             f"chiude {'sopra' if lvl_dir == 1 else 'sotto'} {px(pair, lvl)} (zona dove nei giorni scorsi il "
+                             f"prezzo si è fermato più volte).")
+                    th_level = (lvl, lvl_dir)
+                else:
+                    extra = "📐 Fino alle 17 guardo i livelli giornalieri, ma oggi non c'è una zona vicina da rompere nel verso del trend."
+                text = (text + " " + extra).strip()
             if not live and kind != "no":
                 kind = "study"
         elif mode == "nunzio":
@@ -741,8 +762,10 @@ class Bot:
             if pd.notna(h) and pd.notna(lw):
                 if up == 1:
                     kind, text = "ready", f"Trend a 4 ore in salita: compro se un'ora chiude sopra {px(pair, h)} (massimo delle ultime 20 ore)."
+                    th_level = (float(h), 1)
                 elif up == -1:
                     kind, text = "ready", f"Trend a 4 ore in discesa: vendo se un'ora chiude sotto {px(pair, lw)} (minimo delle ultime 20 ore)."
+                    th_level = (float(lw), -1)
                 else:
                     kind, text = "no", "Trend a 4 ore non chiaro: aspetto."
                 if self.nunzio_loss_today() >= nunzio.DAILY_LOSS_PCT:
@@ -759,6 +782,8 @@ class Bot:
         elif self.settings.get("pausa") and kind in ("ready", "wait"):
             kind, text = "no", "Bot in pausa dalle impostazioni: non apro nulla. " + text
         th[pair] = {"t": iso(bar_end), "text": text, "kind": kind}
+        if th_level and kind == "ready" and pd.notna(th_level[0]):
+            th[pair].update(lvl=round(float(th_level[0]), 6), dir=int(th_level[1]))
 
     def act_on_signal(self, pair, mode, mod, params, row, events, can_trade):
         """Filtri, dimensione e apertura (o scarto / operazione di studio) di un segnale della candela appena chiusa."""
