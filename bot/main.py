@@ -377,9 +377,11 @@ class Bot:
         self.log(f"Studio {pair} {side}: seguito sulla carta ({why})")
         if self.settings.get("notifiche_apertura", True):
             self.tell(f"📝 <b>Operazione di studio – {label(pair)}</b> ({'compra' if side == 'BUY' else 'vendi'})"
-                      + ("  📐 <i>Livello giornaliero</i>" if strategy == "livelli" else "") + "\n"
-                      f"Segnale valido, ma non la apro sul conto: {why}\n"
-                      "La seguo lo stesso sulla carta, così il test della strategia resta completo.")
+                      + ("  📐 <i>Livello giornaliero</i>" if strategy == "livelli" else
+                         "  ↩️ <i>Contro trend</i>" if strategy == "controtrend" else "") + "\n"
+                      + ("Il prezzo è uscito dal range contro il trend: la regola non entra.\n"
+                         if strategy == "controtrend" else f"Segnale valido, ma non la apro sul conto: {why}\n")
+                      + "La seguo lo stesso sulla carta, così il test della strategia resta completo.")
         return pos
 
     def manage_positions(self):
@@ -601,6 +603,13 @@ class Bot:
             row = built.iloc[-1]
             if row["signal"] != 0:
                 cands.append((mode, mod, params, row))
+            elif (mode == "prova" and pair in london.LIVE_PAIRS and int(row.get("ct_signal", 0) or 0) != 0
+                  and not self.settings.get("pausa")):
+                # rottura contro il trend: solo sulla carta, per vedere dal vivo come sarebbe andata
+                ct_side = "BUY" if int(row["ct_signal"]) == 1 else "SELL"
+                self.open_study(pair, ct_side, float(row["entry"]), float(row["ct_sl"]), float(row["ct_tp"]), row,
+                                params, "rottura contro il trend: su 8 anni perdeva, la seguo solo sulla carta per "
+                                "controllarla dal vivo", strategy="controtrend")
             # V4 (bot/livelli.py): aggiunta al London sugli indici, valutata a ogni chiusura oraria (finestre 07-10 e
             # 13-15 di Londra, le decide build). Se nella stessa candela segnalano entrambe, prima il London.
             if mode == "prova" and pair in livelli.PAIRS and pair in london.LIVE_PAIRS:
