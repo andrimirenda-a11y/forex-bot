@@ -120,7 +120,7 @@
   }
   function posProbs(p, price, buy) {
     if (!PROBS || !PROBS.table) return null;
-    if (p.strategy === "livelli") return null;        // le probabilità salvate sono quelle del breakout di Londra
+    if (p.strategy && p.strategy !== "prova") return null;   // le probabilità salvate sono solo quelle del breakout di Londra
     var entry = n(p.entry), sl0 = n(p.sl_initial);
     if (entry === null || sl0 === null || entry === sl0) return null;
     var risk = Math.abs(entry - sl0), d = buy ? 1 : -1;
@@ -673,7 +673,8 @@
     } else if (!positions.length) {
       var status = botStatus();
       var msg = status.cls === "on"
-        ? "Il bot entra da solo ogni mattina tra le 9 e le 14 (ora italiana), su S&P 500, Dow Jones e DAX."
+        ? "Il bot entra da solo ogni mattina tra le 9 e le 14 (ora italiana), su S&P 500, Dow Jones e DAX, più le rotture di livelli giornalieri fino alle 17." +
+          (CFG.profile === "fusion" ? " Sulle valute, col metodo di Nunzio, a ogni ora." : "")
         : (status.cls === "paused" ? "Il bot è in pausa: non apre nuovi trade." : (status.note || "Nessuna posizione aperta."));
       listBox.innerHTML = emptyState("Nessuna posizione aperta", msg, ICONS.radar);
     } else {
@@ -923,7 +924,7 @@
       }).join("") + "</div>";
     }
     html += '<p class="disclaimer">Conto finto: i risultati passati non garantiscono quelli futuri.</p>';
-    var fid = obj(data.state && data.state.fiducia), fk = Object.keys(fid);
+    var fid = Object.assign({}, obj(data.state && data.state.fiducia)), fk = Object.keys(fid);
     if (fk.length) {
       var fidRow = function (p, study) {
         var f = obj(fid[p]), m = n(f.mult), w = Math.max(0, Math.min(100, (m || 0) / 1.5 * 100));
@@ -932,12 +933,14 @@
           '<span class="fid-lv" style="color:' + col + '">' + esc(f.livello || "") + (m !== null ? " ×" + C.fmtNum(m, 2) : "") + "</span></div>";
       };
       var byMult = function (a, b) { return (n(fid[b].mult) || 0) - (n(fid[a].mult) || 0); };
+      var NZ = CFG.profile === "fusion" ? ["EURUSD", "GBPUSD", "AUDUSD", "USDJPY", "USDCHF"] : [];   // metodo di Nunzio: rischio fisso a metà
+      NZ.forEach(function (p) { if (fid[p]) fid[p] = { mult: 0.5, livello: "fissa" }; });
       var onAcc = fk.filter(function (p) { return C.LIVE_PAIRS.indexOf(p) >= 0; }).sort(byMult);
       var onPaper = fk.filter(function (p) { return C.LIVE_PAIRS.indexOf(p) < 0; }).sort(byMult);
       html += '<h2 class="section-title">Come si sta adattando il bot</h2><div class="card">';
       if (onAcc.length) {
-        html += '<div class="muted small" style="margin-bottom:8px">Sul conto: stesso rischio per tutti e tre. Su 8 anni dare più rischio ' +
-          "a chi andava meglio non aiutava sugli indici, quindi la fiducia qui è fissa (×1).</div>" + onAcc.map(function (p) { return fidRow(p, false); }).join("");
+        html += '<div class="muted small" style="margin-bottom:8px">Sul conto: stesso rischio per i tre indici (×1). Su 8 anni dare più rischio ' +
+          "a chi andava meglio non aiutava, quindi è fisso." + (NZ.length ? " Le valute, col metodo di Nunzio, rischiano la metà (×0,5)." : "") + "</div>" + onAcc.map(function (p) { return fidRow(p, false); }).join("");
       }
       if (onPaper.length) {
         html += '<details class="fid-paper"><summary class="muted small">📝 Solo sulla carta (' + onPaper.length + " strumenti, nessun soldo)</summary>" +
@@ -1062,6 +1065,8 @@
   function setupSettingsForm() {
     $("sLeva").innerHTML = C.LEVERAGES.map(function (l) { return '<option value="' + l + '">1:' + l + "</option>"; }).join("");
     renderPairChecks([]);
+    if (CFG.profile === "fusion" && $("pairsHelp")) $("pairsHelp").innerHTML = "Gli strumenti segnati «conto» aprono operazioni sul conto: i tre indici con le nostre regole, " +
+      "le cinque valute col metodo di Nunzio. Gli altri (📝) il bot li segue solo sulla carta. Se togli la spunta, lo strumento non viene più seguito.";
     var form = $("settingsForm");
     form.addEventListener("input", onFormInput);
     form.addEventListener("change", onFormInput);
