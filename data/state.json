@@ -1,10 +1,10 @@
 {
  "balance": 295.17,
- "equity": 299.7,
+ "equity": 299.54,
  "margin_used": 60.61,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-22T16:05:46Z",
+ "last_run": "2026-12-22T16:07:19Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261221T1600",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.2803,
    "margin_eur": 60.61,
    "opened_at": "2026-12-21T16:00:19Z",
-   "last_check": "2026-12-22T16:00:01Z",
-   "last_tick": 1797955541.869,
+   "last_check": "2026-12-22T16:00:04Z",
+   "last_tick": 1797955638.37,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.650305,
-   "unrealized_eur": 4.53,
-   "unrealized_pips": 16.2,
+   "last_price": 0.65025,
+   "unrealized_eur": 4.37,
+   "unrealized_pips": 15.6,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -51,63 +51,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.07004,
-   "time": "2026-12-22T16:05:39Z",
+   "price": 1.07007,
+   "time": "2026-12-22T16:06:48Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.27884,
-   "time": "2026-12-22T16:05:39Z",
+   "price": 1.279005,
+   "time": "2026-12-22T16:06:49Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836725,
-   "time": "2026-12-22T16:05:40Z",
+   "price": 0.836645,
+   "time": "2026-12-22T16:06:50Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.638,
-   "time": "2026-12-22T16:05:40Z",
+   "price": 161.63,
+   "time": "2026-12-22T16:06:51Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.864245,
-   "time": "2026-12-22T16:05:41Z",
+   "price": 0.86416,
+   "time": "2026-12-22T16:06:51Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.650305,
-   "time": "2026-12-22T16:05:41Z",
+   "price": 0.65025,
+   "time": "2026-12-22T16:07:18Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.43504,
-   "time": "2026-12-22T16:05:42Z",
+   "price": 1.434855,
+   "time": "2026-12-22T16:06:50Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3602.145,
-   "time": "2026-12-22T16:05:43Z",
+   "price": 3602.555,
+   "time": "2026-12-22T16:07:18Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.45205,
-   "time": "2026-12-22T16:05:44Z",
+   "price": 41.43515,
+   "time": "2026-12-22T16:07:19Z",
    "live": true
   },
   "US500": {
-   "price": 7304.85,
-   "time": "2026-12-22T16:05:44Z",
+   "price": 7303.75,
+   "time": "2026-12-22T16:07:18Z",
    "live": true
   },
   "US30": {
-   "price": 49786.6,
-   "time": "2026-12-22T16:05:44Z",
+   "price": 49792.2,
+   "time": "2026-12-22T16:06:54Z",
    "live": true
   },
   "GER40": {
-   "price": 26013.4,
-   "time": "2026-12-22T16:05:44Z",
+   "price": 26009.4,
+   "time": "2026-12-22T16:06:54Z",
    "live": true
   }
  },
@@ -119,7 +119,7 @@
   "GBPUSD": "2026-12-22T15:00:00Z",
   "EURGBP": "2026-12-22T15:00:00Z",
   "USDJPY": "2026-12-22T15:00:00Z",
-  "USDCHF": "2026-12-22T14:00:00Z",
+  "USDCHF": "2026-12-22T15:00:00Z",
   "AUDUSD": "2026-12-22T14:00:00Z",
   "USDCAD": "2026-12-22T15:00:00Z",
   "XAUUSD": "2026-12-22T15:00:00Z",
@@ -133,11 +133,8 @@
  "last_weekly_report": "2026-12-20T17:00:17Z",
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {
-  "m15-USDCHF": "2026-12-22T16:00:02Z",
-  "m15-AUDUSD": "2026-12-22T16:00:02Z"
- },
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,53 €.",
+ "fail_since": {},
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,37 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -248,8 +245,8 @@
    "kind": "no"
   },
   "USDCHF": {
-   "t": "2026-12-22T15:00:00Z",
-   "text": "Trend a 4 ore in discesa: vendo se un'ora chiude sotto 0.86298 (minimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
+   "t": "2026-12-22T16:00:00Z",
+   "text": "Trend a 4 ore in discesa: vendo se un'ora chiude sotto 0.86264 (minimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "AUDUSD": {
