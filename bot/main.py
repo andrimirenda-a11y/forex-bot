@@ -569,6 +569,15 @@ class Bot:
                               "pareggio: se la notizia fa saltare il prezzo, non perdiamo niente.")
 
     def scan(self, can_trade: bool):
+        self._live_bars = []
+        try:
+            self._scan(can_trade)
+        finally:
+            if self._live_bars:      # una riga sola nel registro, non una per strumento
+                self.log("Candela appena chiusa non ancora pubblicata dalla fonte storica: ho deciso col prezzo in tempo "
+                         f"reale ({', '.join(self._live_bars)})")
+
+    def _scan(self, can_trade: bool):
         events = self.news_events()
         for pair, info in PAIRS.items():
             ok, why = self.pair_enabled(pair)
@@ -650,8 +659,7 @@ class Bot:
         cols = [c for c in h1.columns if c not in bar.columns]
         for c in cols:
             bar[c] = h1[c].iloc[-1]
-        self.log(f"{label(pair)}: candela delle {expected.tz_convert('Europe/Rome').strftime('%H')} non ancora pubblicata, "
-                 f"uso il prezzo in tempo reale ({px(pair, price)}) per non perdere il momento giusto")
+        self._live_bars = getattr(self, "_live_bars", []) + [label(pair)]
         return pd.concat([h1, bar[h1.columns]])
 
     def think(self, pair, mode, built):
