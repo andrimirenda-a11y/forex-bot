@@ -681,13 +681,19 @@ class Bot:
                         kind = "no"
                         text = (f"Alle {it(done.index[0] + pd.Timedelta(hours=1))} il prezzo è uscito "
                                 f"{'sopra' if r['ct_signal'] == 1 else 'sotto'} il range, ma CONTRO il trend ({trend}): "
-                                + ("sul conto non entro, la seguo solo sulla carta ↩️." if live else "niente, nemmeno sulla carta."))
+                                + (("sul conto non entro, la seguo solo sulla carta ↩️." if any(
+                                    p["pair"] == pair and p.get("strategy") == "controtrend" for p in
+                                    self.study["open_positions"] + self.study.get("closed", [])[-20:]
+                                    if str(p.get("opened_at", "")) >= iso(done.index[0])) else
+                                    "sul conto non entro (e sulla carta non l'ho seguita: prezzo già scappato o "
+                                    "un'altra operazione già aperta qui).") if live else "niente, nemmeno sulla carta."))
                 elif win_open:
                     kind = "ready"
                     want, bad = ((f"compro se un'ora chiude sopra {px(pair, hi)}", f"sotto {px(pair, lo)}") if tr == 1 else
                                  (f"vendo se un'ora chiude sotto {px(pair, lo)}", f"sopra {px(pair, hi)}"))
-                    text = (f"Trend {trend}: {want} (entro le 14 italiane). Se invece chiude {bad} è contro trend: "
-                            f"non entro, la seguo solo sulla carta.")
+                    text = (f"Trend {trend}: {want} (entro le 14 italiane), se non c'è una notizia importante vicina "
+                            f"e il prezzo non è già scappato. Se invece chiude {bad} è contro trend: non entro, la seguo "
+                            f"solo sulla carta.")
                 else:
                     kind = "no"
                     text = "Stamattina il prezzo è rimasto dentro il range della notte: nessuna rottura, oggi niente."
@@ -704,12 +710,19 @@ class Bot:
                     kind, text = "ready", f"Trend a 4 ore in discesa: vendo se un'ora chiude sotto {px(pair, lw)} (minimo delle ultime 20 ore)."
                 else:
                     kind, text = "no", "Trend a 4 ore non chiaro: aspetto."
-                if any(p.get("strategy") == "nunzio" for p in self.state["open_positions"]) and not open_here:
+                if self.nunzio_loss_today() >= nunzio.DAILY_LOSS_PCT:
+                    kind, text = "no", (f"Oggi le valute hanno già perso il {nunzio.DAILY_LOSS_PCT:g}% del conto: "
+                                        f"regola di Nunzio, riprendo domani.")
+                elif any(p.get("strategy") == "nunzio" for p in self.state["open_positions"]) and not open_here:
                     kind, text = "no", text + " Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta."
         else:
             return
         if open_here:
             kind, text = "open", "Ho un'operazione aperta qui: la seguo fino all'uscita (stop e uscita li vedi in Operazioni)."
+        elif self.state.get("halt_reason") and kind in ("ready", "wait"):
+            kind, text = "no", f"Conto fermo per sicurezza ({self.state['halt_reason']}): non apro nulla finché non riparte. " + text
+        elif self.settings.get("pausa") and kind in ("ready", "wait"):
+            kind, text = "no", "Bot in pausa dalle impostazioni: non apro nulla. " + text
         th[pair] = {"t": iso(bar_end), "text": text, "kind": kind}
 
     def act_on_signal(self, pair, mode, mod, params, row, events, can_trade):
