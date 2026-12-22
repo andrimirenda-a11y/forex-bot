@@ -132,6 +132,7 @@ class Bot:
             self.state["tg_chat_id"] = int(env_chat)
         self.rates = {}
         self.m15 = {}
+        self.hour_px = {}      # massimo/minimo/ultimo prezzo live visto in ogni ora, per strumento
 
     # ------------------------------------------------------------- utilità
     def log(self, msg, level="info"):
@@ -277,6 +278,7 @@ class Bot:
     def load_prices(self):
         rate_err = {}
         for cur, sym in EUR_CROSSES.items():
+            self.guard()
             try:
                 df = data.candles(sym, "15m", "5d")
                 self.rates[cur] = float(df["close"].iloc[-1])
@@ -284,6 +286,7 @@ class Bot:
             except Exception as e:  # noqa: BLE001
                 rate_err[cur] = e
         for pair, info in PAIRS.items():
+            self.guard()
             try:
                 df = data.candles(info["yahoo"], "15m", "5d")
                 self.m15[pair] = df
@@ -299,6 +302,7 @@ class Bot:
             if not q:
                 continue
             price, t = q
+            self.note_quote(pair, price, t)
             df = self.m15[pair]
             slot = t.floor("15min")
             if len(df) and slot <= df.index[-1]:
@@ -324,6 +328,41 @@ class Bot:
             else:
                 self.warn_once(f"rate-{cur}", f"Cambio EUR/{cur}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
         return len(self.m15) > 0 and "USD" in self.rates
+
+    def guard(self):
+        """Durante gli scarichi lunghi (inizio ora) gli stop vanno controllati lo stesso ogni pochi secondi."""
+        fast = float(os.environ.get("FAST_SECONDS", "0") or 0)
+        if not fast or time.time() - getattr(self, "_last_fast", 0) < fast:
+            return
+        self._last_fast = time.time()
+        ops = self.state["open_positions"] + self.study["open_positions"]
+        if not ops or any(PAIRS[p["pair"]]["quote"] not in {"EUR", *self.rates} for p in ops):
+            return                     # niente da seguire, o cambi non ancora caricati (primo giro)
+        try:
+            self.quick_check()
+        except Exception as e:  # noqa: BLE001
+            print("controllo veloce non riuscito:", e)
+
+    def note_quote(self, pair, price, t):
+        """Ricorda massimo, minimo e ultimo prezzo live di ogni ora (ultime 4): serve alla candela costruita dal vivo."""
+        t = pd.Timestamp(t)
+        hours = self.hour_px.setdefault(pair, {})
+        r = hours.setdefault(t.floor("h"), {"high": price, "low": price})
+        r.update(high=max(r["high"], price), low=min(r["low"], price), last=price, t=t)
+        for k in sorted(hours)[:-4]:
+            del hours[k]
+
+    def measure_diff(self, pair, h1):
+        """Scarto tra il prezzo live a fine ora e la chiusura vera della stessa ora (gli indici live vengono da un'altra
+        fonte). Per ora si misura soltanto: state["live_diff"][pair] = ultime 40 differenze."""
+        for hour, r in list(self.hour_px.get(pair, {}).items()):
+            if r.get("seen") or hour not in h1.index:
+                continue
+            r["seen"] = True
+            if hour + pd.Timedelta(hours=1) - r["t"] <= pd.Timedelta(seconds=70):
+                L = self.state.setdefault("live_diff", {}).setdefault(pair, [])
+                L.append(round(r["last"] - float(h1.at[hour, "close"]), 6))
+                del L[:-40]
 
     # ------------------------------------------------------------- posizioni
     def manage_study(self):
@@ -579,10 +618,15 @@ class Bot:
 
     def _scan(self, can_trade: bool):
         events = self.news_events()
-        for pair, info in PAIRS.items():
+        for pair in scan_order():
+            info = PAIRS[pair]
+            self.guard()
+            self.now = now_utc()       # ora vera della decisione, non quella d'inizio giro
             ok, why = self.pair_enabled(pair)
             if not ok:
                 continue
+            if self.state["last_bar"].get(pair) == iso(pd.Timestamp(self.now).floor("h") - pd.Timedelta(hours=1)):
+                continue                   # ultima ora già analizzata: niente scarico inutile
             try:
                 h1 = data.candles(info["yahoo"], "1h", "180d")
             except Exception as e:  # noqa: BLE001
@@ -590,6 +634,8 @@ class Bot:
                 continue
             self.source_ok(f"h1-{pair}")
             h1 = data.closed_only(h1, pd.Timedelta(hours=1), self.now)
+            self.measure_diff(pair, h1)
+            self.refresh_quote(pair)
             h1 = self.with_live_bar(pair, h1)
             if len(h1) < 900:
                 self.log(f"{pair}: storico troppo corto ({len(h1)} ore)", "warn")
@@ -637,6 +683,16 @@ class Bot:
             except Exception as e:  # noqa: BLE001  (i "pensieri" per l'app non devono mai fermare il bot)
                 self.log(f"{pair}: commento per l'app non calcolabile ({e})", "warn")
 
+    def refresh_quote(self, pair, max_age=15):
+        """Prezzo live fresco prima di decidere (tra l'inizio del giro e adesso possono essere passati molti secondi)."""
+        lp = self.state["last_prices"].get(pair) or {}
+        if lp.get("live") and abs(pd.Timestamp(self.now) - pd.Timestamp(lp["time"])) <= pd.Timedelta(seconds=max_age):
+            return
+        q = data.live_quote(pair)
+        if q:
+            self.note_quote(pair, *q)
+            self.state["last_prices"][pair] = {"price": round(q[0], 6), "time": iso(q[1]), "live": True}
+
     def with_live_bar(self, pair, h1):
         """Se la fonte storica (Dukascopy) non ha ancora la candela oraria appena chiusa (a volte arriva con 5-10 minuti
         di ritardo, soprattutto sul DAX), la costruisco col prezzo in tempo reale di questo momento: così il segnale si
@@ -653,8 +709,10 @@ class Bot:
             return h1
         if abs(now - pd.Timestamp(lp["time"])) > pd.Timedelta(seconds=90):
             return h1                                              # prezzo live vecchio (mercato chiuso): non invento
-        prev = float(h1["close"].iloc[-1]); price = float(lp["price"])
-        bar = pd.DataFrame({"open": [prev], "high": [max(prev, price)], "low": [min(prev, price)], "close": [price]},
+        prev, price = float(h1["close"].iloc[-1]), float(lp["price"])
+        seen = self.hour_px.get(pair, {}).get(expected, {})        # massimo e minimo visti dal vivo in quell'ora
+        bar = pd.DataFrame({"open": [prev], "high": [max(prev, price, seen.get("high", price))],
+                            "low": [min(prev, price, seen.get("low", price))], "close": [price]},
                            index=pd.DatetimeIndex([expected], tz=h1.index.tz))
         cols = [c for c in h1.columns if c not in bar.columns]
         for c in cols:
@@ -1438,6 +1496,7 @@ class Bot:
             if not q or pair not in self.m15:
                 continue
             price, t = q
+            self.note_quote(pair, price, t)
             df = self.m15[pair]
             slot = t.floor("15min")
             if len(df) and slot <= df.index[-1]:
@@ -1515,6 +1574,7 @@ class Bot:
 
 
 CODE_CHECK_SECONDS = 120
+LIVE_BAR_MINUTES = 3        # entro quanti minuti dalla chiusura dell'ora si usa il prezzo live se la candela non c'è
 
 
 def next_cycle_at(cycle_seconds: float) -> float:
@@ -1523,7 +1583,11 @@ def next_cycle_at(cycle_seconds: float) -> float:
     t = time.time()
     next_hour = (int(t) // 3600 + 1) * 3600 + 3
     return min(t + cycle_seconds, next_hour)
-LIVE_BAR_MINUTES = 3        # entro quanti minuti dalla chiusura dell'ora si usa il prezzo live se la candela non c'è
+
+
+def scan_order() -> list:
+    """Prima gli strumenti che aprono sul conto con gli orari più stretti (gli indici), poi gli altri."""
+    return sorted(PAIRS, key=lambda p: p not in london.LIVE_PAIRS)
 
 
 def code_changed() -> bool:
