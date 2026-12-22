@@ -136,6 +136,10 @@ def weekly_report(state, history, calibration, backtest, now, study=None) -> str
     if any(p.get("strategy") == "prova" for p in state.get("open_positions", [])) or \
             not any((c or {}).get("enabled") for c in (calibration.get("pairs") or {}).values()):
         lines += ["🧪 Strategia usata: <b>breakout di Londra, in prova</b> (solo soldi finti).", ""]
+    ct = [t for t in (study or {}).get("closed", []) if t.get("strategy") == "controtrend" and t.get("r_multiple") is not None]
+    if ct:
+        lines += [f"↩️ Rotture contro trend (solo sulla carta): {len(ct)}, risultato "
+                  f"{sum(float(t['r_multiple']) for t in ct):+.1f}R", ""]
     lv = levels_check(history)
     if lv:
         lines += ["📐 " + lv, ""]
@@ -150,7 +154,7 @@ def weekly_report(state, history, calibration, backtest, now, study=None) -> str
         lines.append("")
     if state.get("paused_pairs"):
         lines.append("<b>In pausa</b>: " + ", ".join(state["paused_pairs"].keys()))
-    st_closed = (study or {}).get("closed", [])
+    st_closed = [t for t in (study or {}).get("closed", []) if t.get("strategy") != "controtrend"]
     if st_closed:
         ss = stats(st_closed)
         lines.append(f"📝 <b>Operazioni di studio</b> (soprattutto valute e metalli, seguiti solo sulla carta): "
