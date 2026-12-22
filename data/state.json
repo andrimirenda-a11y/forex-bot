@@ -1,10 +1,10 @@
 {
  "balance": 295.17,
- "equity": 298.1,
+ "equity": 298.09,
  "margin_used": 60.61,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-22T17:14:21Z",
+ "last_run": "2026-12-22T17:15:55Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261221T1600",
@@ -20,14 +20,14 @@
    "pip_value_eur": 0.2803,
    "margin_eur": 60.61,
    "opened_at": "2026-12-21T16:00:19Z",
-   "last_check": "2026-12-22T17:00:00Z",
-   "last_tick": 1797959576.115,
+   "last_check": "2026-12-22T17:15:04Z",
+   "last_tick": 1797959753.361,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.649735,
-   "unrealized_eur": 2.93,
+   "last_price": 0.64973,
+   "unrealized_eur": 2.92,
    "unrealized_pips": 10.4,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
@@ -51,63 +51,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.069805,
-   "time": "2026-12-22T17:12:52Z",
+   "price": 1.069895,
+   "time": "2026-12-22T17:15:24Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.2782,
-   "time": "2026-12-22T17:12:52Z",
+   "price": 1.278245,
+   "time": "2026-12-22T17:15:25Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836965,
-   "time": "2026-12-22T17:12:52Z",
+   "price": 0.837005,
+   "time": "2026-12-22T17:15:25Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6555,
-   "time": "2026-12-22T17:12:54Z",
+   "price": 161.6695,
+   "time": "2026-12-22T17:15:25Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86509,
-   "time": "2026-12-22T17:12:55Z",
+   "price": 0.865095,
+   "time": "2026-12-22T17:15:27Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.649735,
-   "time": "2026-12-22T17:12:56Z",
+   "price": 0.64973,
+   "time": "2026-12-22T17:15:53Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.43517,
-   "time": "2026-12-22T17:12:56Z",
+   "price": 1.43522,
+   "time": "2026-12-22T17:15:27Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3594.92,
-   "time": "2026-12-22T17:12:56Z",
+   "price": 3592.915,
+   "time": "2026-12-22T17:15:54Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.22755,
-   "time": "2026-12-22T17:12:57Z",
+   "price": 41.1859,
+   "time": "2026-12-22T17:15:54Z",
    "live": true
   },
   "US500": {
-   "price": 7285.05,
-   "time": "2026-12-22T17:12:58Z",
+   "price": 7286.15,
+   "time": "2026-12-22T17:15:54Z",
    "live": true
   },
   "US30": {
-   "price": 49657.0,
-   "time": "2026-12-22T17:12:58Z",
+   "price": 49663.6,
+   "time": "2026-12-22T17:15:30Z",
    "live": true
   },
   "GER40": {
-   "price": 25994.4,
-   "time": "2026-12-22T17:12:58Z",
+   "price": 25997.4,
+   "time": "2026-12-22T17:15:30Z",
    "live": true
   }
  },
@@ -126,19 +126,15 @@
   "XAGUSD": "2026-12-22T16:00:00Z",
   "US500": "2026-12-22T16:00:00Z",
   "US30": "2026-12-22T16:00:00Z",
-  "GER40": "2026-12-22T15:00:00Z"
+  "GER40": "2026-12-22T16:00:00Z"
  },
  "tg_offset": 0,
  "tg_chat_id": 794818610,
  "last_weekly_report": "2026-12-20T17:00:17Z",
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {
-  "m15-USDJPY": "2026-12-22T17:01:01Z",
-  "m15-US500": "2026-12-22T17:01:01Z",
-  "m15-GER40": "2026-12-22T17:01:01Z"
- },
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +2,93 €.",
+ "fail_since": {},
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +2,92 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -284,7 +280,7 @@
    "kind": "no"
   },
   "GER40": {
-   "t": "2026-12-22T16:00:00Z",
+   "t": "2026-12-22T17:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, ma non l'ho aperto: il prezzo si è già mosso troppo dall'ingresso. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
    "kind": "done"
   }
