@@ -6,7 +6,7 @@
   var CFG = window.APP_CONFIG || {};
   var QS = new URLSearchParams(location.search);
   var DEMO = QS.get("demo") === "1";
-  var FILES = ["state", "settings", "history", "equity", "log", "study", "lessons"];
+  var FILES = ["state", "settings", "history", "equity", "log", "study", "lessons", "signals"];
   var EQUITY_EVERY_MS = 5 * 60000;   // equity.json è il file più grande: al massimo ogni 5 minuti
   var FETCH_TIMEOUT_MS = 4000;
   var REFRESH_MS = 30000;
@@ -467,18 +467,6 @@
       }).join("");
     }
     html += "</div>";
-
-    // 2b) cosa pensa il bot: per ogni strumento sul conto, cosa guarda, cosa aspetta e perché non entra (state.thoughts)
-    var th = st.thoughts || {};
-    var thKeys = C.LIVE_PAIRS.filter(function (k) { return th[k] && th[k].text; });
-    if (thKeys.length) {
-      var ICON = { wait: "⏳", ready: "👀", done: "✅", no: "✋", open: "📈", study: "📝" };
-      html += '<div class="card"><h3 class="card-title">🧠 Cosa pensa il bot</h3>' + thKeys.map(function (k) {
-        var x = th[k];
-        return '<div class="th-row"><div class="th-ic">' + (ICON[x.kind] || "💭") + '</div><div class="th-body"><div class="th-top"><b>' +
-          esc(C.fmtPair(k)) + '</b><span class="muted">' + esc(C.timeAgo(x.t)) + "</span></div><div>" + esc(x.text) + "</div></div></div>";
-      }).join("") + '<div class="muted th-foot">Si aggiorna ogni ora, alla chiusura della candela.</div></div>';
-    }
 
     // 3) ultime chiuse
     var closed = arr(data.history).slice(-5).reverse();
@@ -1323,6 +1311,34 @@
     }).then(function () { btn.disabled = false; });
   }
 
+  /* ================= pensieri del bot (scheda "Pensieri") ================= */
+  function renderThoughts() {
+    var box = $("thoughtsBody");
+    if (!box) return;
+    var st = data.state || {}, th = obj(st.thoughts);
+    var ICON = { wait: "⏳", ready: "👀", done: "✅", no: "✋", open: "📈", study: "📝" };
+    function row(k) {
+      var x = th[k];
+      return '<div class="th-row"><div class="th-ic">' + (ICON[x.kind] || "💭") + '</div><div class="th-body"><div class="th-top"><b>' +
+        esc(C.fmtPair(k)) + '</b><span class="muted">' + esc(C.timeAgo(x.t)) + "</span></div><div>" + esc(x.text) + "</div></div></div>";
+    }
+    var keys = Object.keys(th).filter(function (k) { return th[k] && th[k].text; });
+    var live = C.LIVE_PAIRS.filter(function (k) { return keys.indexOf(k) >= 0; });
+    var paper = keys.filter(function (k) { return C.LIVE_PAIRS.indexOf(k) < 0; });
+    var html = '<div class="card"><h3 class="card-title">🧠 Cosa sto guardando adesso</h3>' +
+      (live.length ? live.map(row).join("") : '<div class="muted simple-empty">Ci scrivo cosa penso alla prossima chiusura oraria del mercato (quando la borsa è chiusa resto fermo).</div>') +
+      '<div class="muted th-foot">👀 aspetto · ✋ oggi non entro · ✅ fatto · 📈 operazione aperta · ⏳ sto guardando la notte. Si aggiorna ogni ora.</div></div>';
+    if (paper.length) html += '<div class="card"><h3 class="card-title">📝 Solo sulla carta</h3><div class="muted th-foot" style="margin:-4px 0 6px">Strumenti che seguo per studio, senza soldi sul conto.</div>' + paper.map(row).join("") + "</div>";
+    var sig = arr(data.signals).slice(-20).reverse();
+    html += '<div class="card"><h3 class="card-title">🗒️ Ultime decisioni</h3>' + (sig.length ? sig.map(function (g) {
+      var ok = g.status === "aperto";
+      return '<div class="th-row"><div class="th-ic">' + (ok ? "✅" : "✋") + '</div><div class="th-body"><div class="th-top"><b>' + esc(C.fmtPair(g.pair)) + " · " +
+        (g.side === "BUY" ? "compra" : "vende") + '</b><span class="muted">' + esc(C.fmtDateTime(g.time)) + "</span></div><div>" +
+        (ok ? "Aperta sul conto." : "Non aperta: " + esc(g.note || "filtro del bot")) + (g.strategy === "livelli" ? " 📐" : "") + "</div></div></div>";
+    }).join("") : '<div class="muted simple-empty">Ancora nessuna decisione.</div>') + "</div>";
+    box.innerHTML = html;
+  }
+
   /* ================= navigazione ================= */
   function showTab(name, noHash) {
     if (!document.getElementById("tab-" + name)) name = "conto";
@@ -1356,6 +1372,7 @@
     try { renderConto(); } catch (e) { console.error(e); $("contoBody").innerHTML = emptyState("Errore di visualizzazione", "I dati del conto hanno un formato inatteso.", ICONS.clock); }
     try { renderPositions(); } catch (e) { console.error(e); }
     try { renderStats(); } catch (e) { console.error(e); }
+    try { renderThoughts(); } catch (e) { console.error(e); }
     try { fillForm(false); } catch (e) { console.error(e); }
   }
 
