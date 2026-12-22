@@ -13,6 +13,7 @@ from pathlib import Path
 import os
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 import pandas as pd
@@ -132,6 +133,8 @@ class Bot:
             self.state["tg_chat_id"] = int(env_chat)
         self.rates = {}
         self.m15 = {}
+        self.h1_ready = {}     # storico orario già pronto per il prossimo scoccare dell'ora (vedi prepare)
+        self._prep_try = {}
         self.hour_px = {}      # massimo/minimo/ultimo prezzo live visto in ogni ora, per strumento
 
     # ------------------------------------------------------------- utilità
@@ -275,9 +278,10 @@ class Bot:
         """La fonte ha risposto: azzero il conteggio dei rifiuti."""
         self.state.setdefault("fail_since", {}).pop(key, None)
 
-    def load_prices(self):
+    def load_prices(self, fast=False):
+        """fast: allo scoccare dell'ora, se è già tutto preparato (vedi prepare), prende solo i prezzi live."""
         rate_err = {}
-        for cur, sym in EUR_CROSSES.items():
+        for cur, sym in ({} if fast else EUR_CROSSES).items():
             self.guard()
             try:
                 df = data.candles(sym, "15m", "5d")
@@ -285,7 +289,7 @@ class Bot:
                 self.source_ok(f"rate-{cur}")
             except Exception as e:  # noqa: BLE001
                 rate_err[cur] = e
-        for pair, info in PAIRS.items():
+        for pair, info in ({} if fast else PAIRS).items():
             self.guard()
             try:
                 df = data.candles(info["yahoo"], "15m", "5d")
@@ -297,8 +301,11 @@ class Bot:
                 self.warn_once(f"m15-{pair}", f"{label(pair)}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
         # prezzo di ADESSO (Swissquote): aggiunto come ultima mini-candela, così stop e obiettivi
         # vengono controllati in pochi secondi invece di aspettare i file orari di Dukascopy
-        for pair in list(self.m15):
-            q = data.live_quote(pair)
+        pairs = list(self.m15)
+        with ThreadPoolExecutor(max_workers=6) as ex:        # tutti insieme: 12 richieste in fila costavano secondi
+            quotes = dict(zip(pairs, ex.map(data.live_quote, pairs)))
+        for pair in pairs:
+            q = quotes[pair]
             if not q:
                 continue
             price, t = q
@@ -342,6 +349,51 @@ class Bot:
             self.quick_check()
         except Exception as e:  # noqa: BLE001
             print("controllo veloce non riuscito:", e)
+
+    def prepare(self):
+        """Tra un controllo e l'altro prepara lo storico orario, uno strumento per volta: allo scoccare dell'ora serve
+        solo il prezzo live e la decisione arriva in pochi secondi."""
+        now = pd.Timestamp(now_utc())
+        prev = now.floor("h") - pd.Timedelta(hours=1)          # ultima candela che oggi è già chiusa
+        if now - now.floor("h") < pd.Timedelta(minutes=12) or near_hour():
+            return
+        if now.minute >= 45 and time.time() - getattr(self, "_events_t", 0) > 1000:
+            self._events_t = 0                                 # calendario notizie fresco prima dell'ora
+            self.news_events()
+            return
+        for pair in scan_order():
+            df = self.h1_ready.get(pair)
+            if not self.pair_enabled(pair)[0] or (df is not None and df.index[-1] == prev):
+                continue
+            if time.time() - self._prep_try.get(pair, 0) < 120:
+                continue
+            self._prep_try[pair] = time.time()
+            try:
+                df = data.closed_only(data.candles(PAIRS[pair]["yahoo"], "1h", "180d"), pd.Timedelta(hours=1), now)
+                if len(df):
+                    self.measure_diff(pair, df)
+                    self.h1_ready[pair] = df
+            except Exception as e:  # noqa: BLE001
+                print("storico non ancora pronto:", pair, e)
+            return                                             # uno solo per volta: gli stop vengono prima
+
+    def ready_h1(self, pair):
+        """Storico preparato + candela appena chiusa fatta col prezzo live; None se non è pronto (allora si scarica)."""
+        df = self.h1_ready.get(pair)
+        now = pd.Timestamp(self.now)
+        if df is None or df.index[-1] != now.floor("h") - pd.Timedelta(hours=2):
+            return None
+        self.refresh_quote(pair)
+        out = self.with_live_bar(pair, df)
+        return out if len(out) > len(df) else None
+
+    def all_ready(self) -> bool:
+        now = pd.Timestamp(now_utc())
+        want = now.floor("h") - pd.Timedelta(hours=2)
+        return (now - now.floor("h") < pd.Timedelta(minutes=LIVE_BAR_MINUTES) and "USD" in self.rates
+                and set(self.m15) == set(PAIRS)
+                and all(p in self.h1_ready and self.h1_ready[p].index[-1] == want
+                        for p in PAIRS if self.pair_enabled(p)[0]))
 
     def note_quote(self, pair, price, t):
         """Ricorda massimo, minimo e ultimo prezzo live di ogni ora (ultime 4): serve alla candela costruita dal vivo."""
@@ -613,8 +665,9 @@ class Bot:
             self._scan(can_trade)
         finally:
             if self._live_bars:      # una riga sola nel registro, non una per strumento
-                self.log("Candela appena chiusa non ancora pubblicata dalla fonte storica: ho deciso col prezzo in tempo "
-                         f"reale ({', '.join(self._live_bars)})")
+                sec = int(time.time() % 3600)
+                self.log(f"Ora appena chiusa: ho deciso in {sec} secondi col prezzo in tempo reale "
+                         f"({', '.join(self._live_bars)})")
 
     def _scan(self, can_trade: bool):
         events = self.news_events()
@@ -627,16 +680,18 @@ class Bot:
                 continue
             if self.state["last_bar"].get(pair) == iso(pd.Timestamp(self.now).floor("h") - pd.Timedelta(hours=1)):
                 continue                   # ultima ora già analizzata: niente scarico inutile
-            try:
-                h1 = data.candles(info["yahoo"], "1h", "180d")
-            except Exception as e:  # noqa: BLE001
-                self.warn_once(f"h1-{pair}", f"{label(pair)}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
-                continue
-            self.source_ok(f"h1-{pair}")
-            h1 = data.closed_only(h1, pd.Timedelta(hours=1), self.now)
-            self.measure_diff(pair, h1)
-            self.refresh_quote(pair)
-            h1 = self.with_live_bar(pair, h1)
+            h1 = self.ready_h1(pair)
+            if h1 is None:
+                try:
+                    h1 = data.candles(info["yahoo"], "1h", "180d")
+                except Exception as e:  # noqa: BLE001
+                    self.warn_once(f"h1-{pair}", f"{label(pair)}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
+                    continue
+                self.source_ok(f"h1-{pair}")
+                h1 = data.closed_only(h1, pd.Timedelta(hours=1), self.now)
+                self.measure_diff(pair, h1)
+                self.refresh_quote(pair)
+                h1 = self.with_live_bar(pair, h1)
             if len(h1) < 900:
                 self.log(f"{pair}: storico troppo corto ({len(h1)} ore)", "warn")
                 continue
@@ -1464,7 +1519,7 @@ class Bot:
         """Un giro di mercato: prezzi, gestione posizioni, ricerca segnali, report."""
         self.now = now_utc()
         try:
-            got = self.load_prices()
+            got = self.load_prices(fast=full and self.all_ready())
             if not got:
                 raise RuntimeError("nessun prezzo scaricato")
             self.manage_positions()
@@ -1534,8 +1589,8 @@ class Bot:
         fast = float(os.environ.get("FAST_SECONDS", "0") or 0)
         next_fast = time.time() + fast if fast else float("inf")
         next_code_check = time.time() + CODE_CHECK_SECONDS
-        while time.time() < deadline:
-            wait = int(max(1, min(25, next_cycle - time.time(), deadline - time.time(), next_fast - time.time())))
+        while time.time() < deadline or (listen_minutes and around_hour()):   # mai cambiare giro a cavallo dell'ora
+            wait = int(max(1, min(25, next_cycle - time.time(), max(deadline - time.time(), 5), next_fast - time.time())))
             before = self.state.get("tg_offset")
             res = telegram.call("getUpdates", offset=self.state.get("tg_offset", 0), timeout=wait,
                                 allowed_updates=telegram.UPDATE_TYPES) if telegram.enabled() and not profile.FUSION else None
@@ -1557,13 +1612,15 @@ class Bot:
                 self.cycle(full=self.scan_due())
                 self.save_all()
                 next_cycle = next_cycle_at(cycle_seconds)
-            if push and time.time() - last_push >= push_every:
+            elif fast:
+                self.prepare()
+            if push and not near_hour() and time.time() - last_push >= push_every:
                 if push():      # l'app ha cambiato le impostazioni nel frattempo
                     self.settings = {**DEFAULT_SETTINGS, **load(SETTINGS_FILE, {})}
                     self.apply_settings()
                     self.save_all()
                 last_push = time.time()
-            if time.time() >= next_code_check:
+            if time.time() >= next_code_check and not around_hour():
                 next_code_check = time.time() + CODE_CHECK_SECONDS
                 if code_changed():
                     # codice nuovo pubblicato: salvo e chiudo il giro, il prossimo (prenotato subito) parte col codice
@@ -1582,7 +1639,20 @@ def next_cycle_at(cycle_seconds: float) -> float:
     oraria appena chiusa si valutano subito (prima del 22/12/2026 potevano passare fino a un minuto)."""
     t = time.time()
     next_hour = (int(t) // 3600 + 1) * 3600 + 3
-    return min(t + cycle_seconds, next_hour)
+    # un giro iniziato negli ultimi secondi dell'ora farebbe tardare quello importante: si salta
+    return next_hour if t + cycle_seconds > next_hour - 35 else t + cycle_seconds
+
+
+def near_hour() -> bool:
+    """Ultimi 30 secondi dell'ora e primi 10: niente lavori lunghi (salvataggi, preparazione)."""
+    s = time.time() % 3600
+    return s > 3570 or s < 10
+
+
+def around_hour() -> bool:
+    """Da 4 minuti prima dell'ora a 3 dopo: il giro non finisce e non riparte (ripartire costa quasi un minuto)."""
+    s = time.time() % 3600
+    return s > 3360 or s < 180
 
 
 def scan_order() -> list:
