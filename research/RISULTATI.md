@@ -1,0 +1,18 @@
+# Diario della ricerca (per non perdere quello che si è già provato)
+Regola: idee scritte prima dei risultati; sviluppo 2018-22, verifica 2023-24, conferma 2025-26 aperta una volta sola; costi veri;
+si adotta solo se migliora guadagno a settimana e guadagno/calo in sviluppo E verifica, con t >= 2,5. Circa 2.080 prove fino al 18/12/2026.
+
+In uso: breakout di Londra su US500, US30, GER40; livelli giornalieri (V4); nella Fusione anche il metodo di Nunzio sulle valute.
+Riferimento Londra+V4: circa 0,43 R a settimana in sviluppo, 0,75 in verifica, 0,60 in conferma.
+
+Bocciate: sorprese delle notizie al minuto; ICT, FVG, order block, VWAP, figure di candele; aggiunte in guadagno (buone solo nel 2022);
+tenere la notte; ordine stop sul bordo del range; rientri; shock dello yen e simili (spariti nel 2023-24); 5 idee su Bitcoin;
+strategia PDF di Drew (valute -126R, BTC -202R, DAX +43R ma debole, S&P +22R).
+
+22/12/2026, "mercato a zig-zag" (ER 20 giorni sotto la mediana di 250): bocciate tutte e quattro. Conferma non aperta.
+Sistema di oggi: sviluppo 0,371 R/sett, verifica 0,595 (solo Londra, su candele orarie).
+A salto le pro-trend nei giorni a zig-zag: 0,098 / 0,264. B aggiungo le contro trend: 0,404 / 0,680 ma t 0,38 / 0,53 e più calo in sviluppo.
+C solo contro trend a zig-zag: 0,173 / 0,295. D scelgo il tipo che va meglio nelle ultime 40: 0,139 / 0,294.
+
+Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
+dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
