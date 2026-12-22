@@ -1,10 +1,10 @@
 {
  "balance": 295.17,
- "equity": 300.2,
+ "equity": 300.08,
  "margin_used": 60.61,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-22T23:31:11Z",
+ "last_run": "2026-12-22T23:32:01Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261221T1600",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.2803,
    "margin_eur": 60.61,
    "opened_at": "2026-12-21T16:00:19Z",
-   "last_check": "2026-12-22T23:30:04Z",
-   "last_tick": 1797982271.345,
+   "last_check": "2026-12-22T23:30:07Z",
+   "last_tick": 1797982321.49,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.650485,
-   "unrealized_eur": 5.03,
-   "unrealized_pips": 17.9,
+   "last_price": 0.65044,
+   "unrealized_eur": 4.91,
+   "unrealized_pips": 17.5,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -76,8 +76,8 @@
    "live": true
   },
   "AUDUSD": {
-   "price": 0.650485,
-   "time": "2026-12-22T23:31:11Z",
+   "price": 0.65044,
+   "time": "2026-12-22T23:32:01Z",
    "live": true
   },
   "USDCAD": {
@@ -139,7 +139,7 @@
   "m15-US30": "2026-12-22T23:30:14Z",
   "m15-GER40": "2026-12-22T23:30:48Z"
  },
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +5,03 €.",
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,91 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
