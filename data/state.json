@@ -1,10 +1,10 @@
 {
  "balance": 295.17,
- "equity": 299.28,
+ "equity": 299.22,
  "margin_used": 60.61,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-22T14:26:22Z",
+ "last_run": "2026-12-22T14:26:37Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261221T1600",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.2803,
    "margin_eur": 60.61,
    "opened_at": "2026-12-21T16:00:19Z",
-   "last_check": "2026-12-22T14:15:06Z",
-   "last_tick": 1797949580.305,
+   "last_check": "2026-12-22T14:15:08Z",
+   "last_tick": 1797949593.73,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.650155,
-   "unrealized_eur": 4.11,
-   "unrealized_pips": 14.7,
+   "last_price": 0.650135,
+   "unrealized_eur": 4.05,
+   "unrealized_pips": 14.5,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -76,8 +76,8 @@
    "live": true
   },
   "AUDUSD": {
-   "price": 0.650155,
-   "time": "2026-12-22T14:26:20Z",
+   "price": 0.650135,
+   "time": "2026-12-22T14:26:33Z",
    "live": true
   },
   "USDCAD": {
@@ -86,18 +86,18 @@
    "live": true
   },
   "XAUUSD": {
-   "price": 3593.415,
-   "time": "2026-12-22T14:26:21Z",
+   "price": 3593.86,
+   "time": "2026-12-22T14:26:37Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.0542,
-   "time": "2026-12-22T14:26:21Z",
+   "price": 41.07405,
+   "time": "2026-12-22T14:26:35Z",
    "live": true
   },
   "US500": {
-   "price": 7315.65,
-   "time": "2026-12-22T14:26:21Z",
+   "price": 7314.85,
+   "time": "2026-12-22T14:26:36Z",
    "live": true
   },
   "US30": {
@@ -134,7 +134,7 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,11 €.",
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,05 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
