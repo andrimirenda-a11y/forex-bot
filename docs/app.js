@@ -1317,17 +1317,25 @@
     if (!box) return;
     var st = data.state || {}, th = obj(st.thoughts);
     var ICON = { wait: "⏳", ready: "👀", done: "✅", no: "✋", open: "📈", study: "📝" };
+    var lp = obj(st.last_prices);
     function row(k) {
-      var x = th[k];
+      var x = th[k], now = lp[k] && n(lp[k].price), extra = "";
+      if (now !== null && n(x.lvl) !== null && x.dir) {          // quanto manca al prezzo che farebbe scattare il segnale
+        var gap = (n(x.lvl) - now) * x.dir, units = Math.abs(gap) / C.pipSize(k);
+        var u = C.unitName(k), nf = units >= 10 ? Math.round(units) : Math.round(units * 10) / 10;
+        extra = '<div class="th-live">Prezzo ora <b>' + esc(C.fmtPrice(now, k)) + "</b> · " + (gap > 0 ?
+          "mancano " + String(nf).replace(".", ",") + " " + u + (x.dir === 1 ? " di salita" : " di discesa") :
+          "è già oltre: decide la chiusura dell'ora") + "</div>";
+      }
       return '<div class="th-row"><div class="th-ic">' + (ICON[x.kind] || "💭") + '</div><div class="th-body"><div class="th-top"><b>' +
-        esc(C.fmtPair(k)) + '</b><span class="muted">' + esc(C.timeAgo(x.t)) + "</span></div><div>" + esc(x.text) + "</div></div></div>";
+        esc(C.fmtPair(k)) + '</b><span class="muted">controllato alle ' + esc(C.fmtTime(x.t)) + "</span></div><div>" + esc(x.text) + "</div>" + extra + "</div></div>";
     }
     var keys = Object.keys(th).filter(function (k) { return th[k] && th[k].text; });
     var live = C.LIVE_PAIRS.filter(function (k) { return keys.indexOf(k) >= 0; });
     var paper = keys.filter(function (k) { return C.LIVE_PAIRS.indexOf(k) < 0; });
     var html = '<div class="card"><h3 class="card-title">🧠 Cosa sto guardando adesso</h3>' +
       (live.length ? live.map(row).join("") : '<div class="muted simple-empty">Ci scrivo cosa penso alla prossima chiusura oraria del mercato (quando la borsa è chiusa resto fermo).</div>') +
-      '<div class="muted th-foot">👀 aspetto · ✋ oggi non entro · ✅ fatto · 📈 operazione aperta · ⏳ sto guardando la notte. Si aggiorna ogni ora.</div></div>';
+      '<div class="muted th-foot">👀 aspetto · ✋ oggi non entro · ✅ fatto · 📈 operazione aperta · ⏳ sto guardando la notte. Le decisioni le prendo a ogni ora che chiude (per questo il testo cambia solo allo scoccare dell\'ora); il prezzo qui sopra invece si aggiorna di continuo.</div></div>';
     if (paper.length) html += '<div class="card"><h3 class="card-title">📝 Solo sulla carta</h3><div class="muted th-foot" style="margin:-4px 0 6px">Strumenti che seguo per studio, senza soldi sul conto.</div>' + paper.map(row).join("") + "</div>";
     var sig = arr(data.signals).slice(-20).reverse();
     html += '<div class="card"><h3 class="card-title">🗒️ Ultime decisioni</h3>' + (sig.length ? sig.map(function (g) {
