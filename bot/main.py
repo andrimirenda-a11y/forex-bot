@@ -601,10 +601,6 @@ class Bot:
             built = mod.build(h1, params)
             cands = []
             row = built.iloc[-1]
-            try:
-                self.think(pair, mode, built)
-            except Exception as e:  # noqa: BLE001  (i "pensieri" per l'app non devono mai fermare il bot)
-                self.log(f"{pair}: commento per l'app non calcolabile ({e})", "warn")
             if row["signal"] != 0:
                 cands.append((mode, mod, params, row))
             elif (mode == "prova" and pair in london.LIVE_PAIRS and int(row.get("ct_signal", 0) or 0) != 0
@@ -626,6 +622,10 @@ class Bot:
                     self.log(f"{pair}: livelli giornalieri non calcolabili ({e})", "warn")
             for c_mode, c_mod, c_params, c_row in cands:
                 self.act_on_signal(pair, c_mode, c_mod, c_params, c_row, events, can_trade)
+            try:                                        # dopo le decisioni: così sa se ha aperto davvero
+                self.think(pair, mode, built)
+            except Exception as e:  # noqa: BLE001  (i "pensieri" per l'app non devono mai fermare il bot)
+                self.log(f"{pair}: commento per l'app non calcolabile ({e})", "warn")
 
     def think(self, pair, mode, built):
         """Una frase semplice per l'app: cosa sta guardando il bot su questo strumento, cosa aspetta e perché non entra.
@@ -662,11 +662,21 @@ class Bot:
                     r = done.iloc[0]
                     if r["signal"] != 0:
                         kind = "done"
-                        text = (f"Alle {it(done.index[0] + pd.Timedelta(hours=1))} il prezzo è uscito "
-                                f"{'sopra' if r['signal'] == 1 else 'sotto'} il range nel verso del trend: "
-                                + ("segnale valido, " + ("l'ho aperto." if live else "seguito sulla carta (strumento solo di studio).")
-                                   if not bool(r.get("exhausted", False)) else
-                                   "ma il trend era già fortissimo (spinta esaurita): solo sulla carta."))
+                        t_sig = done.index[0] + pd.Timedelta(hours=1)
+                        dec = [g for g in self.signals if g.get("pair") == pair and g.get("strategy") != "livelli"
+                               and pd.Timestamp(g["time"]) >= t_sig - pd.Timedelta(minutes=5)]
+                        if bool(r.get("exhausted", False)):
+                            how = "ma il trend era già fortissimo (spinta esaurita): solo sulla carta."
+                        elif not live:
+                            how = "segnale valido, seguito sulla carta (strumento solo di studio)."
+                        elif dec and dec[0].get("status") == "aperto":
+                            how = "segnale valido, l'ho aperto."
+                        elif dec:
+                            how = f"segnale valido, ma non l'ho aperto: {dec[0].get('note') or 'filtro del bot'}."
+                        else:
+                            how = "segnale valido."
+                        text = (f"Alle {it(t_sig)} il prezzo è uscito "
+                                f"{'sopra' if r['signal'] == 1 else 'sotto'} il range nel verso del trend: " + how)
                     else:
                         kind = "no"
                         text = (f"Alle {it(done.index[0] + pd.Timedelta(hours=1))} il prezzo è uscito "
