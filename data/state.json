@@ -4,67 +4,67 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-22T15:58:42Z",
+ "last_run": "2026-12-22T16:07:43Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.07018,
-   "time": "2026-12-22T15:58:38Z",
+   "price": 1.070105,
+   "time": "2026-12-22T16:07:35Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.27919,
-   "time": "2026-12-22T15:58:39Z",
+   "price": 1.27898,
+   "time": "2026-12-22T16:07:35Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836615,
-   "time": "2026-12-22T15:58:39Z",
+   "price": 0.83668,
+   "time": "2026-12-22T16:07:36Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6185,
-   "time": "2026-12-22T15:58:40Z",
+   "price": 161.629,
+   "time": "2026-12-22T16:07:37Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86424,
-   "time": "2026-12-22T15:58:40Z",
+   "price": 0.86406,
+   "time": "2026-12-22T16:07:37Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.65034,
-   "time": "2026-12-22T15:58:41Z",
+   "price": 0.65026,
+   "time": "2026-12-22T16:07:38Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.435005,
-   "time": "2026-12-22T15:58:40Z",
+   "price": 1.43485,
+   "time": "2026-12-22T16:07:38Z",
    "live": true
   },
   "US500": {
-   "price": 7304.55,
-   "time": "2026-12-22T15:58:42Z",
+   "price": 7302.35,
+   "time": "2026-12-22T16:07:40Z",
    "live": true
   },
   "US30": {
-   "price": 49819.0,
-   "time": "2026-12-22T15:58:42Z",
+   "price": 49773.0,
+   "time": "2026-12-22T16:07:40Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3602.695,
-   "time": "2026-12-22T15:58:41Z",
+   "price": 3602.885,
+   "time": "2026-12-22T16:07:39Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.4708,
-   "time": "2026-12-22T15:58:41Z",
+   "price": 41.44805,
+   "time": "2026-12-22T16:07:40Z",
    "live": true
   },
   "GER40": {
-   "price": 26038.4,
-   "time": "2026-12-22T15:58:42Z",
+   "price": 26012.9,
+   "time": "2026-12-22T16:07:40Z",
    "live": true
   }
  },
@@ -72,18 +72,18 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-22T14:00:00Z",
-  "GBPUSD": "2026-12-22T14:00:00Z",
-  "EURGBP": "2026-12-22T14:00:00Z",
-  "USDJPY": "2026-12-22T14:00:00Z",
-  "USDCHF": "2026-12-22T14:00:00Z",
-  "AUDUSD": "2026-12-22T14:00:00Z",
-  "USDCAD": "2026-12-22T14:00:00Z",
+  "EURUSD": "2026-12-22T15:00:00Z",
+  "GBPUSD": "2026-12-22T15:00:00Z",
+  "EURGBP": "2026-12-22T15:00:00Z",
+  "USDJPY": "2026-12-22T15:00:00Z",
+  "USDCHF": "2026-12-22T15:00:00Z",
+  "AUDUSD": "2026-12-22T15:00:00Z",
+  "USDCAD": "2026-12-22T15:00:00Z",
   "XAUUSD": "2026-12-22T14:00:00Z",
-  "XAGUSD": "2026-12-22T14:00:00Z",
-  "US500": "2026-12-22T14:00:00Z",
-  "US30": "2026-12-22T14:00:00Z",
-  "GER40": "2026-12-22T14:00:00Z"
+  "XAGUSD": "2026-12-22T15:00:00Z",
+  "US500": "2026-12-22T15:00:00Z",
+  "US30": "2026-12-22T15:00:00Z",
+  "GER40": "2026-12-22T15:00:00Z"
  },
  "tg_offset": 615229880,
  "tg_chat_id": 794818610,
@@ -122,7 +122,12 @@
   "h1-GBPUSD": "2026-11-27T18:00:13Z"
  },
  "last_daily_report": "2026-12-21T21:00:27Z",
- "fail_since": {},
+ "fail_since": {
+  "m15-USDCHF": "2026-12-22T16:00:04Z",
+  "m15-AUDUSD": "2026-12-22T16:00:04Z",
+  "m15-USDCAD": "2026-12-22T16:00:04Z",
+  "m15-XAUUSD": "2026-12-22T16:00:04Z"
+ },
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -211,44 +216,42 @@
  },
  "thoughts": {
   "GER40": {
-   "t": "2026-12-22T15:00:00Z",
-   "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, ma non l'ho aperto: il prezzo si è già mosso troppo dall'ingresso. 📐 Fino alle 17 guardo i livelli giornalieri: compro se un'ora chiude sopra 26082.2 (zona dove nei giorni scorsi il prezzo si è fermato più volte).",
-   "kind": "ready",
-   "lvl": 26082.222264,
-   "dir": 1
+   "t": "2026-12-22T16:00:00Z",
+   "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, ma non l'ho aperto: il prezzo si è già mosso troppo dall'ingresso. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
+   "kind": "done"
   },
   "EURUSD": {
-   "t": "2026-12-22T15:00:00Z",
+   "t": "2026-12-22T16:00:00Z",
    "text": "Alle 10:00 il prezzo è uscito sopra il range, ma CONTRO il trend (in discesa): niente, nemmeno sulla carta.",
    "kind": "no"
   },
   "GBPUSD": {
-   "t": "2026-12-22T15:00:00Z",
+   "t": "2026-12-22T16:00:00Z",
    "text": "Alle 11:00 il prezzo è uscito sopra il range, ma CONTRO il trend (in discesa): niente, nemmeno sulla carta.",
    "kind": "no"
   },
   "EURGBP": {
-   "t": "2026-12-22T15:00:00Z",
+   "t": "2026-12-22T16:00:00Z",
    "text": "Alle 10:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "USDJPY": {
-   "t": "2026-12-22T15:00:00Z",
+   "t": "2026-12-22T16:00:00Z",
    "text": "Alle 10:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): niente, nemmeno sulla carta.",
    "kind": "no"
   },
   "USDCHF": {
-   "t": "2026-12-22T15:00:00Z",
+   "t": "2026-12-22T16:00:00Z",
    "text": "Alle 10:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): niente, nemmeno sulla carta.",
    "kind": "no"
   },
   "AUDUSD": {
-   "t": "2026-12-22T15:00:00Z",
+   "t": "2026-12-22T16:00:00Z",
    "text": "Alle 10:00 il prezzo è uscito sopra il range, ma CONTRO il trend (in discesa): niente, nemmeno sulla carta.",
    "kind": "no"
   },
   "USDCAD": {
-   "t": "2026-12-22T15:00:00Z",
+   "t": "2026-12-22T16:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
@@ -258,20 +261,18 @@
    "kind": "study"
   },
   "XAGUSD": {
-   "t": "2026-12-22T15:00:00Z",
+   "t": "2026-12-22T16:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sotto il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "US500": {
-   "t": "2026-12-22T15:00:00Z",
-   "text": "Alle 09:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): sul conto non entro, la seguo solo sulla carta ↩️. 📐 Fino alle 17 guardo i livelli giornalieri: vendo se un'ora chiude sotto 6857.1 (zona dove nei giorni scorsi il prezzo si è fermato più volte).",
-   "kind": "ready",
-   "lvl": 6857.118457,
-   "dir": -1
+   "t": "2026-12-22T16:00:00Z",
+   "text": "Alle 09:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): sul conto non entro, la seguo solo sulla carta ↩️. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
+   "kind": "no"
   },
   "US30": {
-   "t": "2026-12-22T15:00:00Z",
-   "text": "Alle 10:00 il prezzo è uscito sopra il range, ma CONTRO il trend (in discesa): sul conto non entro, la seguo solo sulla carta ↩️. 📐 Fino alle 17 guardo i livelli giornalieri, ma oggi non c'è una zona vicina da rompere nel verso del trend.",
+   "t": "2026-12-22T16:00:00Z",
+   "text": "Alle 10:00 il prezzo è uscito sopra il range, ma CONTRO il trend (in discesa): sul conto non entro, la seguo solo sulla carta ↩️. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
    "kind": "no"
   }
  }
