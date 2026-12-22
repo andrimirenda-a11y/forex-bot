@@ -11,6 +11,7 @@ from bot import main as M  # noqa: E402
 
 class Fake:
     log = staticmethod(lambda *a, **k: None)
+    hour_px = {}
 
 
 def h1_until(last_open):
