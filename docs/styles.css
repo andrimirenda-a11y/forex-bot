@@ -541,3 +541,9 @@ details.tech[open] summary { margin-bottom: 10px; }
 /* Home: stop loss e take profit sotto ogni operazione aperta */
 .srow-lv { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .srow-lv span { white-space: nowrap; }
+
+/* tappe sulla barra della posizione (scatti dello stop, obiettivi, take profit) */
+.pc-tick.lv { background: var(--green); opacity: .85; width: 2px; }
+.pc-tick.lv span { color: var(--green); font-size: 10px; line-height: 1.25; text-align: center; }
+.pc-tick.lv span i { font-style: normal; color: var(--muted); }
+.pc-bar:has(.pc-tick.lv) .pc-ends { margin-top: 30px; }
