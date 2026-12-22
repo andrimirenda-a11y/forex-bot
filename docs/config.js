@@ -5,9 +5,10 @@ window.APP_CONFIG = {
   branch: "main",
   dataBranch: "data"   // i dati del bot stanno su un branch separato (aggiornati ogni 1-2 minuti)
 };
-/* Secondo bot «🧬 Fusione» (bot/profile.py): stessa app, aperta con ?fusione nell'indirizzo. */
+/* Bot «🧬 Fusione» (bot/profile.py): dal 22/12/2026 è quello che l'app apre di solito (richiesta di Drew).
+   Il bot base si apre con ?base nell'indirizzo (pulsante "Bot base" in alto). */
 (function () {
-  var fusion = /[?&#]fusione\b/.test(location.search + location.hash);
+  var fusion = !/[?&#]base\b/.test(location.search + location.hash);
   window.APP_CONFIG.profile = fusion ? "fusion" : "base";
   if (fusion) window.APP_CONFIG.dataBranch = "data-fusion";
 })();
