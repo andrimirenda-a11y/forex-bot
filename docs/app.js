@@ -468,6 +468,18 @@
     }
     html += "</div>";
 
+    // 2b) cosa pensa il bot: per ogni strumento sul conto, cosa guarda, cosa aspetta e perché non entra (state.thoughts)
+    var th = st.thoughts || {};
+    var thKeys = C.LIVE_PAIRS.filter(function (k) { return th[k] && th[k].text; });
+    if (thKeys.length) {
+      var ICON = { wait: "⏳", ready: "👀", done: "✅", no: "✋", open: "📈", study: "📝" };
+      html += '<div class="card"><h3 class="card-title">🧠 Cosa pensa il bot</h3>' + thKeys.map(function (k) {
+        var x = th[k];
+        return '<div class="th-row"><div class="th-ic">' + (ICON[x.kind] || "💭") + '</div><div class="th-body"><div class="th-top"><b>' +
+          esc(C.fmtPair(k)) + '</b><span class="muted">' + esc(C.timeAgo(x.t)) + "</span></div><div>" + esc(x.text) + "</div></div></div>";
+      }).join("") + '<div class="muted th-foot">Si aggiorna ogni ora, alla chiusura della candela.</div></div>';
+    }
+
     // 3) ultime chiuse
     var closed = arr(data.history).slice(-5).reverse();
     if (closed.length) {
