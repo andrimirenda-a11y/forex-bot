@@ -690,6 +690,7 @@
   }
 
   /* stop loss e take profit di una posizione: prezzo, euro se il prezzo ci arriva, distanza dal prezzo attuale */
+  function fmtN(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
   function posLevels(p) {
     var pair = p.pair, d = String(p.side).toUpperCase() === "BUY" ? 1 : -1;
     var entry = n(p.entry), sl = n(p.sl), tp = n(p.tp), sl0 = n(p.sl_initial);
@@ -756,10 +757,27 @@
     function pos(x) { return x === null || hi === lo ? null : Math.max(0, Math.min(1, (x - lo) / (hi - lo))) * 100; }
     function at(x) { var v = pos(x); return v === null ? null : (buy ? v : 100 - v); }
     var fNow = at(price), fEntry = at(entry);
+    // tappe sulla barra (dove succede qualcosa): scatti dello stop (Nunzio), obiettivi, stop che inizia a seguire, take profit
+    var marks = [];
+    var steps = arr(p.steps);
+    if (entry !== null) steps.forEach(function (st) {
+      var px = entry + d * n(st[0]) * pip;
+      if (n(st[0]) !== null) marks.push({ px: px, t: "+" + fmtN(n(st[0])) + " " + unit, k: "stop +" + fmtN(n(st[1])) });
+    });
+    tgs.forEach(function (tg, k) { if (n(tg.price) !== null) marks.push({ px: n(tg.price), t: "obiettivo " + (k + 1), k: tg.done ? "✅ preso" : "" }); });
+    if (lockAt !== null && !tgs.length && safe === null) marks.push({ px: lockAt, t: "🔒 stop segue", k: "" });
+    if (n(p.tp) !== null && !tgs.length && lockAt === null) marks.push({ px: n(p.tp), t: "🎯 take profit", k: "" });
+    var marksH = marks.map(function (m) {
+      var f = at(m.px);
+      if (f === null || m.px < lo - 1e-12 || m.px > hi + 1e-12) return "";
+      return '<div class="pc-tick lv' + (f < 12 ? " at-l" : f > 88 ? " at-r" : "") + '" style="left:' + f.toFixed(1) + '%"><span>' + esc(m.t) +
+        (m.k ? "<br><i>" + esc(m.k) + "</i>" : "") + "</span></div>";
+    }).join("");
     var entryIn = entry !== null && entry >= lo && entry <= hi;   // entrata fuori dalla barra (stop già in guadagno): barra tutta verde, niente segno
     h += '<div class="pc-bar"><div class="pc-track">' +
       (fEntry !== null ? '<div class="pc-split" style="left:' + fEntry.toFixed(1) + '%"></div>' : "") +
       (fEntry !== null && entryIn ? '<div class="pc-tick' + (fEntry < 10 ? " at-l" : fEntry > 90 ? " at-r" : "") + '" style="left:' + fEntry.toFixed(1) + '%"><span>entrata</span></div>' : "") +
+      marksH +
       (fNow !== null ? '<div class="pc-dot ' + cls(eur) + '" style="left:' + fNow.toFixed(1) + '%"><span>ora <b data-live-price="' + esc(p.id) + '">' + C.fmtPrice(price, pair) + "</b></span></div>" : "") +
       '</div><div class="pc-ends"><span class="' + (worst !== null && worst >= 0 ? "pos" : "neg") + '">' + (safe !== null || atEntry ? "🛡️ minimo " : "🛑 ") + C.fmtEur(worst, { sign: true }) + "</span>" +
       '<span class="pos">' + (safe !== null ? "↗ può crescere ancora" : lockAt !== null ? "🔒 almeno " + C.fmtEur(lockedEur, { sign: true }) : "🎯" + (n(p.tp) !== null ? " " + C.fmtEur(eurAt(n(p.tp)), { sign: true }) : "")) + "</span></div></div>";
@@ -791,6 +809,15 @@
         rows.push(['ok', '🔒', "<b>Se " + good + " fino a " + C.fmtPrice(lockAt, pair) + "</b>" + (dist(lockAt) !== null ? " (mancano " + dist(lockAt) + " " + unit + ")" : "") +
           ", il guadagno di almeno " + C.fmtEur(lockedEur, { sign: true }) + " diventa sicuro. Poi lo stop segue il prezzo e la lascio correre."]);
       }
+    }
+    if (entry !== null && steps.length) {         // stop a scatti (metodo di Nunzio)
+      steps.forEach(function (st) {
+        var px = entry + d * n(st[0]) * pip, newSl = entry + d * n(st[1]) * pip;
+        var done = sl !== null && (sl - newSl) * d >= -pip * 0.5;
+        rows.push([done ? 'ok' : '', done ? '✅' : '🪜', done ? "Scatto a +" + fmtN(n(st[0])) + " " + unit + " fatto: lo stop è almeno a +" + fmtN(n(st[1])) + " " + unit + " (" + C.fmtEur(eurAt(newSl), { sign: true }) + ")." :
+          "Se " + good + " fino a <b>" + C.fmtPrice(px, pair) + "</b> (+" + fmtN(n(st[0])) + " " + unit + (dist(px) !== null ? ", mancano " + dist(px) : "") + ") lo stop sale a +" + fmtN(n(st[1])) + " " + unit + ": da lì almeno " + C.fmtEur(eurAt(newSl), { sign: true }) + "."]);
+      });
+      if (n(p.tp) !== null) rows.push(['ok', '🎯', "<b>Take profit a " + C.fmtPrice(n(p.tp), pair) + "</b>" + (dist(n(p.tp)) !== null ? " (mancano " + dist(n(p.tp)) + " " + unit + ")" : "") + ": lì chiude da sola con " + C.fmtEur(eurAt(n(p.tp)), { sign: true }) + "."]);
     }
     tgs.forEach(function (tg, k) {       // posizioni aperte con le regole vecchie (obiettivi fissi)
       var g = eurAt(n(tg.price)) - realized;
