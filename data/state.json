@@ -1,10 +1,10 @@
 {
  "balance": 295.17,
- "equity": 299.78,
+ "equity": 299.63,
  "margin_used": 60.61,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-22T18:43:37Z",
+ "last_run": "2026-12-22T18:45:55Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261221T1600",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.2803,
    "margin_eur": 60.61,
    "opened_at": "2026-12-21T16:00:19Z",
-   "last_check": "2026-12-22T18:30:00Z",
-   "last_tick": 1797965014.697,
+   "last_check": "2026-12-22T18:45:04Z",
+   "last_tick": 1797965153.511,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.650335,
-   "unrealized_eur": 4.61,
-   "unrealized_pips": 16.5,
+   "last_price": 0.65028,
+   "unrealized_eur": 4.46,
+   "unrealized_pips": 15.9,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -51,63 +51,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.07029,
-   "time": "2026-12-22T18:43:31Z",
+   "price": 1.0702,
+   "time": "2026-12-22T18:45:26Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.27948,
-   "time": "2026-12-22T18:43:31Z",
+   "price": 1.27943,
+   "time": "2026-12-22T18:45:27Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836495,
-   "time": "2026-12-22T18:43:33Z",
+   "price": 0.836455,
+   "time": "2026-12-22T18:45:28Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6905,
-   "time": "2026-12-22T18:43:31Z",
+   "price": 161.694,
+   "time": "2026-12-22T18:45:29Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.864785,
-   "time": "2026-12-22T18:43:33Z",
+   "price": 0.86479,
+   "time": "2026-12-22T18:45:30Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.650335,
-   "time": "2026-12-22T18:43:34Z",
+   "price": 0.65028,
+   "time": "2026-12-22T18:45:53Z",
    "live": true
   },
   "USDCAD": {
    "price": 1.43493,
-   "time": "2026-12-22T18:43:35Z",
+   "time": "2026-12-22T18:45:31Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3591.0,
-   "time": "2026-12-22T18:43:35Z",
+   "price": 3591.57,
+   "time": "2026-12-22T18:45:54Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.22905,
-   "time": "2026-12-22T18:43:36Z",
+   "price": 41.22855,
+   "time": "2026-12-22T18:45:53Z",
    "live": true
   },
   "US500": {
-   "price": 7311.65,
-   "time": "2026-12-22T18:43:36Z",
+   "price": 7314.55,
+   "time": "2026-12-22T18:45:32Z",
    "live": true
   },
   "US30": {
-   "price": 49813.0,
-   "time": "2026-12-22T18:43:36Z",
+   "price": 49832.4,
+   "time": "2026-12-22T18:45:32Z",
    "live": true
   },
   "GER40": {
-   "price": 26066.8,
-   "time": "2026-12-22T18:43:36Z",
+   "price": 26071.8,
+   "time": "2026-12-22T18:45:33Z",
    "live": true
   }
  },
@@ -134,20 +134,20 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,61 €.",
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,46 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
-   "media_r": 0.212,
+   "media_r": 0.224,
    "n": 120,
-   "dal_vivo": 3,
+   "dal_vivo": 0,
    "livello": "alta"
   },
   "GBPUSD": {
    "mult": 1.5,
-   "media_r": 0.185,
+   "media_r": 0.194,
    "n": 120,
-   "dal_vivo": 2,
+   "dal_vivo": 0,
    "livello": "alta"
   },
   "EURGBP": {
@@ -159,23 +159,23 @@
   },
   "USDJPY": {
    "mult": 1.5,
-   "media_r": 0.192,
+   "media_r": 0.188,
    "n": 120,
-   "dal_vivo": 1,
+   "dal_vivo": 0,
    "livello": "alta"
   },
   "USDCHF": {
-   "mult": 1.3,
-   "media_r": 0.076,
+   "mult": 1.34,
+   "media_r": 0.085,
    "n": 120,
-   "dal_vivo": 1,
+   "dal_vivo": 0,
    "livello": "alta"
   },
   "AUDUSD": {
-   "mult": 1.5,
-   "media_r": 0.138,
+   "mult": 1.46,
+   "media_r": 0.115,
    "n": 120,
-   "dal_vivo": 2,
+   "dal_vivo": 0,
    "livello": "alta"
   },
   "USDCAD": {
