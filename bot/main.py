@@ -745,6 +745,9 @@ class Bot:
                              ("l'ho aperta." if g.get("status") == "aperto" else f"non aperta ({g.get('note') or 'filtro del bot'})."))
                 elif loc_end.hour >= 16:
                     extra = "Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9)."
+                elif w and datr > 0 and abs(w[1] - float(built["close"].iloc[-1])) > datr:
+                    extra = (f"📐 Fino alle 17 guardo i livelli giornalieri, ma il più vicino nel verso del trend "
+                             f"({px(pair, w[1])}) è troppo lontano per arrivarci oggi.")
                 elif w:
                     lvl_dir, lvl = w[0], w[1]
                     kind = "ready"
