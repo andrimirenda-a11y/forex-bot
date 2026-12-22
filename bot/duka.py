@@ -40,6 +40,44 @@ def point(symbol: str) -> float:
 
 _MISSING: dict[str, float] = {}   # file non ancora pubblicati: non richiederli di nuovo per un po'
 MISSING_RETRY_S = 120
+# file dell'ora appena finita: allo scoccare dell'ora il server è spesso occupato. Con i tentativi normali il bot restava
+# fermo 5-8 minuti (stop non controllati, ingressi in ritardo): qui un solo tentativo breve, tanto c'è il prezzo live.
+FRESH_MINUTES = 10
+FRESH_TIMEOUT_S = 4
+FRESH_PAUSE_S = 45
+_fresh_fails = 0
+_fresh_fail_until = 0.0
+
+
+def _get_fresh(path: str) -> bytes | None:
+    """Un solo tentativo; dopo due rifiuti di fila (anche su strumenti diversi) non insiste per un po'. Mai errori."""
+    global _fresh_fails, _fresh_fail_until
+    cached = CACHE / path
+    if cached.exists():
+        return cached.read_bytes()
+    now = time.time()
+    if now < _fresh_fail_until or now - _MISSING.get(path, 0) < FRESH_PAUSE_S:
+        return None
+    try:
+        r = _session.get(f"{BASE}/{path}", timeout=FRESH_TIMEOUT_S)
+        if r.status_code == 404:
+            _fresh_fails = 0
+            _MISSING[path] = time.time()
+            return None
+        if r.status_code != 200:
+            raise RuntimeError(f"HTTP {r.status_code}")
+        _fresh_fails = 0
+        if r.content:
+            cached.parent.mkdir(parents=True, exist_ok=True)
+            cached.write_bytes(r.content)
+        return r.content
+    except Exception as e:  # noqa: BLE001
+        print("file dell'ora appena finita non ancora disponibile:", path, e)
+        _MISSING[path] = time.time()
+        _fresh_fails += 1
+        if _fresh_fails >= 2:
+            _fresh_fails, _fresh_fail_until = 0, time.time() + FRESH_PAUSE_S
+        return None
 
 
 def _get(path: str, immutable: bool, cache_if_data: bool = False) -> bytes | None:
@@ -51,9 +89,9 @@ def _get(path: str, immutable: bool, cache_if_data: bool = False) -> bytes | Non
     if time.time() - _MISSING.get(path, 0) < MISSING_RETRY_S:
         return None
     last = None
-    for attempt in range(4):
+    for attempt in range(3):
         try:
-            r = _session.get(f"{BASE}/{path}", timeout=25)
+            r = _session.get(f"{BASE}/{path}", timeout=12)
             if r.status_code == 404:
                 _MISSING[path] = time.time()
                 return None
@@ -67,7 +105,8 @@ def _get(path: str, immutable: bool, cache_if_data: bool = False) -> bytes | Non
             return data
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(3 * (attempt + 1))
+            if attempt < 2:
+                time.sleep(3 * (attempt + 1))
     _MISSING[path] = time.time()      # server occupato: lascio respirare prima di riprovare
     raise RuntimeError(f"Dukascopy non raggiungibile per {path}: {last}")
 
@@ -133,8 +172,12 @@ def hour_ticks(sym: str, h: datetime, now: datetime) -> pd.DataFrame | None:
     if start.weekday() == 5 or (start.weekday() == 4 and start.hour >= 22) or (start.weekday() == 6 and start.hour < 21):
         return pd.DataFrame(columns=["bid"], dtype=float)
     # gli ultimi file possono comparire con qualche minuto di ritardo: non li mettiamo in cache se vuoti
-    raw = _get(f"{sym}/{start.year:04d}/{start.month - 1:02d}/{start.day:02d}/{start.hour:02d}h_ticks.bi5",
-               immutable=(now - start) > timedelta(hours=3), cache_if_data=True)
+    path = f"{sym}/{start.year:04d}/{start.month - 1:02d}/{start.day:02d}/{start.hour:02d}h_ticks.bi5"
+    if now - (start + timedelta(hours=1)) < timedelta(minutes=FRESH_MINUTES):
+        raw = _get_fresh(path)
+        # file vuoto a mercato aperto = non ancora pronto
+        return None if not raw else _decode_ticks(raw, start, sym)
+    raw = _get(path, immutable=(now - start) > timedelta(hours=3), cache_if_data=True)
     return None if raw is None else _decode_ticks(raw, start, sym)
 
 
