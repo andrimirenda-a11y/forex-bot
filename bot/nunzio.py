@@ -64,6 +64,7 @@ def build(h1: pd.DataFrame, params: dict | None = None) -> pd.DataFrame:
     sig = np.where(buy, 1, np.where(sell, -1, 0))
     df["signal"] = sig
     df["atr"] = atr
+    df["nz_hi"], df["nz_lo"], df["nz_up"] = hi, lo, np.nan_to_num(np.sign(np.asarray(c4, float) - np.asarray(e4, float)))
     df["entry"] = df["close"]
     d = pd.Series(sig, index=df.index)
     df["sl"] = df["close"] - d * SL_ATR * atr
