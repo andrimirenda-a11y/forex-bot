@@ -581,6 +581,7 @@ class Bot:
                 continue
             self.source_ok(f"h1-{pair}")
             h1 = data.closed_only(h1, pd.Timedelta(hours=1), self.now)
+            h1 = self.with_live_bar(pair, h1)
             if len(h1) < 900:
                 self.log(f"{pair}: storico troppo corto ({len(h1)} ore)", "warn")
                 continue
@@ -626,6 +627,32 @@ class Bot:
                 self.think(pair, mode, built)
             except Exception as e:  # noqa: BLE001  (i "pensieri" per l'app non devono mai fermare il bot)
                 self.log(f"{pair}: commento per l'app non calcolabile ({e})", "warn")
+
+    def with_live_bar(self, pair, h1):
+        """Se la fonte storica (Dukascopy) non ha ancora la candela oraria appena chiusa (a volte arriva con 5-10 minuti
+        di ritardo, soprattutto sul DAX), la costruisco col prezzo in tempo reale di questo momento: così il segnale si
+        valuta subito alla chiusura dell'ora e il prezzo non fa in tempo a scappare. Solo nei primi minuti dopo la
+        chiusura e solo con un prezzo live freschissimo; quando arriva la candela vera l'ora risulta già analizzata."""
+        if h1 is None or not len(h1):
+            return h1
+        now = pd.Timestamp(self.now)
+        expected = now.floor("h") - pd.Timedelta(hours=1)          # apertura dell'ultima candela già chiusa
+        if h1.index[-1] != expected - pd.Timedelta(hours=1) or now - now.floor("h") > pd.Timedelta(minutes=LIVE_BAR_MINUTES):
+            return h1                                              # candela già arrivata, o buco più lungo: niente
+        lp = self.state["last_prices"].get(pair) or {}
+        if not lp.get("live") or not lp.get("price") or not lp.get("time"):
+            return h1
+        if abs(now - pd.Timestamp(lp["time"])) > pd.Timedelta(seconds=90):
+            return h1                                              # prezzo live vecchio (mercato chiuso): non invento
+        prev = float(h1["close"].iloc[-1]); price = float(lp["price"])
+        bar = pd.DataFrame({"open": [prev], "high": [max(prev, price)], "low": [min(prev, price)], "close": [price]},
+                           index=pd.DatetimeIndex([expected], tz=h1.index.tz))
+        cols = [c for c in h1.columns if c not in bar.columns]
+        for c in cols:
+            bar[c] = h1[c].iloc[-1]
+        self.log(f"{label(pair)}: candela delle {expected.tz_convert('Europe/Rome').strftime('%H')} non ancora pubblicata, "
+                 f"uso il prezzo in tempo reale ({px(pair, price)}) per non perdere il momento giusto")
+        return pd.concat([h1, bar[h1.columns]])
 
     def think(self, pair, mode, built):
         """Una frase semplice per l'app: cosa sta guardando il bot su questo strumento, cosa aspetta e perché non entra.
@@ -1407,7 +1434,7 @@ class Bot:
         self.save_all()
         start = time.time()
         deadline = start + listen_minutes * 60
-        next_cycle = time.time() + cycle_seconds
+        next_cycle = next_cycle_at(cycle_seconds)
         last_push = time.time()
         fast = float(os.environ.get("FAST_SECONDS", "0") or 0)
         next_fast = time.time() + fast if fast else float("inf")
@@ -1434,7 +1461,7 @@ class Bot:
             if time.time() >= next_cycle:
                 self.cycle(full=self.scan_due())
                 self.save_all()
-                next_cycle = time.time() + cycle_seconds
+                next_cycle = next_cycle_at(cycle_seconds)
             if push and time.time() - last_push >= push_every:
                 if push():      # l'app ha cambiato le impostazioni nel frattempo
                     self.settings = {**DEFAULT_SETTINGS, **load(SETTINGS_FILE, {})}
@@ -1452,6 +1479,15 @@ class Bot:
 
 
 CODE_CHECK_SECONDS = 120
+
+
+def next_cycle_at(cycle_seconds: float) -> float:
+    """Prossimo giro: tra `cycle_seconds`, ma mai dopo 3 secondi dallo scoccare dell'ora, così i segnali della candela
+    oraria appena chiusa si valutano subito (prima del 22/12/2026 potevano passare fino a un minuto)."""
+    t = time.time()
+    next_hour = (int(t) // 3600 + 1) * 3600 + 3
+    return min(t + cycle_seconds, next_hour)
+LIVE_BAR_MINUTES = 3        # entro quanti minuti dalla chiusura dell'ora si usa il prezzo live se la candela non c'è
 
 
 def code_changed() -> bool:
