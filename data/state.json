@@ -1,10 +1,10 @@
 {
  "balance": 295.17,
- "equity": 299.99,
+ "equity": 299.71,
  "margin_used": 60.61,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-22T19:58:22Z",
+ "last_run": "2026-12-22T20:00:09Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261221T1600",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.2803,
    "margin_eur": 60.61,
    "opened_at": "2026-12-21T16:00:19Z",
-   "last_check": "2026-12-22T19:45:08Z",
-   "last_tick": 1797969501.695,
+   "last_check": "2026-12-22T20:00:03Z",
+   "last_tick": 1797969609.745,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.",
    "be_moved": true,
    "breakeven_r": 0,
-   "last_price": 0.65041,
-   "unrealized_eur": 4.82,
-   "unrealized_pips": 17.2,
+   "last_price": 0.65031,
+   "unrealized_eur": 4.54,
+   "unrealized_pips": 16.2,
    "lots_initial": 0.03,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -43,7 +43,7 @@
     ]
    ],
    "strategy": "nunzio",
-   "pip_value_now": 0.2802,
+   "pip_value_now": 0.2803,
    "exit_cost": 0.18,
    "sl_bar": "2026-12-22T09:00:01Z",
    "sl_moved": "2026-12-22T09:00:15Z"
@@ -51,63 +51,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.070535,
-   "time": "2026-12-22T19:57:37Z",
+   "price": 1.070385,
+   "time": "2026-12-22T20:00:01Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.279465,
-   "time": "2026-12-22T19:57:37Z",
+   "price": 1.279365,
+   "time": "2026-12-22T20:00:02Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.836705,
-   "time": "2026-12-22T19:57:35Z",
+   "price": 0.836655,
+   "time": "2026-12-22T20:00:01Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6715,
-   "time": "2026-12-22T19:57:37Z",
+   "price": 161.676,
+   "time": "2026-12-22T20:00:02Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.864825,
-   "time": "2026-12-22T19:57:37Z",
+   "price": 0.864975,
+   "time": "2026-12-22T20:00:04Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.65041,
-   "time": "2026-12-22T19:58:21Z",
+   "price": 0.65031,
+   "time": "2026-12-22T20:00:09Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.43471,
-   "time": "2026-12-22T19:57:37Z",
+   "price": 1.43495,
+   "time": "2026-12-22T20:00:03Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3595.83,
-   "time": "2026-12-22T19:58:22Z",
+   "price": 3594.16,
+   "time": "2026-12-22T20:00:04Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.36355,
-   "time": "2026-12-22T19:58:22Z",
+   "price": 41.32805,
+   "time": "2026-12-22T20:00:04Z",
    "live": true
   },
   "US500": {
-   "price": 7301.35,
-   "time": "2026-12-22T19:57:37Z",
+   "price": 7302.05,
+   "time": "2026-12-22T20:00:04Z",
    "live": true
   },
   "US30": {
-   "price": 49770.0,
-   "time": "2026-12-22T19:57:37Z",
+   "price": 49772.0,
+   "time": "2026-12-22T20:00:04Z",
    "live": true
   },
   "GER40": {
-   "price": 26058.8,
-   "time": "2026-12-22T19:57:37Z",
+   "price": 26055.8,
+   "time": "2026-12-22T20:00:04Z",
    "live": true
   }
  },
@@ -115,18 +115,18 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-22T18:00:00Z",
-  "GBPUSD": "2026-12-22T18:00:00Z",
-  "EURGBP": "2026-12-22T18:00:00Z",
-  "USDJPY": "2026-12-22T18:00:00Z",
-  "USDCHF": "2026-12-22T18:00:00Z",
-  "AUDUSD": "2026-12-22T18:00:00Z",
-  "USDCAD": "2026-12-22T18:00:00Z",
-  "XAUUSD": "2026-12-22T18:00:00Z",
-  "XAGUSD": "2026-12-22T18:00:00Z",
-  "US500": "2026-12-22T18:00:00Z",
-  "US30": "2026-12-22T18:00:00Z",
-  "GER40": "2026-12-22T18:00:00Z"
+  "EURUSD": "2026-12-22T19:00:00Z",
+  "GBPUSD": "2026-12-22T19:00:00Z",
+  "EURGBP": "2026-12-22T19:00:00Z",
+  "USDJPY": "2026-12-22T19:00:00Z",
+  "USDCHF": "2026-12-22T19:00:00Z",
+  "AUDUSD": "2026-12-22T19:00:00Z",
+  "USDCAD": "2026-12-22T19:00:00Z",
+  "XAUUSD": "2026-12-22T19:00:00Z",
+  "XAGUSD": "2026-12-22T19:00:00Z",
+  "US500": "2026-12-22T19:00:00Z",
+  "US30": "2026-12-22T19:00:00Z",
+  "GER40": "2026-12-22T19:00:00Z"
  },
  "tg_offset": 0,
  "tg_chat_id": 794818610,
@@ -134,7 +134,7 @@
  "last_error_notice": "2026-12-15T08:00:56Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,82 €.",
+ "status_line": "Ha 1 operazione aperta (AUD/USD): in questo momento +4,54 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -187,16 +187,16 @@
   },
   "XAUUSD": {
    "mult": 1.41,
-   "media_r": 0.104,
+   "media_r": 0.101,
    "n": 120,
-   "dal_vivo": 1,
+   "dal_vivo": 2,
    "livello": "alta"
   },
   "XAGUSD": {
    "mult": 1.5,
-   "media_r": 0.184,
+   "media_r": 0.182,
    "n": 120,
-   "dal_vivo": 4,
+   "dal_vivo": 5,
    "livello": "alta"
   },
   "US500": {
@@ -225,62 +225,62 @@
  "last_daily_report": "2026-12-21T21:00:30Z",
  "thoughts": {
   "EURUSD": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Trend a 4 ore in discesa: vendo se un'ora chiude sotto 1.06747 (minimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "GBPUSD": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Trend a 4 ore in discesa: vendo se un'ora chiude sotto 1.27422 (minimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "EURGBP": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Alle 10:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "USDJPY": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Trend a 4 ore in salita: compro se un'ora chiude sopra 161.802 (massimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "USDCHF": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Trend a 4 ore in discesa: vendo se un'ora chiude sotto 0.86254 (minimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "AUDUSD": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Ho un'operazione aperta qui: la seguo fino all'uscita (stop e uscita li vedi in Operazioni).",
    "kind": "open"
   },
   "USDCAD": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "XAUUSD": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Alle 11:00 il prezzo è uscito sotto il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "XAGUSD": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sotto il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "US500": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): sul conto non entro, la seguo solo sulla carta ↩️. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
    "kind": "no"
   },
   "US30": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Alle 10:00 il prezzo è uscito sopra il range, ma CONTRO il trend (in discesa): sul conto non entro, la seguo solo sulla carta ↩️. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
    "kind": "no"
   },
   "GER40": {
-   "t": "2026-12-22T19:00:00Z",
+   "t": "2026-12-22T20:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, ma non l'ho aperto: il prezzo si è già mosso troppo dall'ingresso. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
    "kind": "done"
   }
