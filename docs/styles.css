@@ -295,10 +295,10 @@ input[type=range] { width: 100%; accent-color: var(--green); height: 32px; margi
 .switch:checked { background: var(--green); border-color: var(--green); }
 .switch:checked::after { transform: translateX(20px); background: #fff; }
 
-.pair-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pair-check { position: relative; }
 .pair-check input { position: absolute; opacity: 0; pointer-events: none; }
-.pair-check span { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); font-weight: 650; cursor: pointer; }
+.pair-check span { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 12px 9px; height: 100%; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); font-weight: 650; font-size: 14px; cursor: pointer; }
 .pair-check span::after { content: ""; width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--muted); flex: none; }
 .pair-check input:checked + span { border-color: rgba(69,219,163,.6); background: var(--green-bg); }
 .pair-check input:checked + span::after { border-color: var(--green); background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%230b0e14' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; }
@@ -559,3 +559,6 @@ details.tech[open] summary { margin-bottom: 10px; }
 .th-foot { font-size: 12px; margin-top: 6px; }
 .th-live { margin-top: 4px; font-size: 13px; color: var(--muted); }
 .th-live b { color: var(--text, #fff); }
+
+/* sei schede in basso: sui telefoni stretti le scritte non devono toccarsi né uscire dallo schermo */
+@media (max-width: 400px) { .tab-btn { font-size: 9.5px; letter-spacing: -.03em; } }
