@@ -601,6 +601,10 @@ class Bot:
             built = mod.build(h1, params)
             cands = []
             row = built.iloc[-1]
+            try:
+                self.think(pair, mode, built)
+            except Exception as e:  # noqa: BLE001  (i "pensieri" per l'app non devono mai fermare il bot)
+                self.log(f"{pair}: commento per l'app non calcolabile ({e})", "warn")
             if row["signal"] != 0:
                 cands.append((mode, mod, params, row))
             elif (mode == "prova" and pair in london.LIVE_PAIRS and int(row.get("ct_signal", 0) or 0) != 0
@@ -622,6 +626,81 @@ class Bot:
                     self.log(f"{pair}: livelli giornalieri non calcolabili ({e})", "warn")
             for c_mode, c_mod, c_params, c_row in cands:
                 self.act_on_signal(pair, c_mode, c_mod, c_params, c_row, events, can_trade)
+
+    def think(self, pair, mode, built):
+        """Una frase semplice per l'app: cosa sta guardando il bot su questo strumento, cosa aspetta e perché non entra.
+        Salvata in state["thoughts"][pair] = {t, text, kind} (kind: wait / ready / done / no / open / study)."""
+        th = self.state.setdefault("thoughts", {})
+        row = built.iloc[-1]
+        bar_end = built.index[-1] + pd.Timedelta(hours=1)
+        open_here = any(p["pair"] == pair for p in self.state["open_positions"])
+        kind, text = "wait", ""
+        if mode == "prova":
+            live = pair in london.LIVE_PAIRS
+            loc_end = bar_end.tz_convert(london.TZ)
+            today = built[built.index.tz_convert(london.TZ).normalize() == built.index[-1].tz_convert(london.TZ).normalize()]
+            hi, lo = row.get("range_hi"), row.get("range_lo")
+            datr, tr = float(row.get("datr") or 0), int(row.get("dtrend") or 0)
+            trend = "in salita" if tr == 1 else "in discesa" if tr == -1 else "senza direzione"
+            it = lambda h: (pd.Timestamp(h).tz_convert("Europe/Rome")).strftime("%H:%M")  # noqa: E731
+            if loc_end.hour < london.RANGE_END:
+                part = today[today.index.tz_convert(london.TZ).hour < london.RANGE_END]
+                text = (f"Sto guardando la notte: finora il prezzo è tra {px(pair, part['low'].min())} e "
+                        f"{px(pair, part['high'].max())}. Trend dei giorni scorsi {trend}. Decido dalle 9 italiane."
+                        if len(part) else "Aspetto la notte per disegnare il range di oggi.")
+            elif not (pd.notna(hi) and pd.notna(lo)):
+                kind, text = "no", "La notte ha poche candele (mercato fermo o festivo): oggi non entro."
+            elif datr > 0 and (hi - lo) > london.WMAX * datr:
+                kind, text = "no", (f"Notte troppo agitata (range {px(pair, lo)}–{px(pair, hi)}, più largo di metà del "
+                                    f"movimento di un giorno normale): oggi non entro, su 8 anni questi giorni perdevano.")
+            elif tr == 0:
+                kind, text = "no", "Trend dei giorni scorsi senza una direzione chiara: oggi non entro."
+            else:
+                done = today[(today["signal"] != 0) | (today.get("ct_signal", 0) != 0)]
+                win_open = loc_end.hour < london.TRADE_END
+                if len(done):
+                    r = done.iloc[0]
+                    if r["signal"] != 0:
+                        kind = "done"
+                        text = (f"Alle {it(done.index[0] + pd.Timedelta(hours=1))} il prezzo è uscito "
+                                f"{'sopra' if r['signal'] == 1 else 'sotto'} il range nel verso del trend: "
+                                + ("segnale valido, " + ("l'ho aperto." if live else "seguito sulla carta (strumento solo di studio).")
+                                   if not bool(r.get("exhausted", False)) else
+                                   "ma il trend era già fortissimo (spinta esaurita): solo sulla carta."))
+                    else:
+                        kind = "no"
+                        text = (f"Alle {it(done.index[0] + pd.Timedelta(hours=1))} il prezzo è uscito "
+                                f"{'sopra' if r['ct_signal'] == 1 else 'sotto'} il range, ma CONTRO il trend ({trend}): "
+                                f"sul conto non entro, la seguo solo sulla carta ↩️.")
+                elif win_open:
+                    kind = "ready"
+                    want, bad = ((f"compro se un'ora chiude sopra {px(pair, hi)}", f"sotto {px(pair, lo)}") if tr == 1 else
+                                 (f"vendo se un'ora chiude sotto {px(pair, lo)}", f"sopra {px(pair, hi)}"))
+                    text = (f"Trend {trend}: {want} (entro le 14 italiane). Se invece chiude {bad} è contro trend: "
+                            f"non entro, la seguo solo sulla carta.")
+                else:
+                    kind = "no"
+                    text = "Stamattina il prezzo è rimasto dentro il range della notte: nessuna rottura, oggi niente."
+                if not win_open and live and pair in livelli.PAIRS and loc_end.hour < 16:
+                    text += " Fino alle 17 controllo anche i livelli giornalieri 📐."
+            if not live and kind != "no":
+                kind = "study"
+        elif mode == "nunzio":
+            h, lw, up = row.get("nz_hi"), row.get("nz_lo"), int(row.get("nz_up") or 0)
+            if pd.notna(h) and pd.notna(lw):
+                if up == 1:
+                    kind, text = "ready", f"Trend a 4 ore in salita: compro se un'ora chiude sopra {px(pair, h)} (massimo delle ultime 20 ore)."
+                elif up == -1:
+                    kind, text = "ready", f"Trend a 4 ore in discesa: vendo se un'ora chiude sotto {px(pair, lw)} (minimo delle ultime 20 ore)."
+                else:
+                    kind, text = "no", "Trend a 4 ore non chiaro: aspetto."
+                if any(p.get("strategy") == "nunzio" for p in self.state["open_positions"]) and not open_here:
+                    kind, text = "no", text + " Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta."
+        else:
+            return
+        if open_here:
+            kind, text = "open", "Ho un'operazione aperta qui: la seguo fino all'uscita (stop e uscita li vedi in Operazioni)."
+        th[pair] = {"t": iso(bar_end), "text": text, "kind": kind}
 
     def act_on_signal(self, pair, mode, mod, params, row, events, can_trade):
         """Filtri, dimensione e apertura (o scarto / operazione di studio) di un segnale della candela appena chiusa."""
