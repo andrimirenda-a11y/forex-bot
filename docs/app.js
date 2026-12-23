@@ -120,7 +120,8 @@
   }
   function posProbs(p, price, buy) {
     if (!PROBS || !PROBS.table) return null;
-    if (p.strategy && p.strategy !== "prova") return null;   // le probabilità salvate sono solo quelle del breakout di Londra
+    var strat = p.strategy || "prova";                         // ogni metodo ha i suoi numeri: mai usare quelli di un altro
+    if (strat !== "prova" && strat !== "nunzio" && strat !== "livelli") return null;
     var entry = n(p.entry), sl0 = n(p.sl_initial);
     if (entry === null || sl0 === null || entry === sl0) return null;
     var risk = Math.abs(entry - sl0), d = buy ? 1 : -1;
@@ -128,8 +129,19 @@
     [n(p.best_price), price].forEach(function (x) { if (x !== null) best = Math.max(best, (x - entry) * d / risk); });
     var locked = p.be_moved && n(p.sl) !== null && (n(p.sl) - entry) * d > 0;
     var pb = locked || best >= PROBS.trail[0] ? "L" : String(PROBS.prog.filter(function (x) { return best >= x; }).length);
+    if (strat === "nunzio") {                                  // valute: conta dove sta il prezzo tra lo stop e il primo gradino (+15 pip)
+      var pip = /JPY/.test(p.pair) ? 0.01 : 0.0001, bestP = best * risk / pip, stopP = ((n(p.sl) === null ? sl0 : n(p.sl)) - entry) * d / pip;
+      var k;
+      if (locked || bestP >= 15) k = "L" + Math.max(1, Math.min(3, Math.floor(bestP / 15 + 1e-6)));
+      else {
+        if (price === null || stopP >= 15) return null;
+        k = String(Math.max(0, Math.min(9, Math.floor(((price - entry) * d / pip - stopP) / (15 - stopP) * 10))));
+      }
+      return PROBS.table["nz|" + k] || null;
+    }
     var left = p.exit_at ? (new Date(p.exit_at) - Date.now()) / 3600000 : 99;
     var hb = PROBS.hrs.filter(function (x) { return left >= x; }).length;
+    if (strat === "livelli") return PROBS.table["lv|" + pb + "|" + hb] || null;
     var row = PROBS.table[p.pair + ":" + pb + "|" + hb];          // prima i casi dello stesso strumento
     if (row) { row.same = true; return row; }
     row = PROBS.table[pb + "|" + hb];
@@ -853,8 +865,8 @@
         '<div class="pc-dots">' + dots + "</div>" +
         "<div>Su <b>10 operazioni</b> in una situazione come questa, <b class=\"pos\">" + w10 + " sono finite in guadagno</b>" +
         (w10 < 10 ? " e " + (10 - w10) + " in perdita" : "") + ".</div>" +
-        '<div class="muted small">Grandi vincite (oltre ' + C.fmtEur(n(p.risk_eur) !== null ? n(p.risk_eur) * 2 : null) + "): " + bigTxt +
-        ". Calcolato su " + pr.n.toLocaleString("it-IT") + " casi " + (pr.same ? "di " + esc(C.fmtPair(pair)) : "simili") + " negli ultimi 2 anni, con lo stesso guadagno già fatto e le stesse ore che mancano alla chiusura. È una stima, non una promessa.</div></div>";
+        '<div class="muted small">Grandi vincite (' + (p.strategy === "nunzio" ? "da 30 pip in su" : "oltre " + C.fmtEur(n(p.risk_eur) !== null ? n(p.risk_eur) * 2 : null)) + "): " + bigTxt +
+        ". Calcolato su " + pr.n.toLocaleString("it-IT") + " casi " + (pr.same ? "di " + esc(C.fmtPair(pair)) : "simili") + (p.strategy === "nunzio" ? " tra il 2018 e il 2024, con il prezzo nello stesso punto tra lo stop e il primo gradino" : (p.strategy === "livelli" ? " tra il 2018 e il 2024" : " negli ultimi 2 anni") + ", con lo stesso guadagno già fatto e le stesse ore che mancano alla chiusura") + ". Finire spesso in guadagno non vuol dire guadagnare in totale: contano anche quanto si vince e quanto si perde. È una stima, non una promessa.</div></div>";
     }
     if (p.reason) h += '<details class="pc-why"><summary>Perché l\'ho aperta</summary><div>' + esc(p.reason) + "</div></details>";
     return h + "</div>";
