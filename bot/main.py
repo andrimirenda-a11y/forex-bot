@@ -451,12 +451,21 @@ class Bot:
         if pair not in data.ALT_LIVE:
             return 0.0
         offs = self.state.setdefault("live_offset", {})
-        if any(p["pair"] == pair for p in self.state["open_positions"] + self.study["open_positions"]):
-            return offs.get(pair, 0.0)
+        ops = [p for p in self.state["open_positions"] + self.study["open_positions"] if p["pair"] == pair]
+        if ops and offs.get(pair):
+            return offs[pair]
         d = self.state.get("live_diff", {}).get(pair, [])[-5:]
         med = float(pd.Series(d).median()) if len(d) >= 3 else 0.0
         stable = med and all(x * med > 0 for x in d) and max(d) - min(d) <= abs(med)
         offs[pair] = round(med, 6) if stable else 0.0
+        if ops and offs[pair]:                      # aperte quando lo scarto non era noto: le porto sulla stessa misura
+            for p in ops:                           # (tutti i livelli insieme: guadagno e distanze non cambiano)
+                for k in ("entry", "sl", "sl_initial", "tp", "tp_cap", "best_price", "chase_px", "signal_price"):
+                    if isinstance(p.get(k), (int, float)) and p[k]:
+                        p[k] = round(p[k] - offs[pair], 6)
+                for tg in p.get("targets") or []:
+                    if isinstance(tg, dict) and tg.get("price"):
+                        tg["price"] = round(tg["price"] - offs[pair], 6)
         return offs[pair]
 
     def measure_diff(self, pair, h1):
@@ -584,6 +593,7 @@ class Bot:
         old = [p.get("chase", 0) or 0, p.get("rs_tp", 0) or 0]
         p["rs_n"] = p.get("rs_n", 0) + 1
         if gain > ristudio.MIN_GAIN and (back or tp):
+            p["rs_moved"] = True                 # resta nello storico: serve a capire se il ristudio conviene
             p["chase"], p["chase_px"], p["rs_tp"] = back, price, tp
             new_tp = round(price + d * tp * r, 6) if tp else p["tp_cap"]
             if back:
