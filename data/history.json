@@ -323,5 +323,30 @@
   "r_multiple": -1.04,
   "score": 50,
   "strategy": "nunzio"
+ },
+ {
+  "id": "GER40-20261223T0800",
+  "pair": "GER40",
+  "side": "BUY",
+  "entry": 26215.95,
+  "exit": 26353.95,
+  "sl_initial": 26047.688,
+  "tp": 29565.44,
+  "lots": 0.04,
+  "opened_at": "2026-12-23T08:00:08Z",
+  "closed_at": "2026-12-23T12:30:40Z",
+  "result": "PROTETTO",
+  "pnl_eur": 5.52,
+  "pnl_pips": 138.0,
+  "r_multiple": 0.82,
+  "score": 50,
+  "ctx": {
+   "pair": "GER40",
+   "weekday": 2,
+   "hour": 8,
+   "width": 0.212,
+   "strength": 1.485
+  },
+  "strategy": "prova"
  }
 ]
