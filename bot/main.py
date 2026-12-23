@@ -280,8 +280,20 @@ class Bot:
         """La fonte ha risposto: azzero il conteggio dei rifiuti."""
         self.state.setdefault("fail_since", {}).pop(key, None)
 
+    def wake_up(self):
+        """Appena ripartito: scaricare tutto può richiedere anche 10 minuti. Intanto le operazioni aperte si seguono già
+        col solo prezzo live (e i cambi salvati), così gli stop non restano mai scoperti."""
+        self.rates.update({k: v for k, v in (self.state.get("rates") or {}).items() if k not in self.rates})
+        for pair in {p["pair"] for p in self.state["open_positions"] + self.study["open_positions"]}:
+            q = self.quote(pair)
+            if q:
+                self.m15[pair] = pd.DataFrame({k: [q[0]] for k in ("open", "high", "low", "close")} | {"live": [q[1].timestamp()]},
+                                              index=[q[1].floor("15min")])
+
     def load_prices(self, fast=False):
         """fast: allo scoccare dell'ora, se è già tutto preparato (vedi prepare), prende solo i prezzi live."""
+        if not self.m15:
+            self.wake_up()
         rate_err = {}
         for cur, sym in ({} if fast else EUR_CROSSES).items():
             self.guard()
@@ -336,6 +348,7 @@ class Bot:
                 self.source_ok(f"rate-{cur}")
             else:
                 self.warn_once(f"rate-{cur}", f"Cambio EUR/{cur}: fonte prezzi momentaneamente occupata, riprovo da solo.", e)
+        self.state["rates"] = {k: round(float(v), 6) for k, v in self.rates.items()}      # servono alla ripartenza
         return len(self.m15) > 0 and "USD" in self.rates
 
     def guard(self):
