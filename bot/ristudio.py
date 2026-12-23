@@ -55,7 +55,7 @@ def minute_moves(px, now_min):
     """Dai prezzi al minuto [[minuto, prezzo], ...]: (prezzo 15 min fa, 60 min fa, |movimento| medio al minuto delle ultime
     2 ore). None se la storia non basta."""
     px = [(int(m), float(p)) for m, p in px if now_min - 121 <= m <= now_min]
-    if len(px) < 95 or px[0][0] > now_min - 110:
+    if len(px) < 70 or px[0][0] > now_min - 110:
         return None
     ms = np.array([m for m, _ in px]); ps = np.array([p for _, p in px])
     at = lambda k: float(ps[np.searchsorted(ms, now_min - k, side="right") - 1])  # noqa: E731
