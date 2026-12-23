@@ -45,6 +45,8 @@ def open_position(state, pair, side, entry, sl, tp, sizing, score, reason, when,
         pos["trail"] = list(params["trail"])
     if params.get("steps"):              # stop a scatti in pip (metodo di Nunzio, solo nella Fusione)
         pos["steps"] = [list(x) for x in params["steps"]]
+        if params.get("step_every"):
+            pos["step_every"] = params["step_every"]
     state["open_positions"].append(pos)
     return pos
 
@@ -155,6 +157,9 @@ def _steps(pos, c, long, t, moved_at=None):
     pip = PAIRS[pos["pair"]]["pip"]
     d = 1 if long else -1
     gain = ((c["high"] if long else c["low"]) - pos["entry"]) * d / pip
+    every = pos.get("step_every")
+    while every and gain >= st[-1][0]:       # raggiunto l'ultimo scatto: se ne crea un altro più avanti
+        st.append([st[-1][0] + every, st[-1][0]])
     lock = max((lk for g, lk in st if gain >= g), default=None)
     if lock is None:
         return
