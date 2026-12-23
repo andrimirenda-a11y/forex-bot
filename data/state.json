@@ -4,7 +4,7 @@
  "margin_used": 33.33,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-23T15:47:30Z",
+ "last_run": "2026-12-23T15:48:30Z",
  "open_positions": [
   {
    "id": "EURUSD-20261223T1500",
@@ -20,8 +20,8 @@
    "pip_value_eur": 0.0938,
    "margin_eur": 33.33,
    "opened_at": "2026-12-23T15:00:05Z",
-   "last_check": "2026-12-23T15:45:04Z",
-   "last_tick": 1798040850.072,
+   "last_check": "2026-12-23T15:45:08Z",
+   "last_tick": 1798040908.939,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.",
    "be_moved": false,
@@ -51,7 +51,7 @@
  "last_prices": {
   "EURUSD": {
    "price": 1.06681,
-   "time": "2026-12-23T15:47:30Z",
+   "time": "2026-12-23T15:48:28Z",
    "live": true
   },
   "GBPUSD": {
@@ -60,8 +60,8 @@
    "live": true
   },
   "EURGBP": {
-   "price": 0.837705,
-   "time": "2026-12-23T15:47:29Z",
+   "price": 0.83772,
+   "time": "2026-12-23T15:48:29Z",
    "live": true
   },
   "USDJPY": {
@@ -80,8 +80,8 @@
    "live": true
   },
   "USDCAD": {
-   "price": 1.43985,
-   "time": "2026-12-23T15:47:30Z",
+   "price": 1.439975,
+   "time": "2026-12-23T15:48:30Z",
    "live": true
   },
   "XAUUSD": {
@@ -100,8 +100,8 @@
    "live": true
   },
   "US30": {
-   "price": 49893.251,
-   "time": "2026-12-23T15:47:30Z",
+   "price": 49881.851,
+   "time": "2026-12-23T15:48:29Z",
    "live": true
   },
   "GER40": {
@@ -412,7 +412,7 @@
   "EURUSD": {
    "2026-12-23T15:00:00Z": [
     1.06681,
-    "2026-12-23T15:47:30Z"
+    "2026-12-23T15:48:28Z"
    ]
   },
   "AUDUSD": {
@@ -431,8 +431,8 @@
     "2026-12-23T14:59:59Z"
    ],
    "2026-12-23T15:00:00Z": [
-    0.8377049999999999,
-    "2026-12-23T15:47:29Z"
+    0.83772,
+    "2026-12-23T15:48:29Z"
    ]
   },
   "USDJPY": {
@@ -463,8 +463,8 @@
     "2026-12-23T14:59:59Z"
    ],
    "2026-12-23T15:00:00Z": [
-    49932.4,
-    "2026-12-23T15:47:30Z"
+    49921.0,
+    "2026-12-23T15:48:29Z"
    ]
   },
   "US500": {
@@ -503,8 +503,8 @@
     "2026-12-23T14:59:59Z"
    ],
    "2026-12-23T15:00:00Z": [
-    1.4398499999999999,
-    "2026-12-23T15:47:30Z"
+    1.439975,
+    "2026-12-23T15:48:30Z"
    ]
   }
  },
@@ -1018,10 +1018,6 @@
   ],
   "US30": [
    [
-    29967222,
-    49946.8
-   ],
-   [
     29967223,
     49932.8
    ],
@@ -1516,6 +1512,10 @@
    [
     29967347,
     49932.4
+   ],
+   [
+    29967348,
+    49921.0
    ]
   ],
   "GER40": [
