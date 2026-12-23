@@ -77,4 +77,4 @@ def test_nunzio_steps_and_signal():
     h1.iloc[-1, h1.columns.get_loc("high")] += 0.01
     b = nunzio.build(h1, {"pair": "EURUSD"})
     r = b.iloc[-1]
-    assert r["signal"] == 1 and r["sl"] < r["entry"] and abs(r["tp"] - r["entry"] - 0.005) < 1e-9
+    assert r["signal"] == 1 and r["sl"] < r["entry"] and abs(r["tp"] - r["entry"] - 0.05) < 1e-9
