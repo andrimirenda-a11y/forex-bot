@@ -21,7 +21,7 @@ def setup(monkeypatch, now):
         idx = pd.date_range(end=end, periods=1500, freq=f)
         return pd.DataFrame({"open": 1.0, "high": 1.01, "low": 0.99, "close": 1.0}, index=idx)
     monkeypatch.setattr(data, "candles", candles)
-    monkeypatch.setattr(data, "live_quote", lambda p: (1.0, clock["t"]))
+    monkeypatch.setattr(data, "live_quote", lambda p: (1.0 + clock["t"].minute * 1e-6, clock["t"]))
     b = main.Bot()
     b.log_items, b.settings["coppie_attive"] = [], list(main.PAIRS)
     b.state["last_bar"] = {}
