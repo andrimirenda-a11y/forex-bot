@@ -1,10 +1,10 @@
 {
  "balance": 278.0,
- "equity": 279.48,
+ "equity": 278.83,
  "margin_used": 65.47,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-23T08:58:15Z",
+ "last_run": "2026-12-23T09:00:09Z",
  "open_positions": [
   {
    "id": "GER40-20261223T0800",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.05,
    "margin_eur": 65.47,
    "opened_at": "2026-12-23T08:00:04Z",
-   "last_check": "2026-12-23T08:45:03Z",
-   "last_tick": 1798016294.233691,
+   "last_check": "2026-12-23T09:00:02Z",
+   "last_tick": 1798016407.789589,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 26220.938,
-   "unrealized_eur": 1.48,
-   "unrealized_pips": 29.5,
+   "last_price": 26207.938,
+   "unrealized_eur": 0.83,
+   "unrealized_pips": 16.5,
    "lots_initial": 0.05,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -52,63 +52,63 @@
  ],
  "last_prices": {
   "EURUSD": {
-   "price": 1.0688,
-   "time": "2026-12-23T08:57:55Z",
+   "price": 1.06865,
+   "time": "2026-12-23T09:00:04Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.277545,
-   "time": "2026-12-23T08:57:55Z",
+   "price": 1.27754,
+   "time": "2026-12-23T09:00:04Z",
    "live": true
   },
   "EURGBP": {
-   "price": 0.83663,
-   "time": "2026-12-23T08:57:54Z",
+   "price": 0.836525,
+   "time": "2026-12-23T09:00:03Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.769,
-   "time": "2026-12-23T08:57:54Z",
+   "price": 161.763,
+   "time": "2026-12-23T09:00:08Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.86603,
-   "time": "2026-12-23T08:58:14Z",
+   "price": 0.865975,
+   "time": "2026-12-23T09:00:08Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.649685,
-   "time": "2026-12-23T08:57:55Z",
+   "price": 0.64955,
+   "time": "2026-12-23T09:00:04Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.43676,
-   "time": "2026-12-23T08:58:14Z",
+   "price": 1.43666,
+   "time": "2026-12-23T09:00:08Z",
    "live": true
   },
   "US500": {
-   "price": 7325.568,
-   "time": "2026-12-23T08:57:55Z",
+   "price": 7322.968,
+   "time": "2026-12-23T09:00:04Z",
    "live": true
   },
   "US30": {
-   "price": 49902.303,
-   "time": "2026-12-23T08:58:15Z",
+   "price": 49886.903,
+   "time": "2026-12-23T09:00:08Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3610.255,
-   "time": "2026-12-23T08:57:55Z",
+   "price": 3608.235,
+   "time": "2026-12-23T09:00:04Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.41605,
-   "time": "2026-12-23T08:57:55Z",
+   "price": 41.37655,
+   "time": "2026-12-23T09:00:04Z",
    "live": true
   },
   "GER40": {
-   "price": 26220.938,
-   "time": "2026-12-23T08:58:14Z",
+   "price": 26207.938,
+   "time": "2026-12-23T09:00:07Z",
    "live": true
   }
  },
@@ -116,25 +116,25 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-23T07:00:00Z",
-  "GBPUSD": "2026-12-23T07:00:00Z",
-  "EURGBP": "2026-12-23T07:00:00Z",
-  "USDJPY": "2026-12-23T07:00:00Z",
-  "USDCHF": "2026-12-23T07:00:00Z",
-  "AUDUSD": "2026-12-23T07:00:00Z",
-  "USDCAD": "2026-12-23T07:00:00Z",
-  "XAUUSD": "2026-12-23T07:00:00Z",
-  "XAGUSD": "2026-12-23T07:00:00Z",
-  "US500": "2026-12-23T07:00:00Z",
-  "US30": "2026-12-23T07:00:00Z",
-  "GER40": "2026-12-23T07:00:00Z"
+  "EURUSD": "2026-12-23T08:00:00Z",
+  "GBPUSD": "2026-12-23T08:00:00Z",
+  "EURGBP": "2026-12-23T08:00:00Z",
+  "USDJPY": "2026-12-23T08:00:00Z",
+  "USDCHF": "2026-12-23T08:00:00Z",
+  "AUDUSD": "2026-12-23T08:00:00Z",
+  "USDCAD": "2026-12-23T08:00:00Z",
+  "XAUUSD": "2026-12-23T08:00:00Z",
+  "XAGUSD": "2026-12-23T08:00:00Z",
+  "US500": "2026-12-23T08:00:00Z",
+  "US30": "2026-12-23T08:00:00Z",
+  "GER40": "2026-12-23T08:00:00Z"
  },
  "tg_offset": 615229880,
  "tg_chat_id": 794818610,
  "last_weekly_report": "2026-12-20T17:00:03Z",
  "last_error_notice": "2026-12-02T14:00:02Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Ha 1 operazione aperta (DAX): in questo momento +1,48 €.",
+ "status_line": "Ha 1 operazione aperta (DAX): in questo momento +0,83 €.",
  "market_open": true,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
@@ -255,64 +255,64 @@
  },
  "thoughts": {
   "GER40": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Ho un'operazione aperta qui: la seguo fino all'uscita (stop e uscita li vedi in Operazioni).",
    "kind": "open"
   },
   "EURUSD": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Trend in discesa: vendo se un'ora chiude sotto 1.06737 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sopra 1.07029 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "study"
   },
   "GBPUSD": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Notte troppo agitata (range 1.27553–1.27969, più largo di metà del movimento di un giorno normale): oggi non entro, su 8 anni questi giorni perdevano.",
    "kind": "no"
   },
   "EURGBP": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Trend in salita: compro se un'ora chiude sopra 0.83696 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sotto 0.83625 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "study"
   },
   "USDJPY": {
-   "t": "2026-12-23T08:00:00Z",
-   "text": "Trend in salita: compro se un'ora chiude sopra 161.731 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sotto 161.510 è contro trend: non entro, la seguo solo sulla carta.",
+   "t": "2026-12-23T09:00:00Z",
+   "text": "Alle 10:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "USDCHF": {
-   "t": "2026-12-23T08:00:00Z",
-   "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
+   "t": "2026-12-23T09:00:00Z",
+   "text": "Trend in salita: compro se un'ora chiude sopra 0.86643 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sotto 0.86416 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "study"
   },
   "AUDUSD": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Trend in discesa: vendo se un'ora chiude sotto 0.64857 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sopra 0.65078 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "study"
   },
   "USDCAD": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "XAUUSD": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Trend in discesa: vendo se un'ora chiude sotto 3582.47 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sopra 3612.08 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "study"
   },
   "XAGUSD": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Trend in discesa: vendo se un'ora chiude sotto 40.833 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sopra 41.795 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "study"
   },
   "US500": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Trend in salita: compro se un'ora chiude sopra 7329.7 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sotto 7286.9 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "ready",
    "lvl": 7329.675,
    "dir": 1
   },
   "US30": {
-   "t": "2026-12-23T08:00:00Z",
+   "t": "2026-12-23T09:00:00Z",
    "text": "Alle 09:00 il prezzo è uscito sopra il range, ma CONTRO il trend (in discesa): sul conto non entro, la seguo solo sulla carta ↩️.",
    "kind": "no"
   }
@@ -414,74 +414,122 @@
  "live_close": {
   "GBPUSD": {
    "2026-12-23T08:00:00Z": [
-    1.277545,
-    "2026-12-23T08:57:55Z"
+    1.27739,
+    "2026-12-23T08:58:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    1.2775400000000001,
+    "2026-12-23T09:00:04Z"
    ]
   },
   "USDJPY": {
    "2026-12-23T08:00:00Z": [
-    161.769,
-    "2026-12-23T08:57:54Z"
+    161.768,
+    "2026-12-23T08:58:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    161.76299999999998,
+    "2026-12-23T09:00:08Z"
    ]
   },
   "USDCHF": {
    "2026-12-23T08:00:00Z": [
-    0.8660300000000001,
-    "2026-12-23T08:58:14Z"
+    0.86599,
+    "2026-12-23T08:59:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    0.8659749999999999,
+    "2026-12-23T09:00:08Z"
    ]
   },
   "EURUSD": {
    "2026-12-23T08:00:00Z": [
-    1.0688,
-    "2026-12-23T08:57:55Z"
+    1.068635,
+    "2026-12-23T08:58:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    1.0686499999999999,
+    "2026-12-23T09:00:04Z"
    ]
   },
   "EURGBP": {
    "2026-12-23T08:00:00Z": [
-    0.83663,
-    "2026-12-23T08:57:54Z"
+    0.8366100000000001,
+    "2026-12-23T08:58:56Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    0.836525,
+    "2026-12-23T09:00:03Z"
    ]
   },
   "AUDUSD": {
    "2026-12-23T08:00:00Z": [
-    0.6496850000000001,
-    "2026-12-23T08:57:55Z"
+    0.64958,
+    "2026-12-23T08:58:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    0.6495500000000001,
+    "2026-12-23T09:00:04Z"
    ]
   },
   "US30": {
    "2026-12-23T08:00:00Z": [
-    49942.8,
-    "2026-12-23T08:58:15Z"
+    49927.4,
+    "2026-12-23T08:59:59Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    49927.4,
+    "2026-12-23T09:00:08Z"
    ]
   },
   "GER40": {
    "2026-12-23T08:00:00Z": [
-    26246.2,
-    "2026-12-23T08:58:14Z"
+    26233.2,
+    "2026-12-23T08:59:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    26233.2,
+    "2026-12-23T09:00:07Z"
    ]
   },
   "US500": {
    "2026-12-23T08:00:00Z": [
-    7322.25,
-    "2026-12-23T08:57:55Z"
+    7321.45,
+    "2026-12-23T08:58:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    7319.65,
+    "2026-12-23T09:00:04Z"
    ]
   },
   "XAUUSD": {
    "2026-12-23T08:00:00Z": [
-    3610.255,
-    "2026-12-23T08:57:55Z"
+    3608.755,
+    "2026-12-23T08:58:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    3608.235,
+    "2026-12-23T09:00:04Z"
    ]
   },
   "USDCAD": {
    "2026-12-23T08:00:00Z": [
-    1.43676,
-    "2026-12-23T08:58:14Z"
+    1.436655,
+    "2026-12-23T08:59:59Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    1.4366599999999998,
+    "2026-12-23T09:00:08Z"
    ]
   },
   "XAGUSD": {
    "2026-12-23T08:00:00Z": [
-    41.41605,
-    "2026-12-23T08:57:55Z"
+    41.388549999999995,
+    "2026-12-23T08:58:58Z"
+   ],
+   "2026-12-23T09:00:00Z": [
+    41.37655,
+    "2026-12-23T09:00:04Z"
    ]
   }
  },
