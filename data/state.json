@@ -4,67 +4,67 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-23T01:13:29Z",
+ "last_run": "2026-12-23T01:19:35Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.069845,
-   "time": "2026-12-23T01:13:28Z",
+   "price": 1.069525,
+   "time": "2026-12-23T01:19:32Z",
    "live": true
   },
   "GBPUSD": {
-   "price": 1.278685,
-   "time": "2026-12-23T01:13:28Z",
+   "price": 1.278295,
+   "time": "2026-12-23T01:19:32Z",
    "live": true
   },
   "EURGBP": {
    "price": 0.836705,
-   "time": "2026-12-23T01:13:28Z",
+   "time": "2026-12-23T01:19:32Z",
    "live": true
   },
   "USDJPY": {
-   "price": 161.6015,
-   "time": "2026-12-23T01:13:28Z",
+   "price": 161.669,
+   "time": "2026-12-23T01:19:34Z",
    "live": true
   },
   "USDCHF": {
-   "price": 0.864635,
-   "time": "2026-12-23T01:13:28Z",
+   "price": 0.865005,
+   "time": "2026-12-23T01:19:33Z",
    "live": true
   },
   "AUDUSD": {
-   "price": 0.650645,
-   "time": "2026-12-23T01:13:28Z",
+   "price": 0.65039,
+   "time": "2026-12-23T01:19:33Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.434735,
-   "time": "2026-12-23T01:13:28Z",
+   "price": 1.43512,
+   "time": "2026-12-23T01:19:33Z",
    "live": true
   },
   "US500": {
-   "price": 7315.45,
-   "time": "2026-12-23T01:13:29Z",
+   "price": 7317.5,
+   "time": "2026-12-23T01:19:34Z",
    "live": true
   },
   "US30": {
-   "price": 49829.1,
-   "time": "2026-12-23T01:13:29Z",
+   "price": 49843.9,
+   "time": "2026-12-23T01:19:34Z",
    "live": true
   },
   "XAUUSD": {
-   "price": 3598.005,
-   "time": "2026-12-23T01:13:29Z",
+   "price": 3599.745,
+   "time": "2026-12-23T01:19:34Z",
    "live": true
   },
   "XAGUSD": {
-   "price": 41.47505,
-   "time": "2026-12-23T01:13:29Z",
+   "price": 41.44455,
+   "time": "2026-12-23T01:19:34Z",
    "live": true
   },
   "GER40": {
-   "price": 26116.6,
-   "time": "2026-12-23T01:13:29Z",
+   "price": 26122.2,
+   "time": "2026-12-23T01:19:34Z",
    "live": true
   }
  },
@@ -274,5 +274,34 @@
    "text": "Sto guardando la notte: finora il prezzo è tra 49812.0 e 49841.9. Trend dei giorni scorsi in discesa. Decido dalle 9 italiane.",
    "kind": "wait"
   }
+ },
+ "live_diff": {
+  "US500": [
+   -0.825
+  ],
+  "US30": [
+   49.497
+  ],
+  "GER40": [
+   28.045
+  ],
+  "USDJPY": [
+   -0.0035
+  ],
+  "USDCHF": [
+   3e-05
+  ],
+  "AUDUSD": [
+   8e-05
+  ],
+  "USDCAD": [
+   6.5e-05
+  ],
+  "XAUUSD": [
+   0.025
+  ],
+  "XAGUSD": [
+   0.01305
+  ]
  }
 }
