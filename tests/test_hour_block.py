@@ -91,13 +91,35 @@ def test_candela_live_con_massimi_e_minimi_visti(monkeypatch):
 
 def test_scarto_tra_prezzo_live_e_candela_vera(monkeypatch):
     b = make_bot(monkeypatch)
-    b.note_quote("US500", 7005.0, pd.Timestamp("2026-12-22T11:59:40Z"))
-    b.note_quote("GER40", 25000.0, pd.Timestamp("2026-12-22T11:30:00Z"))   # troppo prima della chiusura: non vale
-    b.note_quote("US500", 7010.0, pd.Timestamp("2026-12-22T12:00:20Z"))
-    b.note_quote("GER40", 25010.0, pd.Timestamp("2026-12-22T12:00:20Z"))
-    h1 = pd.DataFrame({"open": [1.0], "high": [1.0], "low": [1.0], "close": [7000.0]},
-                      index=pd.DatetimeIndex(["2026-12-22T11:00Z"]))
-    b.measure_diff("US500", h1)
-    b.measure_diff("US500", h1)                     # la stessa ora conta una volta sola
-    b.measure_diff("GER40", h1)
-    assert b.state["live_diff"]["US500"] == [5.0] and not b.state["live_diff"].get("GER40")
+    b.state["open_positions"], b.study["open_positions"] = [], []
+    feed = {}
+    monkeypatch.setattr(data, "live_quote", lambda p: feed.get(p))
+    h0 = pd.Timestamp("2026-12-22T07:00Z")
+    idx = pd.date_range(h0, periods=8, freq="1h")
+    h1 = pd.DataFrame({"open": 50000.0, "high": 50000.0, "low": 50000.0, "close": 50000.0}, index=idx)
+    half = main.PAIRS["US30"]["spread"] * main.PAIRS["US30"]["pip"] / 2
+    for k, d in enumerate((50, 48, 53)):
+        end = h0 + pd.Timedelta(hours=k + 1)
+        feed["US30"] = (50000.0 + d + half, end - pd.Timedelta(seconds=20)); b.quote("US30")
+        feed["GER40"] = (25000.0 + d, end - pd.Timedelta(minutes=30)); b.quote("GER40")   # troppo prima: non vale
+        b.measure_diff("US30", h1); b.measure_diff("US30", h1); b.measure_diff("GER40", h1)
+    assert b.state["live_diff"]["US30"] == [50, 48, 53] and not b.state["live_diff"].get("GER40")
+    t = h0 + pd.Timedelta(hours=4)
+    feed["US30"] = (50150.0, t)
+    assert b.quote("US30")[0] == 50100.0
+    # con un'operazione aperta lo scarto non cambia
+    b.state["open_positions"] = [{"pair": "US30"}]
+    b.state["live_diff"]["US30"] = [80, 80, 80]
+    assert b.quote("US30")[0] == 50100.0
+    b.state["open_positions"] = []
+    assert b.quote("US30")[0] == 50070.0
+    # scarto che salta di qua e di là: niente correzione
+    b.state["live_diff"]["US30"] = [50, -20, 40]
+    assert b.quote("US30")[0] == 50150.0
+    # prezzo fermo da più di 10 minuti: non è vivo
+    feed["US30"] = (50150.0, t + pd.Timedelta(minutes=11))
+    assert b.quote("US30") is None
+    # le valute non si correggono mai
+    b.state["live_diff"]["EURUSD"] = [0.001] * 5
+    feed["EURUSD"] = (1.07, t)
+    assert b.quote("EURUSD")[0] == 1.07
