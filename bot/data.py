@@ -204,6 +204,19 @@ _live_fail_until: dict[str, float] = {}
 ALT_LIVE = {"US30": ("tv", "OANDA:US30USD"), "US500": ("hl", "xyz:SP500"), "GER40": ("tv", "OANDA:DE30EUR")}
 
 
+_live_fails: dict = {}
+
+
+def _live_failed(pair: str, err=None) -> None:
+    """Dopo un errore si riprova quasi subito: prima bastava una richiesta andata male e lo strumento restava 5 minuti
+    senza prezzo, quindi senza controllo dello stop. Si aspetta di più solo se gli errori continuano (o se la fonte
+    chiede di rallentare)."""
+    n = _live_fails[pair] = _live_fails.get(pair, 0) + 1
+    code = getattr(getattr(err, "response", None), "status_code", None)
+    wait = 30 if code == 429 else 0
+    _live_fail_until[pair] = time.time() + max(wait, 0 if n <= 1 else 5 if n == 2 else 15 if n <= 5 else 60)
+
+
 def _alt_quote(pair: str) -> tuple[float, pd.Timestamp] | None:
     kind, sym = ALT_LIVE[pair]
     if kind == "tv":
@@ -229,10 +242,12 @@ def live_quote(pair: str) -> tuple[float, pd.Timestamp] | None:
         if time.time() < _live_fail_until.get(pair, 0):
             return None
         try:
-            return _alt_quote(pair)
+            out = _alt_quote(pair)
+            _live_fails.pop(pair, None)
+            return out
         except Exception as e:  # noqa: BLE001
             print("prezzo live non disponibile per", pair, e)
-            _live_fail_until[pair] = time.time() + 300
+            _live_failed(pair, e)
             return None
     sym = LIVE_SYMBOLS.get(pair)
     if not sym or time.time() < _live_fail_until.get(pair, 0):
@@ -253,8 +268,9 @@ def live_quote(pair: str) -> tuple[float, pd.Timestamp] | None:
         t = pd.Timestamp(best[1], unit="ms", tz="UTC") if best[1] else pd.Timestamp.now(tz="UTC")
         if pd.Timestamp.now(tz="UTC") - t > pd.Timedelta(minutes=10):
             return None            # mercato chiuso o feed fermo
+        _live_fails.pop(pair, None)
         return float(best[0]), t
     except Exception as e:  # noqa: BLE001
         print("prezzo live non disponibile per", pair, e)
-        _live_fail_until[pair] = time.time() + 300
+        _live_failed(pair, e)
         return None
