@@ -18,7 +18,7 @@ from datetime import timedelta
 
 import pandas as pd
 
-from . import adapt, broker, data, evaluate, friends, learn, livelli, london, nunzio, profile, strategy, telegram
+from . import adapt, broker, data, evaluate, friends, learn, livelli, london, nunzio, profile, strategy, telegram, ristudio
 from .config import (
     BACKTEST_FILE, CALIBRATION_FILE, DAILY_LOSS_LIMIT_PCT, DEFAULT_PARAMS, DEFAULT_SETTINGS,
     EQUITY_FILE, EUR_CROSSES, HISTORY_FILE, LESSONS_FILE, LOG_FILE, STUDY_FILE, MAX_OPEN_POSITIONS, MAX_PER_CURRENCY,
@@ -136,6 +136,7 @@ class Bot:
         self.h1_ready = {}     # storico orario già pronto per il prossimo scoccare dell'ora (vedi prepare)
         self._prep_try = {}
         self._raw_seen = {}
+        self.archive, self._arch_next = None, 0.0     # ristudio delle operazioni aperte (solo Fusione)
         self.hour_px = {}      # massimo/minimo/ultimo prezzo live visto in ogni ora, per strumento
 
     # ------------------------------------------------------------- utilità
@@ -418,6 +419,13 @@ class Bot:
                 self._raw_seen[pair] = (raw, t)
             elif t - old[1] > pd.Timedelta(minutes=10):
                 return None
+        if pair in data.ALT_LIVE and profile.FUSION:     # un prezzo al minuto, ultime 2 ore: serve al ristudio
+            M, k = self.state.setdefault("min_px", {}).setdefault(pair, []), int(t.timestamp() // 60)
+            if M and M[-1][0] == k:
+                M[-1][1] = raw
+            else:
+                M.append([k, raw])
+                del M[:-125]
         L = self.state.setdefault("live_close", {}).setdefault(pair, {})
         L[iso(t.floor("h"))] = [raw, iso(t)]       # ultimo prezzo dell'ora: resta salvato anche se il giro riparte
         for k in sorted(L)[:-3]:
@@ -511,6 +519,77 @@ class Bot:
                       + "La seguo lo stesso sulla carta, così il test della strategia resta completo.")
         return pos
 
+    def restudy(self):
+        """Ristudio ogni 2 minuti delle operazioni aperte sugli indici (vedi bot/ristudio.py). Solo Fusione."""
+        ops = [p for p in self.state["open_positions"] if p["pair"] in london.LIVE_PAIRS and p.get("strategy", "prova") == "prova"
+               and p.get("trail") and not p.get("targets")]
+        if not profile.FUSION or not ops:
+            return
+        if self.archive is None:
+            if time.time() < self._arch_next:
+                return
+            self._arch_next = time.time() + 600
+            try:
+                self.archive = ristudio.Archive.load()
+            except Exception as e:  # noqa: BLE001
+                self.log(f"Ristudio: archivio non disponibile, tengo le regole normali ({e})", "warn")
+                return
+        for p in ops:
+            now = pd.Timestamp(self.now)
+            if now.timestamp() - p.get("rs_t", 0) < ristudio.EVERY_S or now - pd.Timestamp(p["opened_at"]) < pd.Timedelta(minutes=2):
+                continue
+            try:
+                self.restudy_one(p, now)
+            except Exception as e:  # noqa: BLE001
+                print("ristudio non riuscito:", p["pair"], e)
+
+    def restudy_one(self, p, now):
+        pair, d = p["pair"], 1 if p["side"] == "BUY" else -1
+        lp = self.state["last_prices"].get(pair) or {}
+        if not lp.get("live") or now - pd.Timestamp(lp["time"]) > pd.Timedelta(seconds=30):
+            return
+        h1 = self.h1_ready.get(pair)
+        if h1 is not None and len(h1) > 400:
+            day = h1.resample("1D").agg({"high": "max", "low": "min"}).dropna()
+            day = day[day.index < pd.Timestamp(p["opened_at"]).normalize()]
+            p["rs_ctx"] = [round(float(h1["close"].iloc[-20:].mean()), 4), round(float((day["high"] - day["low"]).iloc[-14:].mean()), 4)]
+        mv = ristudio.minute_moves(self.state.get("min_px", {}).get(pair, []), int(now.timestamp() // 60))
+        if not p.get("rs_ctx") or mv is None or not p.get("exit_at"):
+            return
+        p["rs_t"] = now.timestamp()
+        price, r = float(lp["price"]), abs(p["entry"] - p["sl_initial"])
+        raw = float(self.state["min_px"][pair][-1][1])           # la spinta si misura tra prezzi della stessa fonte
+        g = lambda x: (x - p["entry"]) * d / r  # noqa: E731
+        left = (pd.Timestamp(p["exit_at"]) - now).total_seconds() / 3600
+        if left <= 0.05:
+            return
+        best = max(0.0, g(p["best_price"]) if p.get("best_price") else 0.0, g(price))
+        gain, back, tp = self.archive.choose(ristudio.features(
+            g(price), best, left, (raw - mv[0]) * d / r, (raw - mv[1]) * d / r, mv[2] / r * 60 ** .5,
+            (price - p["rs_ctx"][0]) * d / r, r / p["rs_ctx"][1]))
+        p.setdefault("tp_cap", p["tp"])
+        old = [p.get("chase", 0) or 0, p.get("rs_tp", 0) or 0]
+        p["rs_n"] = p.get("rs_n", 0) + 1
+        if gain > ristudio.MIN_GAIN and (back or tp):
+            p["chase"], p["chase_px"], p["rs_tp"] = back, price, tp
+            new_tp = round(price + d * tp * r, 6) if tp else p["tp_cap"]
+            if back:
+                broker.move_sl(p, price - d * back * r, now)
+        else:
+            p["chase"], p["rs_tp"], back, tp, new_tp = 0, 0, 0, 0, p["tp_cap"]
+        if new_tp != p["tp"]:
+            p["tp"], p["tp_moved"] = new_tp, iso(now)
+        what = [f"stop più vicino, a {back * p['risk_eur']:.2f} € dal prezzo" if back else "",
+                f"take profit a {px(pair, new_tp)}" if tp else ""]
+        text = " e ".join(x for x in what if x) or "conviene lasciarla correre, stop e take profit restano quelli normali"
+        p["rs"] = {"t": iso(now), "text": text, "gain": round(gain, 2), "moved": bool(back or tp), "n": p["rs_n"]}
+        if [back, tp] != old:
+            self.log(f"Ristudio {pair}: {text} (vantaggio stimato {gain:+.2f}R)")
+            if (back or tp) and now.timestamp() - p.get("rs_told", 0) > 1800 and self.settings.get("notifiche_chiusura", True):
+                p["rs_told"] = now.timestamp()
+                self.tell(f"🧠 <b>{label(pair)}: ho ristudiato l'operazione</b>\nHo messo {text}.\n"
+                          f"Stop loss adesso: {px(pair, p['sl'])}")
+
     def uncap_nunzio(self):
         """Valute già aperte con il take profit fisso a 50 pip: passano alla regola nuova (scatti senza tetto)."""
         for p in self.state["open_positions"]:
@@ -531,6 +610,7 @@ class Bot:
         if not self.state["open_positions"]:
             return
         self.uncap_nunzio()
+        self.restudy()
         seen = {p["id"]: len(p.get("partials", [])) for p in self.state["open_positions"]}
         was_locked = {p["id"] for p in self.state["open_positions"] if locked_eur(p) is not None}
         closed = broker.manage(self.state, self.m15, self.rates, self.now)
