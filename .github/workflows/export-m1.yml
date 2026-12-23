@@ -1,4 +1,4 @@
-name: Esporta dati al minuto degli indici
+name: Esporta dati al minuto (indici e valute)
 # Candele da 1 minuto (Dukascopy, gratis) di S&P 500, Dow Jones e DAX dal 2018: servono solo alla ricerca,
 # per misurare quanto è precisa la simulazione con le candele orarie. Vanno sul branch `research-m1`
 # (non su main: sono ~100 MB e il bot scaricherebbe tutto a ogni giro).
@@ -37,7 +37,8 @@ jobs:
           from bot import duka
           now = datetime.now(timezone.utc)
           end = datetime(now.year, now.month, 1, tzinfo=timezone.utc)
-          SYMS = {"US500": "USA500IDXUSD", "US30": "USA30IDXUSD", "GER40": "DEUIDXEUR"}
+          SYMS = {"US500": "USA500IDXUSD", "US30": "USA30IDXUSD", "GER40": "DEUIDXEUR",
+                  "EURUSD": "EURUSD", "GBPUSD": "GBPUSD", "AUDUSD": "AUDUSD", "USDJPY": "USDJPY", "USDCHF": "USDCHF"}
 
           def day(args):
               sym, d = args
@@ -67,7 +68,7 @@ jobs:
                           print(pair, y, "nessun dato", flush=True)
                           continue
                       df = pd.concat(parts).sort_index()
-                      df = df[~df.index.duplicated()][["open", "high", "low", "close"]].round(3)
+                      df = df[~df.index.duplicated()][["open", "high", "low", "close"]].round(3 if pair in ("US500", "US30", "GER40") else 6)
                       df.to_csv(f, compression="gzip")
                       print(pair, y, len(df), "minuti", df.index[0], df.index[-1], "giorni senza file:", miss, flush=True)
           EOF
