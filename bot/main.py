@@ -135,6 +135,7 @@ class Bot:
         self.m15 = {}
         self.h1_ready = {}     # storico orario già pronto per il prossimo scoccare dell'ora (vedi prepare)
         self._prep_try = {}
+        self._raw_seen = {}
         self.hour_px = {}      # massimo/minimo/ultimo prezzo live visto in ogni ora, per strumento
 
     # ------------------------------------------------------------- utilità
@@ -303,7 +304,7 @@ class Bot:
         # vengono controllati in pochi secondi invece di aspettare i file orari di Dukascopy
         pairs = list(self.m15)
         with ThreadPoolExecutor(max_workers=6) as ex:        # tutti insieme: 12 richieste in fila costavano secondi
-            quotes = dict(zip(pairs, ex.map(data.live_quote, pairs)))
+            quotes = dict(zip(pairs, ex.map(self.quote, pairs)))
         for pair in pairs:
             q = quotes[pair]
             if not q:
@@ -404,17 +405,52 @@ class Bot:
         for k in sorted(hours)[:-4]:
             del hours[k]
 
+    def quote(self, pair):
+        """Prezzo live riportato al livello dei dati storici. Per gli indici le due fonti sono diverse (es. Dow Jones
+        circa 50 punti più alto dal vivo): senza correzione rotture e stop sarebbero misurati male."""
+        q = data.live_quote(pair)
+        if not q:
+            return None
+        raw, t = float(q[0]), pd.Timestamp(q[1])
+        if pair in data.ALT_LIVE:                  # queste fonti non dicono a che ora è il prezzo: se è fermo non è vivo
+            old = self._raw_seen.get(pair)
+            if old is None or old[0] != raw:
+                self._raw_seen[pair] = (raw, t)
+            elif t - old[1] > pd.Timedelta(minutes=10):
+                return None
+        L = self.state.setdefault("live_close", {}).setdefault(pair, {})
+        L[iso(t.floor("h"))] = [raw, iso(t)]       # ultimo prezzo dell'ora: resta salvato anche se il giro riparte
+        for k in sorted(L)[:-3]:
+            del L[k]
+        return raw - self.live_offset(pair), t
+
+    def live_offset(self, pair) -> float:
+        """Scarto da togliere: mediana delle ultime 5 ore, solo se è stabile (stesso segno, poca differenza tra le ore).
+        Con un'operazione aperta resta quello dell'ingresso, così lo stop non viene toccato per un cambio di misura."""
+        if pair not in data.ALT_LIVE:
+            return 0.0
+        offs = self.state.setdefault("live_offset", {})
+        if any(p["pair"] == pair for p in self.state["open_positions"] + self.study["open_positions"]):
+            return offs.get(pair, 0.0)
+        d = self.state.get("live_diff", {}).get(pair, [])[-5:]
+        med = float(pd.Series(d).median()) if len(d) >= 3 else 0.0
+        stable = med and all(x * med > 0 for x in d) and max(d) - min(d) <= abs(med)
+        offs[pair] = round(med, 6) if stable else 0.0
+        return offs[pair]
+
     def measure_diff(self, pair, h1):
-        """Scarto tra il prezzo live a fine ora e la chiusura vera della stessa ora (gli indici live vengono da un'altra
-        fonte). Per ora si misura soltanto: state["live_diff"][pair] = ultime 40 differenze."""
-        for hour, r in list(self.hour_px.get(pair, {}).items()):
-            if r.get("seen") or hour not in h1.index:
+        """Scarto tra il prezzo live a fine ora e la chiusura vera della stessa ora: state["live_diff"][pair]."""
+        L = self.state.get("live_close", {}).get(pair, {})
+        for k in sorted(L):
+            hour, (raw, t) = pd.Timestamp(k), L[k]
+            if hour not in h1.index:
                 continue
-            r["seen"] = True
-            if hour + pd.Timedelta(hours=1) - r["t"] <= pd.Timedelta(seconds=70):
-                L = self.state.setdefault("live_diff", {}).setdefault(pair, [])
-                L.append(round(r["last"] - float(h1.at[hour, "close"]), 6))
-                del L[:-40]
+            del L[k]                                # ogni ora conta una volta sola
+            if hour + pd.Timedelta(hours=1) - pd.Timestamp(t) <= pd.Timedelta(seconds=70):
+                D = self.state.setdefault("live_diff", {}).setdefault(pair, [])
+                half = PAIRS[pair]["spread"] * PAIRS[pair]["pip"] / 2     # lo storico è il prezzo di vendita, il live è a metà
+                D.append(round(raw - float(h1.at[hour, "close"]) - half, 6))
+                del D[:-40]
 
     # ------------------------------------------------------------- posizioni
     def manage_study(self):
@@ -475,6 +511,18 @@ class Bot:
                       + "La seguo lo stesso sulla carta, così il test della strategia resta completo.")
         return pos
 
+    def uncap_nunzio(self):
+        """Valute già aperte con il take profit fisso a 50 pip: passano alla regola nuova (scatti senza tetto)."""
+        for p in self.state["open_positions"]:
+            if p.get("strategy") != "nunzio" or not p.get("steps") or p.get("step_every"):
+                continue
+            d = 1 if p["side"] == "BUY" else -1
+            p["step_every"] = nunzio.STEP_EVERY
+            p["tp"] = round(p["entry"] + d * nunzio.TP_PIPS * PAIRS[p["pair"]]["pip"], 6)
+            self.log(f"{p['pair']}: tolto il take profit fisso, lo stop sale ogni {nunzio.STEP_EVERY:g} pip")
+            self.tell(f"🪜 <b>{label(p['pair'])}: tolto il tetto al guadagno</b>\n"
+                      f"Niente più take profit fisso: ogni {nunzio.STEP_EVERY:g} pip di guadagno lo stop sale e la lascio correre.")
+
     def manage_positions(self):
         # (lo "scudo notizie", stop a pareggio prima delle notizie, è stato tolto il 7/12/2026: su 8 anni costava
         # 34R perché il picco della notizia chiudeva a zero operazioni che poi vincevano. Il blocco degli ingressi
@@ -482,6 +530,7 @@ class Bot:
         self.manage_study()
         if not self.state["open_positions"]:
             return
+        self.uncap_nunzio()
         seen = {p["id"]: len(p.get("partials", [])) for p in self.state["open_positions"]}
         was_locked = {p["id"] for p in self.state["open_positions"] if locked_eur(p) is not None}
         closed = broker.manage(self.state, self.m15, self.rates, self.now)
@@ -743,7 +792,7 @@ class Bot:
         lp = self.state["last_prices"].get(pair) or {}
         if lp.get("live") and abs(pd.Timestamp(self.now) - pd.Timestamp(lp["time"])) <= pd.Timedelta(seconds=max_age):
             return
-        q = data.live_quote(pair)
+        q = self.quote(pair)
         if q:
             self.note_quote(pair, *q)
             self.state["last_prices"][pair] = {"price": round(q[0], 6), "time": iso(q[1]), "live": True}
@@ -1063,20 +1112,21 @@ class Bot:
                    f"(+{eur(pos['risk_eur'] * pos['trail'][0])}) lo stop comincia a seguire il prezzo: "
                    f"da lì almeno +{eur(pos['risk_eur'] * (pos['trail'][0] - pos['trail'][1]))} sono al sicuro"]
                   if pos.get("trail") else
+                  ["Take profit: <b>nessun tetto</b>, lo stop sale con il prezzo"] if pos.get("step_every") else
                   [f"Take profit: <b>{px(pair, pos['tp'])}</b>  ({tp_pips:.1f} {unit(pair)})"])),
             *(["   dopo il 1° obiettivo lo stop va a pareggio: da lì in poi non può più perdere"] if pos.get("targets") else []),
             "",
             f"Lotti: <b>{pos['lots']:.2f}</b>  ·  1 {'punto' if unit(pair) == 'punti' else 'pip'} = {eur(pos['pip_value_eur'])}",
             f"Se tocca lo stop: <b>-{eur(pos['risk_eur'])}</b> ({pos['risk_eur'] / eq * 100:.1f}% del conto)",
-            *([] if pos.get("trail") and not pos.get("targets") else
+            *([] if (pos.get("trail") and not pos.get("targets")) or pos.get("step_every") else
               [("Se arriva a tutti gli obiettivi" if pos.get("targets") else "Se arriva al take profit") + f": <b>+{eur(sum(abs(tg['price'] - pos['entry']) / PAIRS[pair]['pip'] * pos['pip_value_eur'] * tg['frac'] for tg in pos.get('targets', [])) or gain)}</b>"]),
             f"Margine bloccato (leva 1:{leverage_for(pair, self.settings['leva']):g}): {eur(pos['margin_eur'])}",
             "",
             f"📈 {pos['reason']}",
         ]
         if pos.get("strategy") == "nunzio":
-            lines.append("🧬 <b>Metodo di Nunzio</b> (valute): a +15 pip lo stop va a +5, a +30 pip va a +15. "
-                         "Nessuna chiusura a orario.")
+            lines.append("🧬 <b>Metodo di Nunzio</b> (valute): a +15 pip lo stop va a +5, a +30 pip va a +15, poi sale ogni 15 pip. "
+                         "Nessun tetto al guadagno, nessuna chiusura a orario.")
         if test:
             lines.append(f"⏰ Se lo stop non la ferma prima, la chiudo da solo alle {rome(pos['exit_at'])} (ora italiana).")
             fd = self.fiducia().get(pair)
@@ -1547,7 +1597,7 @@ class Bot:
             return False
         moved = False
         for pair in pairs:
-            q = data.live_quote(pair)
+            q = self.quote(pair)
             if not q or pair not in self.m15:
                 continue
             price, t = q
