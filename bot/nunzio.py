@@ -3,8 +3,10 @@
 Ricopiato dal suo EA MT5 «TN_MT5_Multivaluta_R3» (letto come testo, mai eseguito):
 * segnale sulla candela H1 appena chiusa: chiusura sopra il massimo delle 20 H1 precedenti e ultima H4 chiusa
   sopra la sua media esponenziale a 50 (vendita: tutto al contrario);
-* stop a 2 volte l'ATR14 dell'ultima H1 chiusa, obiettivo fisso a 50 pip;
-* stop "a scatti": a +15 pip di guadagno lo stop va a +5, a +30 pip va a +15;
+* stop a 2 volte l'ATR14 dell'ultima H1 chiusa, niente tetto al guadagno (vedi sotto);
+* stop "a scatti": a +15 pip di guadagno lo stop va a +5, a +30 pip va a +15, poi sale ancora ogni 15 pip
+  (+45 → +30, +60 → +45...), chiesto da Drew il 23/12/2026 al posto del take profit fisso a 50 pip.
+  Su 7.700 operazioni: 2018-22 -199R invece di -248R, 2023-24 -96R invece di -99R (perde un po' meno, resta in perdita);
 * una sola posizione sulle valute alla volta; stop sulle valute per il resto del giorno dopo -2% di perdite;
 * le H4 sono quelle del broker (giorno che cambia alle 17:00 di New York), come in MT5.
 
@@ -26,11 +28,12 @@ LOOKBACK = 20
 EMA_H4 = 50
 ATR_N = 14
 SL_ATR = 2.0
-TP_PIPS = 50.0
+TP_PIPS = 500.0                           # tetto lontano: di fatto chiude sempre lo stop che sale
+STEP_EVERY = 15.0                         # dopo l'ultimo scatto se ne crea uno nuovo ogni 15 pip
 STEPS = [(15.0, 5.0), (30.0, 15.0)]       # (guadagno in pip, stop bloccato a +pip)
 DAILY_LOSS_PCT = 2.0
 RISK_MULT = 0.5                           # metà del rischio del conto: 1% invece del 2% degli indici
-PARAMS = {"breakeven_r": 0, "steps": STEPS}
+PARAMS = {"breakeven_r": 0, "steps": STEPS, "step_every": STEP_EVERY}
 
 
 def _h4_close_ema(h1: pd.DataFrame):
@@ -51,7 +54,7 @@ def _h4_close_ema(h1: pd.DataFrame):
 
 def build(h1: pd.DataFrame, params: dict | None = None) -> pd.DataFrame:
     """Colonne per il bot: signal (+1/-1/0), entry, sl, tp, score, nz_score. Usa solo candele chiuse.
-    params deve contenere "pair" (serve il valore del pip per l'obiettivo a 50 pip)."""
+    params deve contenere "pair" (serve il valore del pip per il tetto in pip)."""
     df = h1[["open", "high", "low", "close"]].copy()
     hi = df["high"].rolling(LOOKBACK).max().shift(1)
     lo = df["low"].rolling(LOOKBACK).min().shift(1)
@@ -79,4 +82,4 @@ def build(h1: pd.DataFrame, params: dict | None = None) -> pd.DataFrame:
 def describe(row: pd.Series, side: int) -> str:
     return (f"Metodo di Nunzio: la candela oraria ha chiuso {'sopra il massimo' if side == 1 else 'sotto il minimo'} "
             f"delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio "
-            f"orario, obiettivo fisso a 50 pip, stop a scatti (+15 pip → +5, +30 pip → +15). Nessuna chiusura a orario.")
+            f"orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.")
