@@ -756,6 +756,7 @@
     var right = safe !== null && bestPx !== null ? bestPx + d * Math.abs(entry - sl0) * 0.5
       
       : lockAt !== null ? lockAt : p.step_every && entry !== null ? entry + d * 50 * pip : (tgs.length ? n(tgs[tgs.length - 1].price) : n(p.tp));
+    if (p.rs_tp && n(p.tp) !== null && right !== null && (n(p.tp) - right) * d > 0) right = n(p.tp);
     var lo = Math.min(sl, right), hi = Math.max(sl, right);
     function pos(x) { return x === null || hi === lo ? null : Math.max(0, Math.min(1, (x - lo) / (hi - lo))) * 100; }
     function at(x) { var v = pos(x); return v === null ? null : (buy ? v : 100 - v); }
@@ -774,7 +775,7 @@
     });
     tgs.forEach(function (tg, k) { if (n(tg.price) !== null) marks.push({ px: n(tg.price), t: "obiettivo " + (k + 1), k: tg.done ? "✅ preso" : "" }); });
     if (lockAt !== null && !tgs.length && safe === null) marks.push({ px: lockAt, t: "🔒 stop segue", k: "" });
-    if (n(p.tp) !== null && !tgs.length && lockAt === null && !p.step_every) marks.push({ px: n(p.tp), t: "🎯 take profit", k: "" });
+    if (n(p.tp) !== null && !tgs.length && (lockAt === null || p.rs_tp) && !p.step_every) marks.push({ px: n(p.tp), t: "🎯 take profit", k: "" });
     var marksH = marks.map(function (m) {
       var f = at(m.px), g = eurAt(m.px);
       if (f === null || m.px < lo - 1e-12 || m.px > hi + 1e-12) return "";
@@ -835,6 +836,8 @@
       rows.push([tg.done ? 'ok' : '', tg.done ? '✅' : '🎯', tg.done ? "Obiettivo " + (k + 1) + " preso: incassata una parte." :
         "Obiettivo " + (k + 1) + ": se " + good + " fino a " + C.fmtPrice(n(tg.price), pair) + " incassa una parte (fino a " + C.fmtEur(g, { sign: true }) + " sull'intera posizione)."]);
     });
+    var rs = obj(p.rs);
+    if (rs.t) rows.push([rs.moved ? 'ok' : '', '🧠', "<b>Ristudio delle " + esc(C.fmtTime(rs.t)) + ":</b> " + esc(rs.text) + ". <span class=\"muted\">Lo rifaccio ogni 2 minuti (finora " + (n(rs.n) || 1) + (n(rs.n) === 1 ? " volta" : " volte") + ").</span>"]);
     if (p.exit_at) rows.push(['', '⏰', "Alle <b>" + esc(C.fmtTime(p.exit_at)) + "</b> si chiude da sola, comunque vada."]);
     h += '<div class="pc-rows">' + rows.map(function (r) {
       return '<div class="pc-row ' + r[0] + '"><span class="pc-ic">' + r[1] + "</span><span>" + r[2] + "</span></div>";
