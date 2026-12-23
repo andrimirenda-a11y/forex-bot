@@ -14,5 +14,13 @@ Sistema di oggi: sviluppo 0,371 R/sett, verifica 0,595 (solo Londra, su candele 
 A salto le pro-trend nei giorni a zig-zag: 0,098 / 0,264. B aggiungo le contro trend: 0,404 / 0,680 ma t 0,38 / 0,53 e più calo in sviluppo.
 C solo contro trend a zig-zag: 0,173 / 0,295. D scelgo il tipo che va meglio nelle ultime 40: 0,139 / 0,294.
 
+23/12/2026, uscite (tutte minuto per minuto, costi veri; R totali 2018-22 / 2023-24):
+Indici, oggi (da 1,5R, 1R dietro) +79 / +63. Protezione da 1R +57 / +47, da 0,5R +50 / +22. Modello che prevede il calo +28 / +35.
+Indici, ristudio ogni 2 minuti con 300 casi simili: soglia 0,05R +19 / -3; soglia 0,20R +61 / +45. La soglia 0,20R è nella Fusione
+perché l'ha voluta Drew; il bot base tiene la regola normale per confronto (nello storico: rs_moved).
+Valute (Nunzio, 5.108 operazioni con minuti completi): scatti ogni 15 pip senza tetto -154 / -54 (in uso, voluta da Drew); tetto 50 pip
+-175 / -66; stop che insegue a 5 pip -201 / -82, a 10 -168 / -62, a 15 -168 / -60; ristudio soglia 0,20R -173 / -60. Tutte in perdita.
+Take profit mobile secondo EMA20 (candele orarie): valute -196 / -118 contro -238 / -98; indici +83 / +58 contro +92 / +62.
+
 Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
 dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
