@@ -149,6 +149,28 @@ def _trail(pos, c, long, risk, t, moved_at=None):
             pos.setdefault("events", []).append({"t": iso(t), "msg": "Guadagno bloccato: lo stop ora segue il prezzo"})
 
 
+def _chase(pos, c, long, risk, t, now):
+    """Ristudio (solo Fusione): stop che insegue a `chase` R dal punto migliore toccato da quando è stato deciso.
+    Solo con i prezzi in tempo reale: una candela può avere massimi di prima della decisione."""
+    back = pos.get("chase")
+    if not back or not _is_tick(c, t):
+        return
+    d = 1 if long else -1
+    px = float(c["high"] if long else c["low"])
+    pos["chase_px"] = max(pos["chase_px"], px) if long else min(pos["chase_px"], px)
+    move_sl(pos, pos["chase_px"] - d * back * risk, now)
+
+
+def move_sl(pos, new_sl, now):
+    """Sposta lo stop solo in avanti."""
+    d = 1 if pos["side"] == "BUY" else -1
+    new_sl = round(float(new_sl), 6)
+    if (new_sl - pos["sl"]) * d > 1e-9:
+        pos["sl"] = new_sl
+        pos["be_moved"] = pos["be_moved"] or (new_sl - be_price(pos)) * d >= -1e-9
+        pos["sl_moved"] = iso(now)
+
+
 def _steps(pos, c, long, t, moved_at=None):
     """Stop a scatti: raggiunti +g pip di guadagno, lo stop va a +lock pip dall'ingresso (mai indietro)."""
     st = pos.get("steps")
@@ -222,6 +244,8 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
                 # l'apertura della candela d'ingresso è di prima dell'ingresso: lì non c'è "salto"
                 gap = t >= opened and (c["open"] < pos["sl"] if long else c["open"] > pos["sl"])
             hit_tp = c["high"] >= pos["tp"] if long else c["low"] <= pos["tp"]
+            if hit_tp and not tick and pos.get("tp_moved") and t < pd.Timestamp(parse(pos["tp_moved"])):
+                hit_tp = False                # candela iniziata prima che il take profit venisse spostato: non conta
             if hit_sl:  # caso peggiore se tocca entrambi
                 # se il prezzo è "saltato" oltre lo stop (notizia, buco tra un controllo e l'altro) si esce al prezzo vero
                 price = float(c["open"]) if gap else pos["sl"]
@@ -258,6 +282,7 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
                 result = ("TP", pos["tp"], t + pd.Timedelta(minutes=15))
                 break
             _trail(pos, c, long, risk, t, now if _is_tick(c, t) else None)
+            _chase(pos, c, long, risk, t, now)
             _steps(pos, c, long, t, now if _is_tick(c, t) else None)
             # sposta lo stop a pareggio
             be = pos.get("breakeven_r") or 0
