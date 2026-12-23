@@ -1,0 +1,29 @@
+name: Crea archivio del ristudio
+# Situazioni passate (2018-2022, minuto per minuto) usate dalla Fusione per ristudiare le operazioni aperte. Branch `ristudio`.
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/ristudio.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          git fetch -q origin research-m1
+          mkdir -p /tmp/a && git archive FETCH_HEAD m1 | tar -x -C /tmp/a
+          python -m research.ristudio_build /tmp/a/m1 /tmp/a/ristudio.npz
+          git config user.name "forex-bot"
+          git config user.email "forex-bot@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/idx"
+          git read-tree --empty
+          git update-index --add --cacheinfo "100644,$(git hash-object -w /tmp/a/ristudio.npz),ristudio.npz"
+          git push -f origin "$(git commit-tree "$(git write-tree)" -m "Archivio del ristudio"):refs/heads/ristudio"
