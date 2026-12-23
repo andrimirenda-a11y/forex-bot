@@ -4,7 +4,7 @@
  "margin_used": 33.33,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-23T22:00:23Z",
+ "last_run": "2026-12-23T22:01:59Z",
  "open_positions": [
   {
    "id": "EURUSD-20261223T1500",
@@ -20,7 +20,7 @@
    "pip_value_eur": 0.0938,
    "margin_eur": 33.33,
    "opened_at": "2026-12-23T15:00:05Z",
-   "last_check": "2026-12-23T22:00:06Z",
+   "last_check": "2026-12-23T22:00:25Z",
    "last_tick": 1798063200.084,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.",
@@ -95,13 +95,13 @@
    "live": true
   },
   "US500": {
-   "price": 7388.685,
-   "time": "2026-12-23T22:00:03Z",
+   "price": 7387.985,
+   "time": "2026-12-23T22:01:11Z",
    "live": true
   },
   "US30": {
    "price": 50166.627,
-   "time": "2026-12-23T22:00:03Z",
+   "time": "2026-12-23T22:01:11Z",
    "live": true
   },
   "GER40": {
@@ -525,7 +525,7 @@
    ],
    "2026-12-23T22:00:00Z": [
     50203.9,
-    "2026-12-23T22:00:03Z"
+    "2026-12-23T22:01:11Z"
    ]
   },
   "US500": {
@@ -534,8 +534,8 @@
     "2026-12-23T21:59:13Z"
    ],
    "2026-12-23T22:00:00Z": [
-    7386.15,
-    "2026-12-23T22:00:03Z"
+    7385.45,
+    "2026-12-23T22:01:11Z"
    ]
   },
   "XAUUSD": {
@@ -576,10 +576,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29967546,
-    7358.15
-   ],
    [
     29967547,
     7358.15
@@ -1075,13 +1071,13 @@
    [
     29967720,
     7386.15
+   ],
+   [
+    29967721,
+    7385.45
    ]
   ],
   "US30": [
-   [
-    29967565,
-    50048.4
-   ],
    [
     29967566,
     50052.6
@@ -1576,6 +1572,10 @@
    ],
    [
     29967720,
+    50203.9
+   ],
+   [
+    29967721,
     50203.9
    ]
   ],
