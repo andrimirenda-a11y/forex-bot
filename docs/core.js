@@ -66,7 +66,7 @@
     return fmtNum(v, priceDigits(pair));
   }
   /* strategia dell'operazione: "livelli" = rottura di livelli giornalieri (bot/livelli.py, aggiunta V4 sugli indici) */
-  function stratTag(p) { return p && p.strategy === "livelli" ? "📐 " : p && p.strategy === "controtrend" ? "↩️ " : ""; }
+  function stratTag(p) { return p && p.strategy === "livelli" ? "📐 " : p && p.strategy === "controtrend" ? "↩️ " : p && p.rs_moved ? "🧠 " : ""; }
   function stratName(p) {
     var s = p && p.strategy;
     return s === "livelli" ? "Livello giornaliero" : s === "controtrend" ? "Rottura contro trend (solo sulla carta)" : s === "prova" ? "Breakout di Londra" : s === "nunzio" ? "Metodo di Nunzio" : "";
