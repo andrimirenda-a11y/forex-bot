@@ -4,7 +4,7 @@
  "margin_used": 31.12,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-24T22:05:57Z",
+ "last_run": "2026-12-24T22:09:30Z",
  "open_positions": [
   {
    "id": "USDCHF-20261224T1500",
@@ -20,7 +20,7 @@
    "pip_value_eur": 0.1082,
    "margin_eur": 31.12,
    "opened_at": "2026-12-24T15:00:04Z",
-   "last_check": "2026-12-24T22:00:01Z",
+   "last_check": "2026-12-24T22:00:06Z",
    "last_tick": 1798149600.089,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.",
@@ -95,13 +95,13 @@
    "live": true
   },
   "US500": {
-   "price": 7418.55,
-   "time": "2026-12-24T22:05:53Z",
+   "price": 7419.55,
+   "time": "2026-12-24T22:07:58Z",
    "live": true
   },
   "US30": {
    "price": 50471.051,
-   "time": "2026-12-24T22:05:53Z",
+   "time": "2026-12-24T22:07:58Z",
    "live": true
   },
   "GER40": {
@@ -131,7 +131,13 @@
  "last_weekly_report": "2026-12-20T17:00:17Z",
  "last_error_notice": "2026-12-23T08:20:16Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {},
+ "fail_since": {
+  "h1-US500": "2026-12-24T22:07:59Z",
+  "h1-US30": "2026-12-24T22:08:21Z",
+  "h1-GER40": "2026-12-24T22:08:43Z",
+  "h1-XAUUSD": "2026-12-24T22:09:05Z",
+  "h1-XAGUSD": "2026-12-24T22:09:21Z"
+ },
  "status_line": "Ha 1 operazione aperta (USD/CHF): in questo momento -0,28 €.",
  "fiducia": {
   "EURUSD": {
@@ -646,7 +652,7 @@
    ],
    "2026-12-24T22:00:00Z": [
     50497.4,
-    "2026-12-24T22:05:53Z"
+    "2026-12-24T22:07:58Z"
    ]
   },
   "US500": {
@@ -659,8 +665,8 @@
     "2026-12-24T21:49:05Z"
    ],
    "2026-12-24T22:00:00Z": [
-    7418.55,
-    "2026-12-24T22:05:53Z"
+    7419.55,
+    "2026-12-24T22:07:58Z"
    ]
   },
   "XAUUSD": {
@@ -705,10 +711,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29968969,
-    7415.55
-   ],
    [
     29968970,
     7415.8
@@ -1204,13 +1206,13 @@
    [
     29969165,
     7418.55
+   ],
+   [
+    29969167,
+    7419.55
    ]
   ],
   "US30": [
-   [
-    29968835,
-    50529.2
-   ],
    [
     29968836,
     50523.0
@@ -1705,6 +1707,10 @@
    ],
    [
     29969165,
+    50497.4
+   ],
+   [
+    29969167,
     50497.4
    ]
   ],
