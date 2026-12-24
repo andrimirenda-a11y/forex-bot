@@ -4,7 +4,7 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-24T23:00:40Z",
+ "last_run": "2026-12-24T23:02:58Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
@@ -36,8 +36,8 @@
    "time": "2026-12-24T21:45:00Z"
   },
   "US500": {
-   "price": 7421.15,
-   "time": "2026-12-24T23:00:31Z",
+   "price": 7420.7,
+   "time": "2026-12-24T23:02:45Z",
    "live": true
   },
   "US30": {
@@ -61,13 +61,13 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-24T21:00:00Z",
-  "GBPUSD": "2026-12-24T21:00:00Z",
-  "EURGBP": "2026-12-24T21:00:00Z",
-  "USDJPY": "2026-12-24T21:00:00Z",
-  "USDCHF": "2026-12-24T21:00:00Z",
-  "AUDUSD": "2026-12-24T21:00:00Z",
-  "USDCAD": "2026-12-24T21:00:00Z",
+  "EURUSD": "2026-12-24T22:00:00Z",
+  "GBPUSD": "2026-12-24T22:00:00Z",
+  "EURGBP": "2026-12-24T22:00:00Z",
+  "USDJPY": "2026-12-24T22:00:00Z",
+  "USDCHF": "2026-12-24T22:00:00Z",
+  "AUDUSD": "2026-12-24T22:00:00Z",
+  "USDCAD": "2026-12-24T22:00:00Z",
   "XAUUSD": "2026-12-24T18:00:00Z",
   "XAGUSD": "2026-12-24T18:00:00Z",
   "US500": "2026-12-24T18:00:00Z",
@@ -112,9 +112,7 @@
   "h1-GER40": "2026-12-24T00:11:12Z"
  },
  "last_daily_report": "2026-12-24T21:03:57Z",
- "fail_since": {
-  "m15-XAUUSD": "2026-12-24T22:57:59Z"
- },
+ "fail_since": {},
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -208,37 +206,37 @@
    "kind": "no"
   },
   "EURUSD": {
-   "t": "2026-12-24T22:00:00Z",
+   "t": "2026-12-24T23:00:00Z",
    "text": "Stamattina il prezzo è rimasto dentro il range della notte: nessuna rottura col metodo di Londra.",
    "kind": "no"
   },
   "GBPUSD": {
-   "t": "2026-12-24T22:00:00Z",
+   "t": "2026-12-24T23:00:00Z",
    "text": "Alle 13:00 il prezzo è uscito sopra il range, ma CONTRO il trend (in discesa): niente, nemmeno sulla carta.",
    "kind": "no"
   },
   "EURGBP": {
-   "t": "2026-12-24T22:00:00Z",
+   "t": "2026-12-24T23:00:00Z",
    "text": "Alle 11:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): niente, nemmeno sulla carta.",
    "kind": "no"
   },
   "USDJPY": {
-   "t": "2026-12-24T22:00:00Z",
+   "t": "2026-12-24T23:00:00Z",
    "text": "Alle 10:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
    "kind": "study"
   },
   "USDCHF": {
-   "t": "2026-12-24T22:00:00Z",
+   "t": "2026-12-24T23:00:00Z",
    "text": "Stamattina il prezzo è rimasto dentro il range della notte: nessuna rottura col metodo di Londra.",
    "kind": "no"
   },
   "AUDUSD": {
-   "t": "2026-12-24T22:00:00Z",
+   "t": "2026-12-24T23:00:00Z",
    "text": "Stamattina il prezzo è rimasto dentro il range della notte: nessuna rottura col metodo di Londra.",
    "kind": "no"
   },
   "USDCAD": {
-   "t": "2026-12-24T22:00:00Z",
+   "t": "2026-12-24T23:00:00Z",
    "text": "Stamattina il prezzo è rimasto dentro il range della notte: nessuna rottura col metodo di Londra.",
    "kind": "no"
   },
@@ -637,42 +635,12 @@
   ]
  },
  "live_close": {
-  "GBPUSD": {
-   "2026-12-24T22:00:00Z": [
-    1.28031,
-    "2026-12-24T22:00:00Z"
-   ]
-  },
-  "USDJPY": {
-   "2026-12-24T22:00:00Z": [
-    161.8735,
-    "2026-12-24T22:00:00Z"
-   ]
-  },
-  "USDCHF": {
-   "2026-12-24T22:00:00Z": [
-    0.8620000000000001,
-    "2026-12-24T22:00:00Z"
-   ]
-  },
-  "EURUSD": {
-   "2026-12-24T22:00:00Z": [
-    1.071015,
-    "2026-12-24T22:00:00Z"
-   ]
-  },
-  "EURGBP": {
-   "2026-12-24T22:00:00Z": [
-    0.8365549999999999,
-    "2026-12-24T22:00:00Z"
-   ]
-  },
-  "AUDUSD": {
-   "2026-12-24T22:00:00Z": [
-    0.651885,
-    "2026-12-24T22:00:00Z"
-   ]
-  },
+  "GBPUSD": {},
+  "USDJPY": {},
+  "USDCHF": {},
+  "EURUSD": {},
+  "EURGBP": {},
+  "AUDUSD": {},
   "US30": {
    "2026-12-24T20:00:00Z": [
     50497.4,
@@ -711,8 +679,8 @@
     "2026-12-24T22:59:55Z"
    ],
    "2026-12-24T23:00:00Z": [
-    7421.15,
-    "2026-12-24T23:00:31Z"
+    7420.7,
+    "2026-12-24T23:02:45Z"
    ]
   },
   "XAUUSD": {
@@ -729,12 +697,7 @@
     "2026-12-24T22:00:00Z"
    ]
   },
-  "USDCAD": {
-   "2026-12-24T22:00:00Z": [
-    1.43433,
-    "2026-12-24T22:00:00Z"
-   ]
-  },
+  "USDCAD": {},
   "XAGUSD": {
    "2026-12-23T22:00:00Z": [
     42.054050000000004,
