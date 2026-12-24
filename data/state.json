@@ -4,7 +4,7 @@
  "margin_used": 31.12,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-24T22:02:42Z",
+ "last_run": "2026-12-24T22:04:18Z",
  "open_positions": [
   {
    "id": "USDCHF-20261224T1500",
@@ -20,7 +20,7 @@
    "pip_value_eur": 0.1082,
    "margin_eur": 31.12,
    "opened_at": "2026-12-24T15:00:04Z",
-   "last_check": "2026-12-24T22:00:05Z",
+   "last_check": "2026-12-24T22:00:09Z",
    "last_tick": 1798149600.089,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.",
@@ -95,19 +95,18 @@
    "live": true
   },
   "US500": {
-   "price": 7419.9,
-   "time": "2026-12-24T22:02:19Z",
+   "price": 7419.65,
+   "time": "2026-12-24T22:03:35Z",
    "live": true
   },
   "US30": {
    "price": 50471.051,
-   "time": "2026-12-24T22:02:19Z",
+   "time": "2026-12-24T22:03:35Z",
    "live": true
   },
   "GER40": {
-   "price": 26387.6,
-   "time": "2026-12-24T22:02:19Z",
-   "live": true
+   "price": 26460.688,
+   "time": "2026-12-24T18:00:00Z"
   }
  },
  "paused_pairs": {},
@@ -647,7 +646,7 @@
    ],
    "2026-12-24T22:00:00Z": [
     50497.4,
-    "2026-12-24T22:02:19Z"
+    "2026-12-24T22:03:35Z"
    ]
   },
   "US500": {
@@ -660,8 +659,8 @@
     "2026-12-24T21:49:05Z"
    ],
    "2026-12-24T22:00:00Z": [
-    7419.9,
-    "2026-12-24T22:02:19Z"
+    7419.65,
+    "2026-12-24T22:03:35Z"
    ]
   },
   "XAUUSD": {
@@ -706,10 +705,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29968966,
-    7413.95
-   ],
    [
     29968967,
     7413.95
@@ -1205,13 +1200,13 @@
    [
     29969162,
     7419.9
+   ],
+   [
+    29969163,
+    7419.65
    ]
   ],
   "US30": [
-   [
-    29968832,
-    50549.0
-   ],
    [
     29968833,
     50545.0
@@ -1706,6 +1701,10 @@
    ],
    [
     29969162,
+    50497.4
+   ],
+   [
+    29969163,
     50497.4
    ]
   ],
