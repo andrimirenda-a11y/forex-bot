@@ -4,7 +4,7 @@
  "margin_used": 31.12,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-24T18:32:25Z",
+ "last_run": "2026-12-24T18:33:59Z",
  "open_positions": [
   {
    "id": "USDCHF-20261224T1500",
@@ -20,7 +20,7 @@
    "pip_value_eur": 0.1082,
    "margin_eur": 31.12,
    "opened_at": "2026-12-24T15:00:04Z",
-   "last_check": "2026-12-24T18:15:05Z",
+   "last_check": "2026-12-24T18:15:11Z",
    "last_tick": 1798136799.62,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.",
@@ -95,8 +95,8 @@
    "live": true
   },
   "US500": {
-   "price": 7416.063,
-   "time": "2026-12-24T18:32:01Z",
+   "price": 7416.963,
+   "time": "2026-12-24T18:33:03Z",
    "live": true
   },
   "US30": {
@@ -645,8 +645,8 @@
     "2026-12-23T22:58:43Z"
    ],
    "2026-12-24T18:00:00Z": [
-    7410.95,
-    "2026-12-24T18:32:01Z"
+    7411.85,
+    "2026-12-24T18:33:03Z"
    ]
   },
   "XAUUSD": {
@@ -683,10 +683,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29968799,
-    7426.3
-   ],
    [
     29968800,
     7426.05
@@ -1182,6 +1178,10 @@
    [
     29968952,
     7410.95
+   ],
+   [
+    29968953,
+    7411.85
    ]
   ],
   "US30": [
