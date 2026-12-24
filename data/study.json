@@ -1,49 +1,5 @@
 {
- "open_positions": [
-  {
-   "id": "USDJPY-20261224T0800",
-   "pair": "USDJPY",
-   "side": "BUY",
-   "entry": 161.9225,
-   "signal_price": 161.9165,
-   "sl": 161.712,
-   "tp": 166.0065,
-   "sl_initial": 161.712,
-   "lots": 0.0717,
-   "risk_eur": 8.47,
-   "pip_value_eur": 0.4144,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-24T08:00:10Z",
-   "last_check": "2026-12-24T19:45:00Z",
-   "last_tick": 1798136799.62,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 161.935,
-   "unrealized_eur": 0.27,
-   "unrealized_pips": 0.6,
-   "lots_initial": 0.0717,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "USDJPY",
-    "weekday": 3,
-    "hour": 8,
-    "width": 0.273,
-    "strength": 1.078
-   },
-   "exit_at": "2026-12-24T20:00:00Z",
-   "best_price": 162.029,
-   "pip_value_now": 0.4136,
-   "exit_cost": 0.25
-  }
- ],
+ "open_positions": [],
  "closed": [
   {
    "id": "US30-20261125T0800",
@@ -1176,7 +1132,32 @@
     "strength": 0.274
    },
    "studio": true
+  },
+  {
+   "id": "USDJPY-20261224T0800",
+   "pair": "USDJPY",
+   "side": "BUY",
+   "entry": 161.9225,
+   "exit": 161.929,
+   "sl_initial": 161.712,
+   "tp": 166.0065,
+   "lots": 0.0717,
+   "opened_at": "2026-12-24T08:00:10Z",
+   "closed_at": "2026-12-24T20:00:00Z",
+   "result": "TEMPO",
+   "pnl_eur": 0.27,
+   "pnl_pips": 0.6,
+   "r_multiple": 0.03,
+   "score": 50,
+   "ctx": {
+    "pair": "USDJPY",
+    "weekday": 3,
+    "hour": 8,
+    "width": 0.273,
+    "strength": 1.078
+   },
+   "studio": true
   }
  ],
- "balance": 50.62
+ "balance": 50.89
 }
