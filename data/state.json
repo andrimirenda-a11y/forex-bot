@@ -4,20 +4,20 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-25T08:12:13Z",
+ "last_run": "2026-12-25T08:13:28Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
-   "price": 1.07018,
-   "time": "2026-12-25T06:45:00Z"
+   "price": 1.06996,
+   "time": "2026-12-25T07:45:00Z"
   },
   "GBPUSD": {
    "price": 1.27732,
    "time": "2026-12-25T07:45:00Z"
   },
   "EURGBP": {
-   "price": 0.83583,
-   "time": "2026-12-25T06:45:00Z"
+   "price": 0.83344,
+   "time": "2026-12-25T07:45:00Z"
   },
   "USDJPY": {
    "price": 161.745,
@@ -36,13 +36,13 @@
    "time": "2026-12-25T07:30:00Z"
   },
   "US500": {
-   "price": 7414.95,
-   "time": "2026-12-25T08:12:03Z",
+   "price": 7413.65,
+   "time": "2026-12-25T08:13:20Z",
    "live": true
   },
   "US30": {
    "price": 50497.4,
-   "time": "2026-12-25T08:12:03Z",
+   "time": "2026-12-25T08:13:19Z",
    "live": true
   },
   "XAUUSD": {
@@ -55,7 +55,7 @@
   },
   "GER40": {
    "price": 26387.6,
-   "time": "2026-12-25T08:12:03Z",
+   "time": "2026-12-25T08:13:19Z",
    "live": true
   }
  },
@@ -63,9 +63,9 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-25T06:00:00Z",
+  "EURUSD": "2026-12-25T07:00:00Z",
   "GBPUSD": "2026-12-25T07:00:00Z",
-  "EURGBP": "2026-12-25T06:00:00Z",
+  "EURGBP": "2026-12-25T07:00:00Z",
   "USDJPY": "2026-12-25T07:00:00Z",
   "USDCHF": "2026-12-25T07:00:00Z",
   "AUDUSD": "2026-12-25T07:00:00Z",
@@ -208,7 +208,7 @@
    "kind": "no"
   },
   "EURUSD": {
-   "t": "2026-12-25T07:00:00Z",
+   "t": "2026-12-25T08:00:00Z",
    "text": "Trend in discesa: vendo se un'ora chiude sotto 1.06877 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sopra 1.07063 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "study"
   },
@@ -218,7 +218,7 @@
    "kind": "study"
   },
   "EURGBP": {
-   "t": "2026-12-25T07:00:00Z",
+   "t": "2026-12-25T08:00:00Z",
    "text": "Notte troppo agitata (range 0.83456–0.83753, più largo di metà del movimento di un giorno normale): oggi non entro, su 8 anni questi giorni perdevano.",
    "kind": "no"
   },
@@ -654,7 +654,7 @@
    ],
    "2026-12-25T08:00:00Z": [
     50497.4,
-    "2026-12-25T08:12:03Z"
+    "2026-12-25T08:13:19Z"
    ]
   },
   "GER40": {
@@ -668,7 +668,7 @@
    ],
    "2026-12-25T08:00:00Z": [
     26387.6,
-    "2026-12-25T08:12:03Z"
+    "2026-12-25T08:13:19Z"
    ]
   },
   "US500": {
@@ -681,8 +681,8 @@
     "2026-12-25T07:54:50Z"
    ],
    "2026-12-25T08:00:00Z": [
-    7414.95,
-    "2026-12-25T08:12:03Z"
+    7413.65,
+    "2026-12-25T08:13:20Z"
    ]
   },
   "XAUUSD": {
@@ -721,12 +721,12 @@
   "US500": 0.0
  },
  "rates": {
-  "USD": 1.07018,
-  "JPY": 173.218,
+  "USD": 1.06996,
+  "JPY": 173.004,
   "CAD": 1.53441,
-  "CHF": 0.92251,
+  "CHF": 0.92139,
   "AUD": 1.64044,
-  "GBP": 0.83583
+  "GBP": 0.83344
  },
  "warn_tg_times": {}
 }
