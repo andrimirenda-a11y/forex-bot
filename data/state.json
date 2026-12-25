@@ -4,7 +4,7 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-25T16:56:40Z",
+ "last_run": "2026-12-25T17:07:09Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
@@ -44,8 +44,8 @@
    "time": "2026-12-24T18:30:00Z"
   },
   "US500": {
-   "price": 7401.25,
-   "time": "2026-12-25T16:56:39Z",
+   "price": 7401.85,
+   "time": "2026-12-25T17:07:09Z",
    "live": true
   },
   "US30": {
@@ -87,7 +87,15 @@
   "m15-XAGUSD": "2026-12-25T16:55:20Z",
   "m15-US500": "2026-12-25T16:55:20Z",
   "m15-US30": "2026-12-25T16:55:20Z",
-  "m15-GER40": "2026-12-25T16:55:20Z"
+  "m15-GER40": "2026-12-25T16:55:20Z",
+  "m15-EURUSD": "2026-12-25T16:57:48Z",
+  "m15-GBPUSD": "2026-12-25T16:57:48Z",
+  "m15-EURGBP": "2026-12-25T16:57:48Z",
+  "m15-USDJPY": "2026-12-25T16:57:48Z",
+  "m15-USDCHF": "2026-12-25T16:57:48Z",
+  "m15-AUDUSD": "2026-12-25T16:57:48Z",
+  "m15-USDCAD": "2026-12-25T16:57:48Z",
+  "m15-XAUUSD": "2026-12-25T16:57:48Z"
  },
  "status_line": "Fusione con soldi finti: sugli indici (S&P 500, Dow Jones, DAX) le nostre regole, ogni mattina tra le 9 e le 14 italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute (EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD) il metodo di Nunzio, a ogni ora con le borse aperte.",
  "fiducia": {
@@ -577,10 +585,6 @@
    ]
   },
   "US500": {
-   "2026-12-25T14:00:00Z": [
-    7406.25,
-    "2026-12-25T14:57:38Z"
-   ],
    "2026-12-25T15:00:00Z": [
     7400.55,
     "2026-12-25T15:55:45Z"
@@ -588,6 +592,10 @@
    "2026-12-25T16:00:00Z": [
     7401.25,
     "2026-12-25T16:56:39Z"
+   ],
+   "2026-12-25T17:00:00Z": [
+    7401.85,
+    "2026-12-25T17:07:09Z"
    ]
   },
   "XAUUSD": {
@@ -627,10 +635,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29969861,
-    7412.85
-   ],
    [
     29969864,
     7414.05
@@ -1126,6 +1130,10 @@
    [
     29970296,
     7401.25
+   ],
+   [
+    29970307,
+    7401.85
    ]
   ],
   "US30": [
