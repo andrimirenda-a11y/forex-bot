@@ -4,7 +4,7 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-25T10:14:57Z",
+ "last_run": "2026-12-25T10:21:59Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
@@ -44,19 +44,17 @@
    "time": "2026-12-24T18:30:00Z"
   },
   "US500": {
-   "price": 7412.65,
-   "time": "2026-12-25T10:11:36Z",
+   "price": 7414.85,
+   "time": "2026-12-25T10:21:49Z",
    "live": true
   },
   "US30": {
-   "price": 50471.051,
-   "time": "2026-12-25T10:11:36Z",
-   "live": true
+   "price": 50484.299,
+   "time": "2026-12-24T18:00:00Z"
   },
   "GER40": {
-   "price": 26387.6,
-   "time": "2026-12-25T10:11:36Z",
-   "live": true
+   "price": 26460.688,
+   "time": "2026-12-24T18:00:00Z"
   }
  },
  "paused_pairs": {},
@@ -81,15 +79,7 @@
  "last_weekly_report": "2026-12-20T17:00:17Z",
  "last_error_notice": "2026-12-23T08:20:16Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {
-  "h1-EURGBP": "2026-12-25T10:11:40Z",
-  "h1-USDJPY": "2026-12-25T10:12:32Z",
-  "h1-USDCHF": "2026-12-25T10:12:53Z",
-  "h1-AUDUSD": "2026-12-25T10:13:16Z",
-  "h1-USDCAD": "2026-12-25T10:13:48Z",
-  "h1-XAUUSD": "2026-12-25T10:14:13Z",
-  "h1-XAGUSD": "2026-12-25T10:14:35Z"
- },
+ "fail_since": {},
  "status_line": "Fusione con soldi finti: sugli indici (S&P 500, Dow Jones, DAX) le nostre regole, ogni mattina tra le 9 e le 14 italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute (EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD) il metodo di Nunzio, a ogni ora con le borse aperte.",
  "fiducia": {
   "EURUSD": {
@@ -587,8 +577,8 @@
     "2026-12-25T09:59:10Z"
    ],
    "2026-12-25T10:00:00Z": [
-    7412.65,
-    "2026-12-25T10:11:36Z"
+    7414.85,
+    "2026-12-25T10:21:49Z"
    ]
   },
   "XAUUSD": {
@@ -628,10 +618,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29969607,
-    7419.35
-   ],
    [
     29969609,
     7420.45
@@ -1127,6 +1113,10 @@
    [
     29969891,
     7412.65
+   ],
+   [
+    29969901,
+    7414.85
    ]
   ],
   "US30": [
