@@ -4,7 +4,7 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-25T08:41:27Z",
+ "last_run": "2026-12-25T08:44:28Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
@@ -45,7 +45,7 @@
   },
   "US500": {
    "price": 7413.75,
-   "time": "2026-12-25T08:41:27Z",
+   "time": "2026-12-25T08:44:28Z",
    "live": true
   },
   "US30": {
@@ -81,7 +81,9 @@
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {
   "h1-XAUUSD": "2026-12-25T08:33:09Z",
-  "h1-XAGUSD": "2026-12-25T08:33:40Z"
+  "h1-XAGUSD": "2026-12-25T08:33:40Z",
+  "m15-US30": "2026-12-25T08:43:33Z",
+  "m15-GER40": "2026-12-25T08:43:33Z"
  },
  "status_line": "Fusione con soldi finti: sugli indici (S&P 500, Dow Jones, DAX) le nostre regole, ogni mattina tra le 9 e le 14 italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute (EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD) il metodo di Nunzio, a ogni ora con le borse aperte.",
  "fiducia": {
@@ -581,7 +583,7 @@
    ],
    "2026-12-25T08:00:00Z": [
     7413.75,
-    "2026-12-25T08:41:27Z"
+    "2026-12-25T08:44:28Z"
    ]
   },
   "XAUUSD": {
@@ -621,14 +623,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29969522,
-    7418.65
-   ],
-   [
-    29969528,
-    7418.45
-   ],
    [
     29969533,
     7418.05
@@ -1119,6 +1113,14 @@
    ],
    [
     29969801,
+    7413.75
+   ],
+   [
+    29969802,
+    7413.75
+   ],
+   [
+    29969804,
     7413.75
    ]
   ],
