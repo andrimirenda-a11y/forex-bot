@@ -4,7 +4,7 @@
  "margin_used": 31.12,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-25T08:01:34Z",
+ "last_run": "2026-12-25T08:05:52Z",
  "open_positions": [
   {
    "id": "USDCHF-20261224T1500",
@@ -86,8 +86,8 @@
    "time": "2026-12-24T18:30:00Z"
   },
   "US500": {
-   "price": 7416.75,
-   "time": "2026-12-25T08:01:34Z",
+   "price": 7417.75,
+   "time": "2026-12-25T08:05:36Z",
    "live": true
   },
   "US30": {
@@ -103,13 +103,13 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-25T06:00:00Z",
-  "GBPUSD": "2026-12-25T06:00:00Z",
-  "EURGBP": "2026-12-25T06:00:00Z",
-  "USDJPY": "2026-12-25T06:00:00Z",
-  "USDCHF": "2026-12-25T06:00:00Z",
-  "AUDUSD": "2026-12-25T06:00:00Z",
-  "USDCAD": "2026-12-25T06:00:00Z",
+  "EURUSD": "2026-12-25T07:00:00Z",
+  "GBPUSD": "2026-12-25T07:00:00Z",
+  "EURGBP": "2026-12-25T07:00:00Z",
+  "USDJPY": "2026-12-25T07:00:00Z",
+  "USDCHF": "2026-12-25T07:00:00Z",
+  "AUDUSD": "2026-12-25T07:00:00Z",
+  "USDCAD": "2026-12-25T07:00:00Z",
   "XAUUSD": "2026-12-24T18:00:00Z",
   "XAGUSD": "2026-12-24T18:00:00Z",
   "US500": "2026-12-24T18:00:00Z",
@@ -124,8 +124,8 @@
  "fail_since": {
   "m15-US500": "2026-12-25T07:47:31Z",
   "m15-US30": "2026-12-25T07:47:31Z",
-  "m15-GER40": "2026-12-25T07:47:31Z",
-  "m15-XAGUSD": "2026-12-25T07:59:13Z"
+  "m15-XAGUSD": "2026-12-25T07:59:13Z",
+  "m15-XAUUSD": "2026-12-25T08:02:35Z"
  },
  "status_line": "Ha 1 operazione aperta (USD/CHF): in questo momento -0,33 €.",
  "fiducia": {
@@ -218,37 +218,37 @@
  "last_daily_report": "2026-12-24T21:06:16Z",
  "thoughts": {
   "EURUSD": {
-   "t": "2026-12-25T07:00:00Z",
-   "text": "Trend a 4 ore in discesa: vendo se un'ora chiude sotto 1.06810 (minimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
+   "t": "2026-12-25T08:00:00Z",
+   "text": "Trend a 4 ore in discesa: vendo se un'ora chiude sotto 1.06820 (minimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "GBPUSD": {
-   "t": "2026-12-25T07:00:00Z",
+   "t": "2026-12-25T08:00:00Z",
    "text": "Trend a 4 ore in discesa: vendo se un'ora chiude sotto 1.27485 (minimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "EURGBP": {
-   "t": "2026-12-25T07:00:00Z",
+   "t": "2026-12-25T08:00:00Z",
    "text": "Notte troppo agitata (range 0.83456–0.83753, più largo di metà del movimento di un giorno normale): oggi non entro, su 8 anni questi giorni perdevano.",
    "kind": "no"
   },
   "USDJPY": {
-   "t": "2026-12-25T07:00:00Z",
+   "t": "2026-12-25T08:00:00Z",
    "text": "Trend a 4 ore in salita: compro se un'ora chiude sopra 162.032 (massimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "USDCHF": {
-   "t": "2026-12-25T07:00:00Z",
+   "t": "2026-12-25T08:00:00Z",
    "text": "Ho un'operazione aperta qui: la seguo fino all'uscita (stop e uscita li vedi in Operazioni).",
    "kind": "open"
   },
   "AUDUSD": {
-   "t": "2026-12-25T07:00:00Z",
+   "t": "2026-12-25T08:00:00Z",
    "text": "Trend a 4 ore in salita: compro se un'ora chiude sopra 0.65359 (massimo delle ultime 20 ore). Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta.",
    "kind": "no"
   },
   "USDCAD": {
-   "t": "2026-12-25T07:00:00Z",
+   "t": "2026-12-25T08:00:00Z",
    "text": "Trend in discesa: vendo se un'ora chiude sotto 1.43200 (entro le 14 italiane), se non c'è una notizia importante vicina e il prezzo non è già scappato. Se invece chiude sopra 1.43405 è contro trend: non entro, la seguo solo sulla carta.",
    "kind": "study"
   },
@@ -624,8 +624,8 @@
     "2026-12-25T07:58:07Z"
    ],
    "2026-12-25T08:00:00Z": [
-    7416.75,
-    "2026-12-25T08:01:34Z"
+    7417.75,
+    "2026-12-25T08:05:36Z"
    ]
   },
   "XAUUSD": {
@@ -665,10 +665,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29969501,
-    7419.35
-   ],
    [
     29969502,
     7419.35
@@ -1164,6 +1160,10 @@
    [
     29969761,
     7416.75
+   ],
+   [
+    29969765,
+    7417.75
    ]
   ],
   "US30": [
