@@ -4,7 +4,7 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-25T18:53:54Z",
+ "last_run": "2026-12-25T19:03:54Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
@@ -45,7 +45,7 @@
   },
   "US500": {
    "price": 7406.15,
-   "time": "2026-12-25T18:53:54Z",
+   "time": "2026-12-25T19:03:54Z",
    "live": true
   },
   "US30": {
@@ -89,7 +89,19 @@
   "h1-AUDUSD": "2026-12-25T18:33:58Z",
   "h1-USDCAD": "2026-12-25T18:34:43Z",
   "h1-XAUUSD": "2026-12-25T18:35:38Z",
-  "h1-XAGUSD": "2026-12-25T18:36:33Z"
+  "h1-XAGUSD": "2026-12-25T18:36:33Z",
+  "m15-EURUSD": "2026-12-25T18:54:55Z",
+  "m15-GBPUSD": "2026-12-25T18:54:55Z",
+  "m15-EURGBP": "2026-12-25T18:54:55Z",
+  "m15-USDJPY": "2026-12-25T18:54:55Z",
+  "m15-USDCHF": "2026-12-25T18:54:55Z",
+  "m15-AUDUSD": "2026-12-25T18:54:55Z",
+  "m15-USDCAD": "2026-12-25T18:54:55Z",
+  "m15-XAUUSD": "2026-12-25T18:54:55Z",
+  "m15-XAGUSD": "2026-12-25T18:54:55Z",
+  "m15-US500": "2026-12-25T18:54:55Z",
+  "m15-US30": "2026-12-25T18:54:55Z",
+  "m15-GER40": "2026-12-25T18:54:55Z"
  },
  "status_line": "Fusione con soldi finti: sugli indici (S&P 500, Dow Jones, DAX) le nostre regole, ogni mattina tra le 9 e le 14 italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute (EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD) il metodo di Nunzio, a ogni ora con le borse aperte.",
  "fiducia": {
@@ -579,10 +591,6 @@
    ]
   },
   "US500": {
-   "2026-12-25T16:00:00Z": [
-    7401.25,
-    "2026-12-25T16:56:39Z"
-   ],
    "2026-12-25T17:00:00Z": [
     7400.45,
     "2026-12-25T17:59:13Z"
@@ -590,6 +598,10 @@
    "2026-12-25T18:00:00Z": [
     7406.15,
     "2026-12-25T18:53:54Z"
+   ],
+   "2026-12-25T19:00:00Z": [
+    7406.15,
+    "2026-12-25T19:03:54Z"
    ]
   },
   "XAUUSD": {
@@ -629,10 +641,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29969930,
-    7417.45
-   ],
    [
     29969936,
     7417.55
@@ -1127,6 +1135,10 @@
    ],
    [
     29970413,
+    7406.15
+   ],
+   [
+    29970423,
     7406.15
    ]
   ],
