@@ -1,5 +1,46 @@
 {
- "open_positions": [],
+ "open_positions": [
+  {
+   "id": "AUDUSD-20261225T0812",
+   "pair": "AUDUSD",
+   "side": "SELL",
+   "entry": 0.650525,
+   "signal_price": 0.65059,
+   "sl": 0.65195,
+   "tp": 0.62339,
+   "sl_initial": 0.65195,
+   "lots": 0.08,
+   "risk_eur": 10.17,
+   "pip_value_eur": 0.7477,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-25T08:12:08Z",
+   "last_check": "2026-12-25T08:12:08Z",
+   "last_tick": 1798186328.977469,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 0.65059,
+   "unrealized_eur": 0.0,
+   "unrealized_pips": 0.0,
+   "lots_initial": 0.08,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "AUDUSD",
+    "weekday": 4,
+    "hour": 8,
+    "width": 0.164,
+    "strength": 0.363
+   },
+   "exit_at": "2026-12-25T20:00:00Z"
+  }
+ ],
  "closed": [
   {
    "id": "US30-20261125T0800",
