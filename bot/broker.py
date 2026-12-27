@@ -11,6 +11,13 @@ from .risk import pip_value_eur
 from .storage import iso, parse
 
 
+def holiday(t) -> bool:
+    """Natale e Capodanno: mercato chiuso dalle 22:00 UTC della vigilia alle 22:00 UTC del giorno dopo.
+    Qualche prezzo arriva lo stesso, ma nessuno può comprare o vendere davvero: non conta né per aprire né per chiudere."""
+    d = pd.Timestamp(t) + pd.Timedelta(hours=2)
+    return (d.month, d.day) in ((12, 25), (1, 1))
+
+
 def _pips(pair, a, b):
     return (a - b) / PAIRS[pair]["pip"]
 
@@ -208,6 +215,9 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
         opened = pd.Timestamp(parse(pos["opened_at"]))
         # candele dalla quella in cui si è entrati in poi (ricontrolliamo sempre l'ultima, che può essere in corso)
         new = df[(df.index >= since.floor("15min")) & (df.index >= opened.floor("15min"))]
+        shut = [holiday(t) for t in new.index]
+        if any(shut):                     # festa: quelle candele non esistono, si riparte alla riapertura
+            new = new[[not x for x in shut]]
         long = pos["side"] == "BUY"
         risk = abs(pos["entry"] - pos["sl_initial"])
         result = None
