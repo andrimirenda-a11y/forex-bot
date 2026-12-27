@@ -511,6 +511,8 @@ class Bot:
                 self.log(f"Studio {pair} {side}: non lo seguo, il prezzo si era già mosso troppo dall'ingresso")
                 return
             entry = live
+        if broker.holiday(self.now):
+            return
         sl_pips = abs(entry - sl) / info["pip"]
         if sl_pips <= 0:
             return
@@ -1045,6 +1047,8 @@ class Bot:
             return
         if open_here:
             kind, text = "open", "Ho un'operazione aperta qui: la seguo fino all'uscita (stop e uscita li vedi in Operazioni)."
+        elif broker.holiday(self.now):
+            kind, text = "no", "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre."
         elif self.state.get("halt_reason") and kind in ("ready", "wait"):
             kind, text = "no", f"Conto fermo per sicurezza ({self.state['halt_reason']}): non apro nulla finché non riparte. " + text
         elif self.settings.get("pausa") and kind in ("ready", "wait"):
@@ -1059,7 +1063,9 @@ class Bot:
         # filtri
         note = None
         study_ok = False
-        if not can_trade:
+        if broker.holiday(self.now):
+            note = "mercato chiuso per festa"
+        elif not can_trade:
             note = self.state.get("halt_reason") or "bot in pausa"
             study_ok = True      # il conto è fermo per sicurezza, ma la strategia va comunque misurata
         elif self.settings.get("pausa"):
@@ -1613,7 +1619,7 @@ class Bot:
     def market_open(self) -> bool:
         t = pd.Timestamp(self.now)
         wd, h = t.day_of_week, t.hour
-        return not (wd == 5 or (wd == 4 and h >= 21) or (wd == 6 and h < 22))
+        return not broker.holiday(t) and not (wd == 5 or (wd == 4 and h >= 21) or (wd == 6 and h < 22))
 
     def status_line(self) -> str:
         st = self.state
@@ -1627,6 +1633,8 @@ class Bot:
             return "In pausa: non apre nuove operazioni finché non la riattivi."
         if st.get("trading_halted_until"):
             return f"Fermo per sicurezza fino al {rome(st['trading_halted_until'])}: {st.get('halt_reason')}."
+        if broker.holiday(self.now):
+            return "Mercato chiuso per festa: riprende da solo quando riapre."
         if not self.market_open():
             return "Borse chiuse nel weekend: si riparte domenica alle 23:00."
         if not active:
