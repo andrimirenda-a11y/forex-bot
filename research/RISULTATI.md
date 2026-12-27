@@ -22,5 +22,8 @@ Valute (Nunzio, 5.108 operazioni con minuti completi): scatti ogni 15 pip senza 
 -175 / -66; stop che insegue a 5 pip -201 / -82, a 10 -168 / -62, a 15 -168 / -60; ristudio soglia 0,20R -173 / -60. Tutte in perdita.
 Take profit mobile secondo EMA20 (candele orarie): valute -196 / -118 contro -238 / -98; indici +83 / +58 contro +92 / +62.
 
+27/12/2026, giro settimanale: nessuna prova nuova (nessuna informazione nuova da usare). Corretto un errore: il 25/12 (mercato chiuso)
+il bot usava i pochi prezzi di festa; USD/CHF chiusa a -10 pip senza toccare lo stop vero. Ora Natale e Capodanno non contano.
+
 Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
 dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
