@@ -19,10 +19,11 @@ def h1_until(last_open):
     return pd.DataFrame({"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0}, index=idx)
 
 
-def run(now, lp, h1):
+def run(now, lp, h1, diffs=(40, 41, 39, 40, 42)):
     f = Fake()
     f.now = pd.Timestamp(now).to_pydatetime()
-    f.state = {"last_prices": {"GER40": lp}}
+    f.state = {"last_prices": {"GER40": lp}, "live_diff": {"GER40": diffs}}
+    f._live_built = {}
     return M.Bot.with_live_bar(f, "GER40", h1)
 
 
@@ -42,3 +43,11 @@ def test_no_bar_when_already_there_or_stale_or_late():
     assert len(run("2026-12-22 09:00:05Z", {"price": 1, "time": "2026-12-22T09:00:03Z"}, h1)) == len(h1)  # non live
     h1 = h1_until("2026-12-22 05:00Z")                       # buco più lungo di un'ora: non invento
     assert len(run("2026-12-22 09:00:05Z", {"price": 1, "time": "2026-12-22T09:00:03Z", "live": True}, h1)) == len(h1)
+
+
+def test_scarto_non_sicuro_aspetta_la_candela_vera():
+    h1 = h1_until("2026-12-22 07:00Z")
+    lp = {"price": 25000.0, "time": "2026-12-22T09:00:03Z", "live": True}
+    assert len(run("2026-12-22 09:00:05Z", lp, h1, [])) == len(h1)
+    assert len(run("2026-12-22 09:00:05Z", lp, h1, [50, -50, 40, -40, 5, -5, 60])) == len(h1)
+    assert len(run("2026-12-22 09:00:05Z", lp, h1, [2, -3, 1, 4, -2])) == len(h1) + 1       # quasi zero: niente da correggere
