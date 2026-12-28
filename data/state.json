@@ -1,10 +1,10 @@
 {
  "balance": 298.49,
- "equity": 301.25,
+ "equity": 301.57,
  "margin_used": 52.87,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-28T16:36:19Z",
+ "last_run": "2026-12-28T16:37:04Z",
  "open_positions": [
   {
    "id": "GER40-20261228T0900",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.04,
    "margin_eur": 52.87,
    "opened_at": "2026-12-28T09:00:11Z",
-   "last_check": "2026-12-28T16:30:01Z",
-   "last_tick": 1798475779.011972,
+   "last_check": "2026-12-28T16:30:09Z",
+   "last_tick": 1798475820.410342,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 26463.049,
-   "unrealized_eur": 2.76,
-   "unrealized_pips": 69.0,
+   "last_price": 26471.049,
+   "unrealized_eur": 3.08,
+   "unrealized_pips": 77.0,
    "lots_initial": 0.04,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -52,17 +52,17 @@
     26384.4387,
     308.8713
    ],
-   "rs_t": 1798475662.097004,
+   "rs_t": 1798475784.606312,
    "tp_cap": 29039.449,
-   "rs_n": 215,
+   "rs_n": 216,
    "chase": 0,
    "rs_tp": 0,
    "rs": {
-    "t": "2026-12-28T16:34:22Z",
+    "t": "2026-12-28T16:36:24Z",
     "text": "conviene lasciarla correre, stop e take profit restano quelli normali",
     "gain": 0.0,
     "moved": false,
-    "n": 215
+    "n": 216
    }
   }
  ],
@@ -123,8 +123,8 @@
    "live": true
   },
   "GER40": {
-   "price": 26463.049,
-   "time": "2026-12-28T16:36:19Z",
+   "price": 26471.049,
+   "time": "2026-12-28T16:37:00Z",
    "live": true
   }
  },
@@ -151,7 +151,7 @@
  "last_error_notice": "2026-12-23T08:20:16Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (DAX): in questo momento +2,76 €.",
+ "status_line": "Ha 1 operazione aperta (DAX): in questo momento +3,08 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -775,8 +775,8 @@
     "2026-12-27T22:49:52Z"
    ],
    "2026-12-28T16:00:00Z": [
-    26503.6,
-    "2026-12-28T16:36:19Z"
+    26511.6,
+    "2026-12-28T16:37:00Z"
    ]
   },
   "US30": {
@@ -1842,10 +1842,6 @@
   ],
   "GER40": [
    [
-    29974472,
-    26433.1
-   ],
-   [
     29974473,
     26433.1
    ],
@@ -2339,7 +2335,11 @@
    ],
    [
     29974596,
-    26503.6
+    26511.6
+   ],
+   [
+    29974597,
+    26511.6
    ]
   ]
  },
