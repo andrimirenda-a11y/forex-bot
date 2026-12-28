@@ -32,5 +32,8 @@ non c'è nessun Natale): non provata. Annullate le operazioni nate o chiuse con 
 28/12/2026, DAX aperto solo nella Fusione: rottura falsa. Due ore sballate del 24/12 avevano azzerato la correzione tra prezzo live e
 storico (circa 40 punti). Ora mediana delle ultime 7 ore senza le ore strane, e se non è chiaro resta l'ultimo valore buono.
 
+28/12/2026, due sicurezze sugli indici: se la correzione del prezzo live non è sicura si aspetta la candela vera; ogni apertura nata col
+prezzo live si ricontrolla con la candela vera e, se la rottura non c'era, si chiude subito (nello storico: false_break).
+
 Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
 dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
