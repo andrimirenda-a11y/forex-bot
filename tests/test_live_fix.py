@@ -55,3 +55,16 @@ def test_scarto_scoperto_con_operazione_aperta():
     assert b.live_offset("US30") == 40 and p["entry"] == 50000       # poi resta fermo finché l'operazione è aperta
     b.study["open_positions"] = []
     assert b.live_offset("US30") == 60
+
+
+def test_due_ore_strane_non_azzerano_lo_scarto():
+    # numeri veri del DAX nella Fusione, 28/12/2026 alle 9: prima dava 0 e il bot comprava una rottura falsa
+    d = [26.684, 31.184, 31.073, 8.295, -50.038, -29.705, 40.551, 37.973, 35.551]
+    assert 30 <= main.robust_offset(d) <= 41
+    assert 26432.1 - main.robust_offset(d) < 26420.6
+    assert main.robust_offset([]) == main.robust_offset([40, 41]) == main.robust_offset([50, -20, 40]) == 0
+    assert main.robust_offset([50, -50, 40, -40, 5, -5, 60]) == 0
+    b = main.Bot()
+    b.state["open_positions"], b.study["open_positions"] = [], []
+    b.state["live_offset"], b.state["live_diff"] = {"GER40": 38.0}, {"GER40": [50, -50, 40, -40, 5, -5, 60]}
+    assert b.live_offset("GER40") == 38.0
