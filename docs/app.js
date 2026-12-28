@@ -506,7 +506,7 @@
       '<div class="srow-sub">' + esc(sub) + "</div>" + (extraHtml || "") + '</div><div class="srow-right">' + right + "</div></div>";
   }
   function closedRow(t) {
-    var r = RESULT_TXT[t.result] || ["•", t.result || ""];
+    var r = t.false_break ? ["↩️", "chiusa subito: la rottura non c'era"] : RESULT_TXT[t.result] || ["•", t.result || ""];
     var eur = n(t.pnl_eur);
     var right = t.studio
       ? '<span class="' + cls(n(t.r_multiple)) + '">' + (n(t.r_multiple) > 0 ? "+" : "") + C.fmtNum(n(t.r_multiple), 2) + "R</span>"
