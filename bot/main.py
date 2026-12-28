@@ -128,6 +128,14 @@ def robust_offset(diffs) -> float:
     return float(pd.Series(good).median()) if med and len(good) >= len(d) / 2 else 0.0
 
 
+def offset_known(pair, diffs, price) -> bool:
+    """La correzione tra prezzo live e storico di un indice è sicura? Se no non si decide col prezzo live."""
+    if pair not in data.ALT_LIVE or robust_offset(diffs):
+        return True
+    d = diffs[-7:]                                   # nessuno scarto da correggere: va bene se è sempre minuscolo
+    return len(d) >= 5 and max(abs(float(x)) for x in d) <= 0.0005 * price
+
+
 class Bot:
     def __init__(self):
         self.now = now_utc()
@@ -151,6 +159,7 @@ class Bot:
         self._prep_try = {}
         self._raw_seen = {}
         self.archive, self._arch_next = None, 0.0     # ristudio delle operazioni aperte (solo Fusione)
+        self._live_built = {}  # ultima ora di ogni strumento costruita col prezzo live
         self.hour_px = {}      # massimo/minimo/ultimo prezzo live visto in ogni ora, per strumento
         self.void_holiday_trades()
 
@@ -418,10 +427,29 @@ class Bot:
                 df = data.closed_only(data.candles(PAIRS[pair]["yahoo"], "1h", "180d"), pd.Timedelta(hours=1), now)
                 if len(df):
                     self.measure_diff(pair, df)
+                    self.verify_open(pair, df)
                     self.h1_ready[pair] = df
             except Exception as e:  # noqa: BLE001
                 print("storico non ancora pronto:", pair, e)
             return                                             # uno solo per volta: gli stop vengono prima
+
+    def verify_open(self, pair, h1):
+        """Indici: il segnale era nato col prezzo live. Quando arriva la candela vera di quell'ora lo ricontrollo:
+        se la rottura non c'era, l'operazione si chiude subito invece di restare aperta per sbaglio."""
+        for pos in self.state["open_positions"] + self.study["open_positions"]:
+            v = pos.get("verify")
+            if not v or pos["pair"] != pair or pd.Timestamp(v["bar"]) not in h1.index:
+                continue
+            past = h1[h1.index <= pd.Timestamp(v["bar"])]
+            mod = livelli if v["mode"] == "livelli" else london
+            row = mod.build(past, {"breakeven_r": 0, "rr": london.TP_R, "targets": london.TARGETS,
+                                   "be_after_target": True, "trail": london.TRAIL}).iloc[-1]
+            pos.pop("verify")
+            if int(row["signal"]) == (1 if pos["side"] == "BUY" else -1):
+                self.log(f"{pair}: ricontrollato con la candela vera, la rottura c'era")
+            else:
+                pos["false_break"] = True
+                self.log(f"{pair}: la candela vera dice che la rottura non c'era, chiudo l'operazione", "warn")
 
     def ready_h1(self, pair):
         """Storico preparato + candela appena chiusa fatta col prezzo live; None se non è pronto (allora si scarica)."""
@@ -692,6 +720,8 @@ class Bot:
                      "TEMPO": "Chiuso a fine giornata",
                      "PARZIALE": "Chiuso a pareggio dopo aver incassato i primi obiettivi",
                      "PROTETTO": "Chiuso col guadagno bloccato (lo stop seguiva il prezzo)"}.get(tr["result"], tr["result"])
+            if tr.get("false_break"):
+                emoji, titolo = "↩️", "Chiuso subito: ricontrollando, la rottura non c'era"
             self.log(f"Chiuso {tr['pair']} {tr['side']}: {titolo}, {signed_eur(tr['pnl_eur'])}", "trade")
             if self.settings.get("notifiche_chiusura", True):
                 self.tell(
@@ -873,6 +903,7 @@ class Bot:
                 self.source_ok(f"h1-{pair}")
                 h1 = data.closed_only(h1, pd.Timedelta(hours=1), self.now)
                 self.measure_diff(pair, h1)
+                self.verify_open(pair, h1)
                 self.refresh_quote(pair)
                 h1 = self.with_live_bar(pair, h1)
             if len(h1) < 900:
@@ -947,11 +978,14 @@ class Bot:
             return h1
         if abs(now - pd.Timestamp(lp["time"])) > pd.Timedelta(seconds=90):
             return h1                                              # prezzo live vecchio (mercato chiuso): non invento
+        if not offset_known(pair, self.state.get("live_diff", {}).get(pair, []), float(lp["price"])):
+            return h1                                              # non so di quanto è spostato: aspetto la candela vera
         prev, price = float(h1["close"].iloc[-1]), float(lp["price"])
         seen = self.hour_px.get(pair, {}).get(expected, {})        # massimo e minimo visti dal vivo in quell'ora
         bar = pd.DataFrame({"open": [prev], "high": [max(prev, price, seen.get("high", price))],
                             "low": [min(prev, price, seen.get("low", price))], "close": [price]},
                            index=pd.DatetimeIndex([expected], tz=h1.index.tz))
+        self._live_built[pair] = iso(expected)
         cols = [c for c in h1.columns if c not in bar.columns]
         for c in cols:
             bar[c] = h1[c].iloc[-1]
@@ -1179,6 +1213,8 @@ class Bot:
             pos["exit_at"] = iso(row["exit_at"])
         elif mode == "nunzio":
             pos["strategy"] = "nunzio"
+        if mode in ("prova", "livelli") and pair in data.ALT_LIVE and self._live_built.get(pair) == iso(row.name):
+            pos["verify"] = {"bar": iso(row.name), "mode": mode}
         self.record_signal(pair, side, row, "aperto", strategy=mode)
         self.log(f"Aperto {pair} {side} {pos['lots']:.2f} lotti a {px(pair, pos['entry'])}", "trade")
         if self.settings.get("notifiche_apertura", True):
