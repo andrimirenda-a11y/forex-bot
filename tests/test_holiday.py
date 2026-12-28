@@ -46,3 +46,21 @@ def test_niente_aperture_a_festa(monkeypatch):
     b.open_study("US500", "BUY", 100.0, 99.0, 110.0, {"score": 50}, {}, "x")
     assert not [p for p in b.study["open_positions"] if p["pair"] == "US500"]
     assert not b.market_open() and "festa" in b.status_line().lower() or b.state["open_positions"]
+
+
+def test_annullo_operazioni_di_festa():
+    b = main.Bot()
+    b.state["balance"], b.study["balance"] = 300.0, 40.0
+    b.history[:] = [{"id": "a", "pair": "USDCHF", "opened_at": "2026-12-24T15:00:04Z", "closed_at": "2026-12-25T08:00:00Z",
+                     "pnl_eur": -1.11, "r_multiple": -0.53},
+                    {"id": "b", "pair": "GER40", "opened_at": "2026-12-23T08:00:00Z", "closed_at": "2026-12-23T16:51:10Z",
+                     "pnl_eur": 4.48, "r_multiple": 0.63}]
+    b.study["closed"][:] = [{"id": "c", "pair": "AUDUSD", "opened_at": "2026-12-25T08:12:08Z", "closed_at": "2026-12-25T21:45:00Z",
+                             "pnl_eur": -10.65, "r_multiple": -1.0}]
+    b.state["annullate_festa"] = []
+    b.void_holiday_trades()
+    assert [t["id"] for t in b.history] == ["b"] and b.study["closed"] == []
+    assert b.state["balance"] == 301.11 and b.study["balance"] == 50.65
+    assert [t["id"] for t in b.state["annullate_festa"]] == ["a", "c"]
+    b.void_holiday_trades()                      # la seconda volta non cambia niente
+    assert b.state["balance"] == 301.11 and len(b.state["annullate_festa"]) == 2
