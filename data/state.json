@@ -1,10 +1,10 @@
 {
  "balance": 298.49,
- "equity": 300.89,
+ "equity": 301.03,
  "margin_used": 52.87,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-28T18:20:05Z",
+ "last_run": "2026-12-28T18:21:01Z",
  "open_positions": [
   {
    "id": "GER40-20261228T0900",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.04,
    "margin_eur": 52.87,
    "opened_at": "2026-12-28T09:00:11Z",
-   "last_check": "2026-12-28T18:15:06Z",
-   "last_tick": 1798482004.389064,
+   "last_check": "2026-12-28T18:15:10Z",
+   "last_tick": 1798482061.072134,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 26454.049,
-   "unrealized_eur": 2.4,
-   "unrealized_pips": 60.0,
+   "last_price": 26457.449,
+   "unrealized_eur": 2.54,
+   "unrealized_pips": 63.4,
    "lots_initial": 0.04,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -123,8 +123,8 @@
    "live": true
   },
   "GER40": {
-   "price": 26454.049,
-   "time": "2026-12-28T18:20:04Z",
+   "price": 26457.449,
+   "time": "2026-12-28T18:21:01Z",
    "live": true
   }
  },
@@ -164,7 +164,7 @@
   "m15-US30": "2026-12-28T18:19:08Z",
   "m15-GER40": "2026-12-28T18:19:30Z"
  },
- "status_line": "Ha 1 operazione aperta (DAX): in questo momento +2,40 €.",
+ "status_line": "Ha 1 operazione aperta (DAX): in questo momento +2,54 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -828,8 +828,8 @@
     "2026-12-28T17:59:58Z"
    ],
    "2026-12-28T18:00:00Z": [
-    26494.6,
-    "2026-12-28T18:20:04Z"
+    26498.0,
+    "2026-12-28T18:21:01Z"
    ]
   },
   "US30": {
@@ -1915,10 +1915,6 @@
   ],
   "GER40": [
    [
-    29974576,
-    26502.1
-   ],
-   [
     29974577,
     26504.6
    ],
@@ -2412,7 +2408,11 @@
    ],
    [
     29974700,
-    26494.6
+    26496.6
+   ],
+   [
+    29974701,
+    26498.0
    ]
   ]
  },
