@@ -25,6 +25,7 @@ def setup(monkeypatch, now):
     b = main.Bot()
     b.log_items, b.settings["coppie_attive"] = [], list(main.PAIRS)
     b.state["last_bar"] = {}
+    b.state["live_diff"] = {p: [0.0] * 5 for p in data.ALT_LIVE}
     return b, clock, calls
 
 
