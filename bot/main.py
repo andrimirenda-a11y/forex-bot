@@ -1257,12 +1257,13 @@ class Bot:
 
     def nunzio_open(self) -> bool:
         """C'è già una valuta aperta col metodo di Nunzio (sul conto o sulla carta)?"""
-        return any(p.get("strategy") == "nunzio" for p in self.state["open_positions"] + self.study["open_positions"])
+        return any(p.get("strategy") == "nunzio" for p in
+                   self.state["open_positions"] + ([] if nunzio.ON_ACCOUNT else self.study["open_positions"]))
 
     def nunzio_loss_today(self) -> float:
         """Perdite di oggi (giorno di Londra) delle operazioni col metodo di Nunzio, in % del conto."""
         today = pd.Timestamp(self.now).tz_convert(london.TZ).date()
-        pnl = sum(t.get("pnl_eur", 0.0) for t in self.history[-50:] + self.study.get("closed", [])[-50:]
+        pnl = sum(t.get("pnl_eur", 0.0) for t in self.history[-50:] + ([] if nunzio.ON_ACCOUNT else self.study.get("closed", [])[-50:])
                   if t.get("strategy") == "nunzio" and t.get("closed_at")
                   and pd.Timestamp(parse(t["closed_at"])).tz_convert(london.TZ).date() == today)
         bal = max(self.state.get("balance", 0.0) - pnl, 1e-9)       # conto a inizio giornata (circa)
