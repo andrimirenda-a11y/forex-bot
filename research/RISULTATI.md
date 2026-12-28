@@ -35,5 +35,11 @@ storico (circa 40 punti). Ora mediana delle ultime 7 ore senza le ore strane, e 
 28/12/2026, due sicurezze sugli indici: se la correzione del prezzo live non è sicura si aspetta la candela vera; ogni apertura nata col
 prezzo live si ricontrolla con la candela vera e, se la rottura non c'era, si chiude subito (nello storico: false_break).
 
+28/12/2026, prezzo live o candela vera? (indici, al minuto, 1.863 rotture, R 2018-22 / 2023-24)
+Entrare a +0 min 53/49, +1 46/48, +5 65/69 (caso, non usato), +10 49/49, +15 27/42: 10 minuti di attesa costano poco.
+Correzione non sicura: aprire subito e ricontrollare 17/40, aspettare 49/49 -> si aspetta.
+Errore normale (circa 6 punti): false tenute 53/57, false chiuse a +15 39/52, aspetto solo se vicino al livello 50/59 e false da 217 a 4
+-> adottata l'ultima (main.too_close). Il ricontrollo resta come rete di sicurezza. 2025-26 non aperto.
+
 Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
 dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
