@@ -32,7 +32,7 @@ TP_PIPS = 500.0                           # tetto lontano: di fatto chiude sempr
 STEP_EVERY = 15.0                         # dopo l'ultimo scatto se ne crea uno nuovo ogni 15 pip
 STEPS = [(15.0, 5.0), (30.0, 15.0)]       # (guadagno in pip, stop bloccato a +pip)
 DAILY_LOSS_PCT = 2.0
-ON_ACCOUNT = False                        # deciso con Drew il 28/12/2026: perde in tutte le prove, ora solo sulla carta
+ON_ACCOUNT = True                         # Drew (28/12/2026): la Fusione deve avere sia gli indici sia le valute. False = solo carta
 RISK_MULT = 0.5                           # metà del rischio del conto: 1% invece del 2% degli indici
 PARAMS = {"breakeven_r": 0, "steps": STEPS, "step_every": STEP_EVERY}
 
