@@ -44,5 +44,8 @@ Errore normale (circa 6 punti): false tenute 53/57, false chiuse a +15 39/52, as
 28/12/2026, valute col metodo di Nunzio: tolte dal conto della Fusione, d'accordo con Drew (14 operazioni dal vivo, -1,51 EUR; -154R / -54R
 nelle prove). Restano sulla carta con le stesse regole (study.json, strategy "nunzio"). Per rimetterle: nunzio.ON_ACCOUNT = True.
 
+28/12/2026 sera: Drew le rivuole sul conto della Fusione ("fusione e' importante perche' entrambe le cose"). ON_ACCOUNT = True, rischio a meta'
+come prima. Non riproporre di toglierle prima di 30 operazioni chiuse.
+
 Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
 dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
