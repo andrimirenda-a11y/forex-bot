@@ -106,7 +106,7 @@ def _close(pos, price, when, result, eur_rates):
         "r_multiple": round(r_total, 2),
         **({"partials": pos["partials"]} if pos.get("partials") else {}),
         "score": pos["score"],
-        **{k: pos[k] for k in ("ctx", "strategy", "lesson", "news_shield", "rs_n", "rs_moved") if pos.get(k) is not None},
+        **{k: pos[k] for k in ("ctx", "strategy", "lesson", "news_shield", "rs_n", "rs_moved", "false_break") if pos.get(k) is not None},
     }
 
 
@@ -239,6 +239,9 @@ def manage(state, candles_by_pair: dict, eur_rates: dict, now) -> list[dict]:
                 pos["last_tick"] = tt
             elif tick and t < since:
                 continue                      # (righe senza ora della quotazione) già controllata prima
+            if pos.get("false_break") and tick:   # la candela vera ha smentito il segnale: esco al prezzo di adesso
+                result = ("TEMPO", float(c["close"]), pd.Timestamp(now))
+                break
             gap = False
             if mvt is not None and not tick and t < mvt:
                 # candela iniziata PRIMA che lo stop venisse spostato (dal prezzo in tempo reale o prima di una notizia):
