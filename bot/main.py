@@ -138,6 +138,23 @@ class Bot:
         self._raw_seen = {}
         self.archive, self._arch_next = None, 0.0     # ristudio delle operazioni aperte (solo Fusione)
         self.hour_px = {}      # massimo/minimo/ultimo prezzo live visto in ogni ora, per strumento
+        self.void_holiday_trades()
+
+    def void_holiday_trades(self):
+        """28/12/2026: operazioni aperte o chiuse a Natale/Capodanno con i prezzi di festa (prima della correzione del 27/12)
+        non sono mai potute succedere davvero: le tolgo dallo storico e dall'esame, rimetto a posto il saldo e le tengo
+        da parte in state['annullate_festa'] per trasparenza."""
+        def bad(tr):
+            return any(tr.get(k) and broker.holiday(pd.Timestamp(parse(tr[k]))) for k in ("opened_at", "closed_at"))
+        kept = self.state.setdefault("annullate_festa", [])
+        for box, rows, studio in ((self.state, self.history, False), (self.study, self.study["closed"], True)):
+            out = [tr for tr in rows if bad(tr)]
+            for tr in out:
+                rows.remove(tr)
+                box["balance"] = round(float(box.get("balance") or 0.0) - float(tr.get("pnl_eur") or 0.0), 2)
+                kept.append({**tr, "studio": studio})
+                self.log(f"{'Studio ' if studio else ''}{tr['pair']}: operazione annullata (prezzi di festa, mercato chiuso), "
+                         f"{float(tr.get('r_multiple') or 0):+.2f}R tolti dal risultato")
 
     # ------------------------------------------------------------- utilità
     def log(self, msg, level="info"):
