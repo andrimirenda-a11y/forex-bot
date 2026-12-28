@@ -114,6 +114,20 @@ def entry_probs(pos):
     except Exception:
         return None
 
+def robust_offset(diffs) -> float:
+    """Scarto tipico tra prezzo live e storico nelle ultime 7 ore, senza farsi ingannare da poche ore strane (vigilie,
+    mercati quasi chiusi). 28/12/2026: due ore sballate del 24/12 lo azzeravano e la Fusione vedeva il DAX 40 punti
+    troppo alto: ha comprato una rottura che non c'era. 0 se non è chiaro."""
+    d = [float(x) for x in diffs[-7:]]
+    if len(d) < 3:
+        return 0.0
+    med = float(pd.Series(d).median())
+    if len(d) < 5:
+        return med if med and all(x * med > 0 for x in d) and max(d) - min(d) <= abs(med) else 0.0
+    good = [x for x in d if abs(x - med) <= 0.6 * abs(med)]
+    return float(pd.Series(good).median()) if med and len(good) >= len(d) / 2 else 0.0
+
+
 class Bot:
     def __init__(self):
         self.now = now_utc()
@@ -463,7 +477,7 @@ class Bot:
         return raw - self.live_offset(pair), t
 
     def live_offset(self, pair) -> float:
-        """Scarto da togliere: mediana delle ultime 5 ore, solo se è stabile (stesso segno, poca differenza tra le ore).
+        """Scarto da togliere (vedi robust_offset).
         Con un'operazione aperta resta quello dell'ingresso, così lo stop non viene toccato per un cambio di misura."""
         if pair not in data.ALT_LIVE:
             return 0.0
@@ -471,10 +485,8 @@ class Bot:
         ops = [p for p in self.state["open_positions"] + self.study["open_positions"] if p["pair"] == pair]
         if ops and offs.get(pair):
             return offs[pair]
-        d = self.state.get("live_diff", {}).get(pair, [])[-5:]
-        med = float(pd.Series(d).median()) if len(d) >= 3 else 0.0
-        stable = med and all(x * med > 0 for x in d) and max(d) - min(d) <= abs(med)
-        offs[pair] = round(med, 6) if stable else 0.0
+        new = robust_offset(self.state.get("live_diff", {}).get(pair, []))
+        offs[pair] = round(new, 6) if new else offs.get(pair) or 0.0       # non chiaro: tengo l'ultimo buono, mai zero
         if ops and offs[pair]:                      # aperte quando lo scarto non era noto: le porto sulla stessa misura
             for p in ops:                           # (tutti i livelli insieme: guadagno e distanze non cambiano)
                 for k in ("entry", "sl", "sl_initial", "tp", "tp_cap", "best_price", "chase_px", "signal_price"):
