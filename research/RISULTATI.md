@@ -25,5 +25,9 @@ Take profit mobile secondo EMA20 (candele orarie): valute -196 / -118 contro -23
 27/12/2026, giro settimanale: nessuna prova nuova (nessuna informazione nuova da usare). Corretto un errore: il 25/12 (mercato chiuso)
 il bot usava i pochi prezzi di festa; USD/CHF chiusa a -10 pip senza toccare lo stop vero. Ora Natale e Capodanno non contano.
 
+28/12/2026, giro settimanale: nessuna prova nuova. Idea "salto la settimana di Natale" non verificabile (nella verifica dopo il 31/03/2026
+non c'è nessun Natale): non provata. Annullate le operazioni nate o chiuse con i prezzi di festa prima della correzione del 27/12
+(studio AUD/USD -1,00R nel bot base, USD/CHF -0,53R nella Fusione): tolte da storico ed esame, saldo rimesso, tenute in state.annullate_festa.
+
 Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
 dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
