@@ -591,6 +591,8 @@ class Bot:
         eq = broker.equity(self.state)
         mult = float(row["risk_mult"]) if "risk_mult" in row and pd.notna(row["risk_mult"]) else 1.0
         mult *= self.fiducia().get(pair, {}).get("mult", 1.0)
+        if strategy == "nunzio":
+            mult = nunzio.RISK_MULT               # come sul conto: metà rischio, così i numeri si confrontano
         risk_eur = eq * self.settings["rischio_pct"] * mult / 100
         pv1 = risk_mod.pip_value_eur(pair, self.rates, 1.0)
         lots = risk_eur / (sl_pips * pv1)
@@ -609,7 +611,8 @@ class Bot:
         if self.settings.get("notifiche_apertura", True):
             self.tell(f"📝 <b>Operazione di studio – {label(pair)}</b> ({'compra' if side == 'BUY' else 'vendi'})"
                       + ("  📐 <i>Livello giornaliero</i>" if strategy == "livelli" else
-                         "  ↩️ <i>Contro trend</i>" if strategy == "controtrend" else "") + "\n"
+                         "  ↩️ <i>Contro trend</i>" if strategy == "controtrend" else
+                         "  🧬 <i>Metodo di Nunzio</i>" if strategy == "nunzio" else "") + "\n"
                       + ("Il prezzo è uscito dal range contro il trend: la regola non entra.\n"
                          if strategy == "controtrend" else f"Segnale valido, ma non la apro sul conto: {why}\n")
                       + "La seguo lo stesso sulla carta, così il test della strategia resta completo.")
@@ -1127,8 +1130,13 @@ class Bot:
                 if self.nunzio_loss_today() >= nunzio.DAILY_LOSS_PCT:
                     kind, text = "no", (f"Oggi le valute hanno già perso il {nunzio.DAILY_LOSS_PCT:g}% del conto: "
                                         f"regola di Nunzio, riprendo domani.")
-                elif any(p.get("strategy") == "nunzio" for p in self.state["open_positions"]) and not open_here:
+                elif any(p["pair"] == pair for p in self.study["open_positions"]):
+                    kind, text = "study", "La sto seguendo sulla carta, senza soldi sul conto."
+                    th_level = None
+                elif self.nunzio_open() and not open_here:
                     kind, text = "no", text + " Ma c'è già un'altra valuta aperta: la regola di Nunzio ne vuole una alla volta."
+                if not nunzio.ON_ACCOUNT and kind == "ready":
+                    kind, text = "study", text + " Solo sulla carta, senza soldi."
         else:
             return
         if open_here:
@@ -1163,10 +1171,14 @@ class Bot:
             note = ("notte molto agitata con un trend già fortissimo: su 8 anni queste rotture vanno quasi sempre "
                     "male (spinta esaurita), la seguo solo sulla carta")
             study_ok = True
-        elif mode == "nunzio" and any(p.get("strategy") == "nunzio" for p in self.state["open_positions"]):
+        elif mode == "nunzio" and self.nunzio_open():
             note = "regola di Nunzio: una sola operazione sulle valute alla volta"
         elif mode == "nunzio" and self.nunzio_loss_today() >= nunzio.DAILY_LOSS_PCT:
             note = f"regola di Nunzio: oggi le valute hanno già perso il {nunzio.DAILY_LOSS_PCT:g}% del conto, riprendo domani"
+        elif mode == "nunzio" and not nunzio.ON_ACCOUNT:
+            note = self.news_block(pair, events)         # stesse regole del conto, ma senza soldi
+            study_ok = not note
+            note = note or "le valute perdono nelle prove su 7 anni: le seguo solo sulla carta"
         elif any(p["pair"] == pair for p in self.state["open_positions"]):
             note = "posizione già aperta su questa coppia"
         elif len(self.state["open_positions"]) >= MAX_OPEN_POSITIONS:
@@ -1223,7 +1235,7 @@ class Bot:
             self.log(f"Segnale {pair} {side} scartato: {note}")
             if study_ok:
                 self.open_study(pair, side, entry, sl, tp, row, params, note, ctx, lesson,
-                                strategy="livelli" if mode == "livelli" else None)
+                                strategy=mode if mode in ("livelli", "nunzio") else None)
             return
         reason = mod.describe(row, 1 if side == "BUY" else -1)
         pos = broker.open_position(self.state, pair, side, entry, sl, tp, sizing, row["score"], reason, self.now, params)
@@ -1243,10 +1255,14 @@ class Bot:
         if self.settings.get("notifiche_apertura", True):
             self.tell(self.open_message(pos, sizing, params, self.next_news(pair, events)), public=True)
 
+    def nunzio_open(self) -> bool:
+        """C'è già una valuta aperta col metodo di Nunzio (sul conto o sulla carta)?"""
+        return any(p.get("strategy") == "nunzio" for p in self.state["open_positions"] + self.study["open_positions"])
+
     def nunzio_loss_today(self) -> float:
         """Perdite di oggi (giorno di Londra) delle operazioni col metodo di Nunzio, in % del conto."""
         today = pd.Timestamp(self.now).tz_convert(london.TZ).date()
-        pnl = sum(t.get("pnl_eur", 0.0) for t in self.history[-50:]
+        pnl = sum(t.get("pnl_eur", 0.0) for t in self.history[-50:] + self.study.get("closed", [])[-50:]
                   if t.get("strategy") == "nunzio" and t.get("closed_at")
                   and pd.Timestamp(parse(t["closed_at"])).tz_convert(london.TZ).date() == today)
         bal = max(self.state.get("balance", 0.0) - pnl, 1e-9)       # conto a inizio giornata (circa)
@@ -1732,8 +1748,9 @@ class Bot:
             fx = ', '.join(label(a) for a in active if a in nunzio.PAIRS_NZ)
             idx = ', '.join(label(a) for a in active if a in london.LIVE_PAIRS)
             return (f"Fusione con soldi finti: sugli indici ({idx}) le nostre regole, ogni mattina tra le 9 e le 14 "
-                    f"italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17); sulle valute "
-                    f"({fx}) il metodo di Nunzio, a ogni ora con le borse aperte.")
+                    f"italiane (più le rotture di livelli giornalieri, anche nel pomeriggio fino alle 17)"
+                    + (f"; sulle valute ({fx}) il metodo di Nunzio, a ogni ora con le borse aperte"
+                       if nunzio.ON_ACCOUNT else ". Le valute le segue solo sulla carta") + ".")
         if all(self.strategy_for(a) == "prova" for a in active):
             return (f"Sta provando la strategia «{london.NAME}» con soldi finti su {names}. "
                     "Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra); sugli indici anche le "
