@@ -136,6 +136,20 @@ def offset_known(pair, diffs, price) -> bool:
     return len(d) >= 5 and max(abs(float(x)) for x in d) <= 0.0005 * price
 
 
+# errore tipico del prezzo live corretto, in punti: a meno di 2 volte tanto dal livello non si sa se la rottura c'è
+LIVE_ERR = {"GER40": 6.0, "US30": 6.0, "US500": 1.2}
+
+
+def too_close(pair, row) -> bool:
+    """Chiusura vista dal vivo a pochi punti dal massimo o minimo della notte: decide la candela vera (5-10 minuti).
+    Prova del 28/12/2026 (2018-22 / 2023-24): R +50/+59 contro +39/+52 aprendo subito, aperture false da 217 a 4."""
+    hour = pd.Timestamp(row.name).tz_convert(london.TZ).hour
+    if pair not in LIVE_ERR or not london.RANGE_END <= hour < london.TRADE_END:
+        return False
+    return any(pd.notna(row.get(k)) and abs(float(row["close"]) - float(row[k])) < 2 * LIVE_ERR[pair]
+               for k in ("range_hi", "range_lo"))
+
+
 class Bot:
     def __init__(self):
         self.now = now_utc()
@@ -159,6 +173,7 @@ class Bot:
         self._prep_try = {}
         self._raw_seen = {}
         self.archive, self._arch_next = None, 0.0     # ristudio delle operazioni aperte (solo Fusione)
+        self._wait_real = {}   # ora di ogni indice da decidere solo con la candela vera (vedi too_close)
         self._live_built = {}  # ultima ora di ogni strumento costruita col prezzo live
         self.hour_px = {}      # massimo/minimo/ultimo prezzo live visto in ogni ora, per strumento
         self.void_holiday_trades()
@@ -924,6 +939,12 @@ class Bot:
             if profile.FUSION and pair in nunzio.PAIRS_NZ:     # Fusione: sulle valute il metodo di Nunzio
                 mode, mod, params = "nunzio", nunzio, {**nunzio.PARAMS, "pair": pair}
             built = mod.build(h1, params)
+            if mode == "prova" and self._live_built.get(pair) == iso(last_bar) and too_close(pair, built.iloc[-1]):
+                self._wait_real[pair] = self._live_built.pop(pair)
+                self.state["last_bar"][pair] = iso(last_bar - pd.Timedelta(hours=1))     # da rifare appena arriva
+                self._live_bars = [x for x in self._live_bars if x != label(pair)]
+                self.log(f"{label(pair)}: prezzo a pochi punti dal livello, aspetto il dato ufficiale prima di decidere")
+                continue
             cands = []
             row = built.iloc[-1]
             if row["signal"] != 0:
@@ -973,6 +994,8 @@ class Bot:
         expected = now.floor("h") - pd.Timedelta(hours=1)          # apertura dell'ultima candela già chiusa
         if h1.index[-1] != expected - pd.Timedelta(hours=1) or now - now.floor("h") > pd.Timedelta(minutes=LIVE_BAR_MINUTES):
             return h1                                              # candela già arrivata, o buco più lungo: niente
+        if self._wait_real.get(pair) == iso(expected):
+            return h1                                              # troppo vicino al livello: aspetto la candela vera
         lp = self.state["last_prices"].get(pair) or {}
         if not lp.get("live") or not lp.get("price") or not lp.get("time"):
             return h1
