@@ -4,7 +4,7 @@
  "margin_used": 52.87,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-28T16:25:48Z",
+ "last_run": "2026-12-28T16:26:20Z",
  "open_positions": [
   {
    "id": "GER40-20261228T0900",
@@ -20,8 +20,8 @@
    "pip_value_eur": 0.04,
    "margin_eur": 52.87,
    "opened_at": "2026-12-28T09:00:11Z",
-   "last_check": "2026-12-28T16:15:06Z",
-   "last_tick": 1798475148.149695,
+   "last_check": "2026-12-28T16:15:12Z",
+   "last_tick": 1798475180.291938,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
@@ -52,17 +52,17 @@
     26384.4387,
     308.8713
    ],
-   "rs_t": 1798475058.024141,
+   "rs_t": 1798475180.29399,
    "tp_cap": 29039.449,
-   "rs_n": 210,
+   "rs_n": 211,
    "chase": 0,
    "rs_tp": 0,
    "rs": {
-    "t": "2026-12-28T16:24:18Z",
+    "t": "2026-12-28T16:26:20Z",
     "text": "conviene lasciarla correre, stop e take profit restano quelli normali",
     "gain": 0.03,
     "moved": false,
-    "n": 210
+    "n": 211
    }
   }
  ],
@@ -124,7 +124,7 @@
   },
   "GER40": {
    "price": 26440.049,
-   "time": "2026-12-28T16:25:48Z",
+   "time": "2026-12-28T16:26:20Z",
    "live": true
   }
  },
@@ -776,7 +776,7 @@
    ],
    "2026-12-28T16:00:00Z": [
     26480.6,
-    "2026-12-28T16:25:48Z"
+    "2026-12-28T16:26:20Z"
    ]
   },
   "US30": {
@@ -1842,10 +1842,6 @@
   ],
   "GER40": [
    [
-    29974461,
-    26426.6
-   ],
-   [
     29974462,
     26427.1
    ],
@@ -2339,6 +2335,10 @@
    ],
    [
     29974585,
+    26480.6
+   ],
+   [
+    29974586,
     26480.6
    ]
   ]
