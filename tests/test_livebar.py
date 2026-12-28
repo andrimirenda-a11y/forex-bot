@@ -23,7 +23,7 @@ def run(now, lp, h1, diffs=(40, 41, 39, 40, 42)):
     f = Fake()
     f.now = pd.Timestamp(now).to_pydatetime()
     f.state = {"last_prices": {"GER40": lp}, "live_diff": {"GER40": diffs}}
-    f._live_built = {}
+    f._live_built, f._wait_real = {}, {}
     return M.Bot.with_live_bar(f, "GER40", h1)
 
 
