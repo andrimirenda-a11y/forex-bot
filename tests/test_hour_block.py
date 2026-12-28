@@ -113,9 +113,9 @@ def test_scarto_tra_prezzo_live_e_candela_vera(monkeypatch):
     assert b.quote("US30")[0] == 50100.0
     b.state["open_positions"] = []
     assert b.quote("US30")[0] == 50070.0
-    # scarto che salta di qua e di là: niente correzione
+    # scarto che salta di qua e di là: resta l'ultimo buono
     b.state["live_diff"]["US30"] = [50, -20, 40]
-    assert b.quote("US30")[0] == 50150.0
+    assert b.quote("US30")[0] == 50070.0
     # prezzo fermo da più di 10 minuti: non è vivo
     feed["US30"] = (50150.0, t + pd.Timedelta(minutes=11))
     assert b.quote("US30") is None
