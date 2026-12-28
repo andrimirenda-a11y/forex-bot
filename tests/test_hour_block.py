@@ -85,6 +85,7 @@ def test_candela_live_con_massimi_e_minimi_visti(monkeypatch):
     b.now = T0.to_pydatetime()
     b.state["last_prices"]["US30"] = {"price": 100.3, "time": "2026-12-22T13:00:04Z", "live": True}
     b._live_bars = []
+    b.state["live_diff"] = {"US30": [40, 41, 39]}
     bar = b.with_live_bar("US30", h1).iloc[-1]
     assert (bar["high"], bar["low"], bar["close"]) == (104.0, 97.0, 100.3)
 
