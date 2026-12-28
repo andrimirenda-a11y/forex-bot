@@ -1,10 +1,10 @@
 {
  "balance": 298.49,
- "equity": 301.07,
+ "equity": 301.19,
  "margin_used": 52.87,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-28T16:16:25Z",
+ "last_run": "2026-12-28T16:16:57Z",
  "open_positions": [
   {
    "id": "GER40-20261228T0900",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.04,
    "margin_eur": 52.87,
    "opened_at": "2026-12-28T09:00:11Z",
-   "last_check": "2026-12-28T16:15:06Z",
-   "last_tick": 1798474585.607822,
+   "last_check": "2026-12-28T16:15:11Z",
+   "last_tick": 1798474613.381695,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 26458.549,
-   "unrealized_eur": 2.58,
-   "unrealized_pips": 64.5,
+   "last_price": 26461.549,
+   "unrealized_eur": 2.7,
+   "unrealized_pips": 67.5,
    "lots_initial": 0.04,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -52,17 +52,17 @@
     26384.4387,
     308.8713
    ],
-   "rs_t": 1798474494.808769,
+   "rs_t": 1798474613.383476,
    "tp_cap": 29039.449,
-   "rs_n": 208,
+   "rs_n": 209,
    "chase": 0,
    "rs_tp": 0,
    "rs": {
-    "t": "2026-12-28T16:14:54Z",
+    "t": "2026-12-28T16:16:53Z",
     "text": "conviene lasciarla correre, stop e take profit restano quelli normali",
-    "gain": 0.03,
+    "gain": 0.0,
     "moved": false,
-    "n": 208
+    "n": 209
    }
   }
  ],
@@ -123,8 +123,8 @@
    "live": true
   },
   "GER40": {
-   "price": 26458.549,
-   "time": "2026-12-28T16:16:25Z",
+   "price": 26461.549,
+   "time": "2026-12-28T16:16:53Z",
    "live": true
   }
  },
@@ -151,7 +151,7 @@
  "last_error_notice": "2026-12-23T08:20:16Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 1 operazione aperta (DAX): in questo momento +2,58 €.",
+ "status_line": "Ha 1 operazione aperta (DAX): in questo momento +2,70 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -775,8 +775,8 @@
     "2026-12-27T22:49:52Z"
    ],
    "2026-12-28T16:00:00Z": [
-    26499.1,
-    "2026-12-28T16:16:25Z"
+    26502.1,
+    "2026-12-28T16:16:53Z"
    ]
   },
   "US30": {
@@ -2339,7 +2339,7 @@
    ],
    [
     29974576,
-    26499.1
+    26502.1
    ]
   ]
  },
