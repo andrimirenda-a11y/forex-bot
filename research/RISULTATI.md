@@ -29,5 +29,8 @@ il bot usava i pochi prezzi di festa; USD/CHF chiusa a -10 pip senza toccare lo 
 non c'è nessun Natale): non provata. Annullate le operazioni nate o chiuse con i prezzi di festa prima della correzione del 27/12
 (studio AUD/USD -1,00R nel bot base, USD/CHF -0,53R nella Fusione): tolte da storico ed esame, saldo rimesso, tenute in state.annullate_festa.
 
+28/12/2026, DAX aperto solo nella Fusione: rottura falsa. Due ore sballate del 24/12 avevano azzerato la correzione tra prezzo live e
+storico (circa 40 punti). Ora mediana delle ultime 7 ore senza le ore strane, e se non è chiaro resta l'ultimo valore buono.
+
 Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
 dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
