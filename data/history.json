@@ -402,5 +402,31 @@
   "r_multiple": 1.55,
   "score": 50,
   "strategy": "nunzio"
+ },
+ {
+  "id": "GER40-20261228T0900",
+  "pair": "GER40",
+  "side": "BUY",
+  "entry": 26393.299,
+  "exit": 26484.299,
+  "sl_initial": 26260.204,
+  "tp": 29039.449,
+  "lots": 0.04,
+  "opened_at": "2026-12-28T09:00:11Z",
+  "closed_at": "2026-12-28T20:00:00Z",
+  "result": "TEMPO",
+  "pnl_eur": 3.64,
+  "pnl_pips": 91.0,
+  "r_multiple": 0.68,
+  "score": 50,
+  "ctx": {
+   "pair": "GER40",
+   "weekday": 0,
+   "hour": 9,
+   "width": 0.331,
+   "strength": 2.254
+  },
+  "strategy": "prova",
+  "rs_n": 307
  }
 ]
