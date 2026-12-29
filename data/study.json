@@ -1,5 +1,49 @@
 {
- "open_positions": [],
+ "open_positions": [
+  {
+   "id": "USDCAD-20261229T0800",
+   "pair": "USDCAD",
+   "side": "BUY",
+   "entry": 1.4374,
+   "signal_price": 1.43732,
+   "sl": 1.43406,
+   "tp": 1.50252,
+   "sl_initial": 1.43406,
+   "lots": 0.0338,
+   "risk_eur": 7.19,
+   "pip_value_eur": 0.2205,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-29T08:00:04Z",
+   "last_check": "2026-12-29T08:00:02Z",
+   "last_tick": 1798531212.101,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 1.43747,
+   "unrealized_eur": -0.02,
+   "unrealized_pips": -0.1,
+   "lots_initial": 0.0338,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "USDCAD",
+    "weekday": 1,
+    "hour": 8,
+    "width": 0.434,
+    "strength": 0.118
+   },
+   "exit_at": "2026-12-29T20:00:00Z",
+   "best_price": 1.43747,
+   "pip_value_now": 0.2206,
+   "exit_cost": 0.18
+  }
+ ],
  "closed": [
   {
    "id": "XAGUSD-20261214T0800",
