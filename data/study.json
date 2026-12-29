@@ -1,49 +1,6 @@
 {
  "open_positions": [
   {
-   "id": "EURUSD-20261229T0800",
-   "pair": "EURUSD",
-   "side": "SELL",
-   "entry": 1.066265,
-   "signal_price": 1.066315,
-   "sl": 1.06784,
-   "tp": 1.035815,
-   "sl_initial": 1.06784,
-   "lots": 0.0711,
-   "risk_eur": 10.17,
-   "pip_value_eur": 0.6668,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-29T08:00:07Z",
-   "last_check": "2026-12-29T08:30:01Z",
-   "last_tick": 1798533375.012,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 1.06755,
-   "unrealized_eur": -8.89,
-   "unrealized_pips": -13.4,
-   "lots_initial": 0.0711,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "EURUSD",
-    "weekday": 1,
-    "hour": 8,
-    "width": 0.203,
-    "strength": 1.468
-   },
-   "exit_at": "2026-12-29T20:00:00Z",
-   "best_price": 1.06618,
-   "pip_value_now": 0.666,
-   "exit_cost": 0.33
-  },
-  {
    "id": "USDCAD-20261229T0800",
    "pair": "USDCAD",
    "side": "BUY",
@@ -57,15 +14,15 @@
    "pip_value_eur": 0.2132,
    "margin_eur": 0.0,
    "opened_at": "2026-12-29T08:00:07Z",
-   "last_check": "2026-12-29T08:30:01Z",
-   "last_tick": 1798533375.375,
+   "last_check": "2026-12-29T08:30:05Z",
+   "last_tick": 1798533462.921,
    "score": 50,
    "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 1.4366,
-   "unrealized_eur": -1.71,
-   "unrealized_pips": -8.0,
+   "last_price": 1.43637,
+   "unrealized_eur": -2.2,
+   "unrealized_pips": -10.3,
    "lots_initial": 0.0327,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -1244,7 +1201,32 @@
     "strength": 1.078
    },
    "studio": true
+  },
+  {
+   "id": "EURUSD-20261229T0800",
+   "pair": "EURUSD",
+   "side": "SELL",
+   "entry": 1.066265,
+   "exit": 1.06791,
+   "sl_initial": 1.06784,
+   "tp": 1.035815,
+   "lots": 0.0711,
+   "opened_at": "2026-12-29T08:00:07Z",
+   "closed_at": "2026-12-29T08:36:47Z",
+   "result": "SL",
+   "pnl_eur": -10.96,
+   "pnl_pips": -16.5,
+   "r_multiple": -1.04,
+   "score": 50,
+   "ctx": {
+    "pair": "EURUSD",
+    "weekday": 1,
+    "hour": 8,
+    "width": 0.203,
+    "strength": 1.468
+   },
+   "studio": true
   }
  ],
- "balance": 50.89
+ "balance": 39.93
 }
