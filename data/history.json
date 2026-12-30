@@ -482,5 +482,33 @@
   "r_multiple": -1.05,
   "score": 50,
   "strategy": "nunzio"
+ },
+ {
+  "id": "GER40-20261230T0803",
+  "pair": "GER40",
+  "side": "BUY",
+  "entry": 26572.755,
+  "exit": 26540.255,
+  "sl_initial": 26475.855,
+  "tp": 28410.879,
+  "lots": 0.07,
+  "opened_at": "2026-12-30T08:03:28Z",
+  "closed_at": "2026-12-30T12:15:38Z",
+  "result": "SL",
+  "pnl_eur": -2.28,
+  "pnl_pips": -32.5,
+  "r_multiple": -0.34,
+  "score": 50,
+  "ctx": {
+   "pair": "GER40",
+   "weekday": 2,
+   "hour": 8,
+   "width": 0.239,
+   "strength": 2.142
+  },
+  "strategy": "prova",
+  "rs_n": 121,
+  "rs_moved": true,
+  "diario": "🔎 <b>Cosa è andato storto</b>: lo stop è arrivato dopo 4.2 ore. Lo segno: se succede spesso, cambio le regole."
  }
 ]
