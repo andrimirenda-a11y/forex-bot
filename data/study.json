@@ -1,92 +1,5 @@
 {
- "open_positions": [
-  {
-   "id": "XAGUSD-20261230T1200",
-   "pair": "XAGUSD",
-   "side": "SELL",
-   "entry": 40.76205,
-   "signal_price": 40.77705,
-   "sl": 41.692,
-   "tp": 22.47805,
-   "sl_initial": 41.692,
-   "lots": 0.0016,
-   "risk_eur": 7.08,
-   "pip_value_eur": 0.0774,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-30T12:00:06Z",
-   "last_check": "2026-12-30T19:45:02Z",
-   "last_tick": 1798660761.975,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 40.40555,
-   "unrealized_eur": 2.58,
-   "unrealized_pips": 34.2,
-   "lots_initial": 0.0016,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "XAGUSD",
-    "weekday": 2,
-    "hour": 12,
-    "width": 0.423,
-    "strength": 1.172
-   },
-   "exit_at": "2026-12-30T20:00:00Z",
-   "best_price": 40.26805,
-   "pip_value_now": 0.0755,
-   "exit_cost": 0.11
-  },
-  {
-   "id": "XAUUSD-20261230T1300",
-   "pair": "XAUUSD",
-   "side": "SELL",
-   "entry": 3527.89,
-   "signal_price": 3528.065,
-   "sl": 3572.595,
-   "tp": 2637.465,
-   "sl_initial": 3572.595,
-   "lots": 0.0016,
-   "risk_eur": 6.91,
-   "pip_value_eur": 0.0155,
-   "margin_eur": 0.0,
-   "opened_at": "2026-12-30T13:00:07Z",
-   "last_check": "2026-12-30T19:45:02Z",
-   "last_tick": 1798660762.718,
-   "score": 50,
-   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
-   "be_moved": false,
-   "breakeven_r": 0,
-   "last_price": 3521.17,
-   "unrealized_eur": 0.99,
-   "unrealized_pips": 65.4,
-   "lots_initial": 0.0016,
-   "realized_eur": 0.0,
-   "realized_r": 0.0,
-   "trail": [
-    1.5,
-    1.0
-   ],
-   "studio": true,
-   "ctx": {
-    "pair": "XAUUSD",
-    "weekday": 2,
-    "hour": 13,
-    "width": 0.486,
-    "strength": 1.549
-   },
-   "exit_at": "2026-12-30T20:00:00Z",
-   "best_price": 3514.035,
-   "pip_value_now": 0.0151,
-   "exit_cost": 0.03
-  }
- ],
+ "open_positions": [],
  "closed": [
   {
    "id": "XAGUSD-20261214T0800",
@@ -707,7 +620,57 @@
     "strength": 0.888
    },
    "studio": true
+  },
+  {
+   "id": "XAGUSD-20261230T1200",
+   "pair": "XAGUSD",
+   "side": "SELL",
+   "entry": 40.76205,
+   "exit": 40.41455,
+   "sl_initial": 41.692,
+   "tp": 22.47805,
+   "lots": 0.0016,
+   "opened_at": "2026-12-30T12:00:06Z",
+   "closed_at": "2026-12-30T20:00:00Z",
+   "result": "TEMPO",
+   "pnl_eur": 2.62,
+   "pnl_pips": 34.7,
+   "r_multiple": 0.37,
+   "score": 50,
+   "ctx": {
+    "pair": "XAGUSD",
+    "weekday": 2,
+    "hour": 12,
+    "width": 0.423,
+    "strength": 1.172
+   },
+   "studio": true
+  },
+  {
+   "id": "XAUUSD-20261230T1300",
+   "pair": "XAUUSD",
+   "side": "SELL",
+   "entry": 3527.89,
+   "exit": 3521.37,
+   "sl_initial": 3572.595,
+   "tp": 2637.465,
+   "lots": 0.0016,
+   "opened_at": "2026-12-30T13:00:07Z",
+   "closed_at": "2026-12-30T20:00:00Z",
+   "result": "TEMPO",
+   "pnl_eur": 0.98,
+   "pnl_pips": 65.2,
+   "r_multiple": 0.15,
+   "score": 50,
+   "ctx": {
+    "pair": "XAUUSD",
+    "weekday": 2,
+    "hour": 13,
+    "width": 0.486,
+    "strength": 1.549
+   },
+   "studio": true
   }
  ],
- "balance": -1.31
+ "balance": 2.29
 }
