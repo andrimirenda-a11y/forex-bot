@@ -4,7 +4,7 @@
  "margin_used": 40.73,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-30T22:02:00Z",
+ "last_run": "2026-12-30T22:02:56Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261230T1700",
@@ -20,7 +20,7 @@
    "pip_value_eur": 0.1887,
    "margin_eur": 40.73,
    "opened_at": "2026-12-30T17:00:05Z",
-   "last_check": "2026-12-30T22:00:24Z",
+   "last_check": "2026-12-30T22:00:08Z",
    "last_tick": 1798668000.087,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.",
@@ -95,18 +95,18 @@
    "live": true
   },
   "US500": {
-   "price": 7328.809,
-   "time": "2026-12-30T22:01:11Z",
+   "price": 7329.009,
+   "time": "2026-12-30T22:02:20Z",
    "live": true
   },
   "US30": {
    "price": 49952.003,
-   "time": "2026-12-30T22:01:11Z",
+   "time": "2026-12-30T22:02:20Z",
    "live": true
   },
   "GER40": {
-   "price": 26530.155,
-   "time": "2026-12-30T20:45:00Z"
+   "price": 26532.255,
+   "time": "2026-12-30T21:00:00Z"
   }
  },
  "paused_pairs": {},
@@ -891,7 +891,7 @@
    ],
    "2026-12-30T22:00:00Z": [
     49982.9,
-    "2026-12-30T22:01:11Z"
+    "2026-12-30T22:02:20Z"
    ]
   },
   "US500": {
@@ -904,8 +904,8 @@
     "2026-12-30T21:59:29Z"
    ],
    "2026-12-30T22:00:00Z": [
-    7326.45,
-    "2026-12-30T22:01:11Z"
+    7326.65,
+    "2026-12-30T22:02:20Z"
    ]
   },
   "XAUUSD": {
@@ -958,10 +958,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29977649,
-    7304.35
-   ],
    [
     29977650,
     7303.55
@@ -1457,13 +1453,13 @@
    [
     29977801,
     7326.45
+   ],
+   [
+    29977802,
+    7326.65
    ]
   ],
   "US30": [
-   [
-    29977649,
-    49918.0
-   ],
    [
     29977650,
     49911.0
@@ -1958,6 +1954,10 @@
    ],
    [
     29977801,
+    49982.9
+   ],
+   [
+    29977802,
     49982.9
    ]
   ],
@@ -2466,11 +2466,11 @@
  },
  "rates": {
   "USD": 1.05983,
-  "JPY": 172.091,
-  "CAD": 1.52847,
-  "CHF": 0.92078,
-  "AUD": 1.63779,
-  "GBP": 0.83446
+  "JPY": 172.113,
+  "CAD": 1.52818,
+  "CHF": 0.92008,
+  "AUD": 1.63688,
+  "GBP": 0.83415
  },
  "warn_tg_times": {},
  "warn_times": {
