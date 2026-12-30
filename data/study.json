@@ -1,5 +1,92 @@
 {
- "open_positions": [],
+ "open_positions": [
+  {
+   "id": "AUDUSD-20261230T0800",
+   "pair": "AUDUSD",
+   "side": "SELL",
+   "entry": 0.64833,
+   "signal_price": 0.648395,
+   "sl": 0.65057,
+   "tp": 0.604895,
+   "sl_initial": 0.65057,
+   "lots": 0.0414,
+   "risk_eur": 8.47,
+   "pip_value_eur": 0.3896,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-30T08:00:04Z",
+   "last_check": "2026-12-30T08:00:03Z",
+   "last_tick": 1798617622.225,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 0.6484,
+   "unrealized_eur": -0.53,
+   "unrealized_pips": -1.4,
+   "lots_initial": 0.0414,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "AUDUSD",
+    "weekday": 2,
+    "hour": 8,
+    "width": 0.347,
+    "strength": 0.52
+   },
+   "exit_at": "2026-12-30T20:00:00Z",
+   "best_price": 0.64838,
+   "pip_value_now": 0.3896,
+   "exit_cost": 0.25
+  },
+  {
+   "id": "USDCAD-20261230T0800",
+   "pair": "USDCAD",
+   "side": "BUY",
+   "entry": 1.44258,
+   "signal_price": 1.4425,
+   "sl": 1.44064,
+   "tp": 1.4797,
+   "sl_initial": 1.44064,
+   "lots": 0.0837,
+   "risk_eur": 10.17,
+   "pip_value_eur": 0.5467,
+   "margin_eur": 0.0,
+   "opened_at": "2026-12-30T08:00:05Z",
+   "last_check": "2026-12-30T08:00:03Z",
+   "last_tick": 1798617621.375,
+   "score": 50,
+   "reason": "su 8 anni di dati la rottura di Londra su questo strumento non rende: la seguo solo sulla carta",
+   "be_moved": false,
+   "breakeven_r": 0,
+   "last_price": 1.44252,
+   "unrealized_eur": -0.77,
+   "unrealized_pips": -1.4,
+   "lots_initial": 0.0837,
+   "realized_eur": 0.0,
+   "realized_r": 0.0,
+   "trail": [
+    1.5,
+    1.0
+   ],
+   "studio": true,
+   "ctx": {
+    "pair": "USDCAD",
+    "weekday": 2,
+    "hour": 8,
+    "width": 0.24,
+    "strength": 0.888
+   },
+   "exit_at": "2026-12-30T20:00:00Z",
+   "best_price": 1.44252,
+   "pip_value_now": 0.5465,
+   "exit_cost": 0.44
+  }
+ ],
  "closed": [
   {
    "id": "US30-20261125T0800",
