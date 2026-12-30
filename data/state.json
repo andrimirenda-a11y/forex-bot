@@ -1,10 +1,10 @@
 {
  "balance": 293.83,
- "equity": 298.89,
+ "equity": 298.93,
  "margin_used": 133.74,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-30T09:53:30Z",
+ "last_run": "2026-12-30T09:54:03Z",
  "open_positions": [
   {
    "id": "AUDUSD-20261230T0700",
@@ -20,15 +20,15 @@
    "pip_value_eur": 0.1883,
    "margin_eur": 40.74,
    "opened_at": "2026-12-30T07:00:05Z",
-   "last_check": "2026-12-30T09:45:02Z",
-   "last_tick": 1798624410.175,
+   "last_check": "2026-12-30T09:45:07Z",
+   "last_tick": 1798624443.711,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sotto il minimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 0.648155,
-   "unrealized_eur": 1.24,
-   "unrealized_pips": 6.5,
+   "last_price": 0.64817,
+   "unrealized_eur": 1.21,
+   "unrealized_pips": 6.4,
    "lots_initial": 0.02,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -61,15 +61,15 @@
    "pip_value_eur": 0.07,
    "margin_eur": 93.0,
    "opened_at": "2026-12-30T08:03:28Z",
-   "last_check": "2026-12-30T09:45:02Z",
-   "last_tick": 1798624410.086708,
+   "last_check": "2026-12-30T09:45:07Z",
+   "last_tick": 1798624443.176902,
    "score": 50,
    "reason": "All'apertura di Londra il prezzo è uscito sopra il massimo della notte e il trend dei giorni scorsi è in salita. Stop dall'altro lato del range notturno; quando va in guadagno lo stop la segue, e in serata si chiude da sola.",
    "be_moved": false,
    "breakeven_r": 0,
-   "last_price": 26628.005,
-   "unrealized_eur": 3.82,
-   "unrealized_pips": 54.5,
+   "last_price": 26629.005,
+   "unrealized_eur": 3.89,
+   "unrealized_pips": 55.5,
    "lots_initial": 0.07,
    "realized_eur": 0.0,
    "realized_r": 0.0,
@@ -93,17 +93,17 @@
     26513.9159,
     248.011
    ],
-   "rs_t": 1798624295.448136,
+   "rs_t": 1798624417.917789,
    "tp_cap": 28410.879,
-   "rs_n": 53,
+   "rs_n": 54,
    "chase": 0,
    "rs_tp": 0,
    "rs": {
-    "t": "2026-12-30T09:51:35Z",
+    "t": "2026-12-30T09:53:37Z",
     "text": "conviene lasciarla correre, stop e take profit restano quelli normali",
-    "gain": 0.02,
+    "gain": 0.08,
     "moved": false,
-    "n": 53
+    "n": 54
    },
    "rs_moved": true,
    "chase_px": 26592.505,
@@ -139,13 +139,13 @@
    "live": true
   },
   "AUDUSD": {
-   "price": 0.648155,
-   "time": "2026-12-30T09:53:30Z",
+   "price": 0.64817,
+   "time": "2026-12-30T09:54:03Z",
    "live": true
   },
   "USDCAD": {
-   "price": 1.443525,
-   "time": "2026-12-30T09:53:27Z",
+   "price": 1.443545,
+   "time": "2026-12-30T09:54:00Z",
    "live": true
   },
   "XAUUSD": {
@@ -164,13 +164,13 @@
    "live": true
   },
   "US30": {
-   "price": 50469.163,
-   "time": "2026-12-30T09:53:30Z",
+   "price": 50469.563,
+   "time": "2026-12-30T09:54:03Z",
    "live": true
   },
   "GER40": {
-   "price": 26628.005,
-   "time": "2026-12-30T09:53:30Z",
+   "price": 26629.005,
+   "time": "2026-12-30T09:54:03Z",
    "live": true
   }
  },
@@ -197,7 +197,7 @@
  "last_error_notice": "2026-12-23T08:20:16Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
  "fail_since": {},
- "status_line": "Ha 2 operazioni aperte (AUD/USD, DAX): in questo momento +5,06 €.",
+ "status_line": "Ha 2 operazioni aperte (AUD/USD, DAX): in questo momento +5,10 €.",
  "fiducia": {
   "EURUSD": {
    "mult": 1.5,
@@ -883,8 +883,8 @@
     "2026-12-25T22:00:00Z"
    ],
    "2026-12-30T09:00:00Z": [
-    0.648155,
-    "2026-12-30T09:53:30Z"
+    0.6481699999999999,
+    "2026-12-30T09:54:03Z"
    ]
   },
   "EURGBP": {
@@ -923,8 +923,8 @@
     "2026-12-29T22:45:47Z"
    ],
    "2026-12-30T09:00:00Z": [
-    26668.7,
-    "2026-12-30T09:53:30Z"
+    26669.7,
+    "2026-12-30T09:54:03Z"
    ]
   },
   "US30": {
@@ -933,8 +933,8 @@
     "2026-12-29T22:45:47Z"
    ],
    "2026-12-30T09:00:00Z": [
-    50503.2,
-    "2026-12-30T09:53:30Z"
+    50503.6,
+    "2026-12-30T09:54:03Z"
    ]
   },
   "US500": {
@@ -973,8 +973,8 @@
     "2026-12-25T22:00:00Z"
    ],
    "2026-12-30T09:00:00Z": [
-    1.4435250000000002,
-    "2026-12-30T09:53:27Z"
+    1.4435449999999999,
+    "2026-12-30T09:54:00Z"
    ]
   }
  },
@@ -1488,10 +1488,6 @@
   ],
   "US30": [
    [
-    29976939,
-    50501.6
-   ],
-   [
     29976940,
     50500.8
    ],
@@ -1985,14 +1981,14 @@
    ],
    [
     29977073,
-    50503.2
+    50503.6
+   ],
+   [
+    29977074,
+    50503.6
    ]
   ],
   "GER40": [
-   [
-    29976948,
-    26603.2
-   ],
    [
     29976949,
     26607.6
@@ -2487,7 +2483,11 @@
    ],
    [
     29977073,
-    26668.7
+    26669.7
+   ],
+   [
+    29977074,
+    26669.7
    ]
   ]
  },
