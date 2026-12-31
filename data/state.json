@@ -4,7 +4,7 @@
  "margin_used": 63.03,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2026-12-31T22:09:58Z",
+ "last_run": "2026-12-31T22:18:51Z",
  "open_positions": [
   {
    "id": "USDJPY-20261231T1400",
@@ -97,18 +97,17 @@
    "live": true
   },
   "US500": {
-   "price": 7252.745,
-   "time": "2026-12-31T22:09:55Z",
+   "price": 7252.445,
+   "time": "2026-12-31T22:18:50Z",
    "live": true
   },
   "US30": {
-   "price": 49420.039,
-   "time": "2026-12-31T22:09:55Z",
-   "live": true
+   "price": 49451.263,
+   "time": "2026-12-31T21:00:00Z"
   },
   "GER40": {
-   "price": 26405.366,
-   "time": "2026-12-31T20:45:00Z"
+   "price": 26381.566,
+   "time": "2026-12-31T21:00:00Z"
   }
  },
  "paused_pairs": {},
@@ -125,15 +124,26 @@
   "XAUUSD": "2026-12-31T21:00:00Z",
   "XAGUSD": "2026-12-31T21:00:00Z",
   "US500": "2026-12-31T21:00:00Z",
-  "US30": "2026-12-31T20:00:00Z",
-  "GER40": "2026-12-31T20:00:00Z"
+  "US30": "2026-12-31T21:00:00Z",
+  "GER40": "2026-12-31T21:00:00Z"
  },
  "tg_offset": 0,
  "tg_chat_id": 794818610,
  "last_weekly_report": "2026-12-27T17:00:10Z",
  "last_error_notice": "2026-12-23T08:20:16Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {},
+ "fail_since": {
+  "m15-EURUSD": "2026-12-31T22:10:57Z",
+  "m15-GBPUSD": "2026-12-31T22:10:57Z",
+  "m15-EURGBP": "2026-12-31T22:10:57Z",
+  "m15-USDJPY": "2026-12-31T22:10:57Z",
+  "m15-USDCHF": "2026-12-31T22:10:57Z",
+  "m15-AUDUSD": "2026-12-31T22:10:57Z",
+  "m15-USDCAD": "2026-12-31T22:10:57Z",
+  "m15-XAUUSD": "2026-12-31T22:10:57Z",
+  "m15-XAGUSD": "2026-12-31T22:10:57Z",
+  "m15-US500": "2026-12-31T22:10:57Z"
+ },
  "status_line": "Ha 1 operazione aperta (USD/JPY): in questo momento +3,08 €.",
  "fiducia": {
   "EURUSD": {
@@ -275,13 +285,13 @@
    "kind": "no"
   },
   "US30": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 10:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): sul conto non entro, la seguo solo sulla carta ↩️. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
    "kind": "no"
   },
   "GER40": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 10:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): sul conto non entro (e sulla carta non l'ho seguita: prezzo già scappato o un'altra operazione già aperta qui). Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
    "kind": "no"
   }
  },
@@ -665,7 +675,6 @@
    0.00955
   ],
   "US30": [
-   31.425,
    28.837,
    32.685,
    24.661,
@@ -704,7 +713,8 @@
    -14.727,
    24.861,
    8.685,
-   3.249
+   3.249,
+   -11.863
   ],
   "GER40": [
    39.884,
@@ -880,20 +890,12 @@
    "2026-12-30T22:00:00Z": [
     26565.6,
     "2026-12-30T22:59:14Z"
-   ],
-   "2026-12-31T21:00:00Z": [
-    26565.6,
-    "2026-12-31T21:54:59Z"
    ]
   },
   "US30": {
    "2026-12-30T22:00:00Z": [
     49982.9,
     "2026-12-30T22:59:14Z"
-   ],
-   "2026-12-31T21:00:00Z": [
-    49440.9,
-    "2026-12-31T21:59:12Z"
    ],
    "2026-12-31T22:00:00Z": [
     49436.9,
@@ -910,8 +912,8 @@
     "2026-12-31T21:59:12Z"
    ],
    "2026-12-31T22:00:00Z": [
-    7250.45,
-    "2026-12-31T22:09:55Z"
+    7250.15,
+    "2026-12-31T22:18:50Z"
    ]
   },
   "XAUUSD": {
@@ -964,10 +966,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29979112,
-    7245.85
-   ],
    [
     29979113,
     7247.75
@@ -1463,6 +1461,10 @@
    [
     29979249,
     7250.45
+   ],
+   [
+    29979258,
+    7250.15
    ]
   ],
   "US30": [
@@ -2471,10 +2473,10 @@
   ]
  },
  "rates": {
-  "USD": 1.05398,
+  "USD": 1.05378,
   "JPY": 171.754,
-  "CAD": 1.52422,
-  "CHF": 0.92164,
+  "CAD": 1.52497,
+  "CHF": 0.92179,
   "AUD": 1.62765,
   "GBP": 0.83188
  },
