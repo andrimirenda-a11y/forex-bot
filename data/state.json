@@ -4,62 +4,62 @@
  "margin_used": 0,
  "start_balance": 300.0,
  "created": "2026-11-21T21:11:16Z",
- "last_run": "2026-12-31T21:59:05Z",
+ "last_run": "2026-12-31T22:00:10Z",
  "open_positions": [],
  "last_prices": {
   "EURUSD": {
    "price": 1.05398,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "GBPUSD": {
    "price": 1.266715,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "EURGBP": {
    "price": 0.83207,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "USDJPY": {
    "price": 162.984,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "USDCHF": {
    "price": 0.874505,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "AUDUSD": {
    "price": 0.647545,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "USDCAD": {
    "price": 1.446565,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "US500": {
-   "price": 7251.6135,
-   "time": "2026-12-31T21:59:05Z",
+   "price": 7251.1135,
+   "time": "2026-12-31T22:00:05Z",
    "live": true
   },
   "US30": {
-   "price": 49432.127,
-   "time": "2026-12-31T21:59:05Z",
+   "price": 49428.127,
+   "time": "2026-12-31T22:00:05Z",
    "live": true
   },
   "XAUUSD": {
    "price": 3575.71,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "XAGUSD": {
    "price": 42.27055,
-   "time": "2026-12-31T21:55:00Z",
+   "time": "2026-12-31T22:00:00Z",
    "live": true
   },
   "GER40": {
@@ -71,17 +71,17 @@
  "trading_halted_until": null,
  "halt_reason": null,
  "last_bar": {
-  "EURUSD": "2026-12-31T20:00:00Z",
-  "GBPUSD": "2026-12-31T20:00:00Z",
-  "EURGBP": "2026-12-31T20:00:00Z",
-  "USDJPY": "2026-12-31T20:00:00Z",
-  "USDCHF": "2026-12-31T20:00:00Z",
-  "AUDUSD": "2026-12-31T20:00:00Z",
-  "USDCAD": "2026-12-31T20:00:00Z",
-  "XAUUSD": "2026-12-31T20:00:00Z",
-  "XAGUSD": "2026-12-31T20:00:00Z",
-  "US500": "2026-12-31T20:00:00Z",
-  "US30": "2026-12-31T20:00:00Z",
+  "EURUSD": "2026-12-31T21:00:00Z",
+  "GBPUSD": "2026-12-31T21:00:00Z",
+  "EURGBP": "2026-12-31T21:00:00Z",
+  "USDJPY": "2026-12-31T21:00:00Z",
+  "USDCHF": "2026-12-31T21:00:00Z",
+  "AUDUSD": "2026-12-31T21:00:00Z",
+  "USDCAD": "2026-12-31T21:00:00Z",
+  "XAUUSD": "2026-12-31T21:00:00Z",
+  "XAGUSD": "2026-12-31T21:00:00Z",
+  "US500": "2026-12-31T21:00:00Z",
+  "US30": "2026-12-31T21:00:00Z",
   "GER40": "2026-12-31T20:00:00Z"
  },
  "tg_offset": 615229880,
@@ -89,8 +89,8 @@
  "last_weekly_report": "2026-12-27T17:00:09Z",
  "last_error_notice": "2026-12-27T22:30:14Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "status_line": "Sta provando la strategia «Breakout di Londra (in prova)» con soldi finti su EUR/USD, GBP/USD, EUR/GBP, USD/JPY, USD/CHF, AUD/USD, USD/CAD, Oro, Argento, S&P 500, Dow Jones, DAX. Cerca occasioni ogni mattina tra le 9 e le 14 italiane (mercato di Londra); sugli indici anche le rotture di livelli giornalieri, la mattina e il pomeriggio fino alle 17.",
- "market_open": true,
+ "status_line": "Mercato chiuso per festa: riprende da solo quando riapre.",
+ "market_open": false,
  "warn_times": {
   "rate-USD": "2026-11-30T19:00:26Z",
   "rate-GBP": "2026-11-30T21:00:08Z",
@@ -217,58 +217,58 @@
    "kind": "no"
   },
   "EURUSD": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 09:00 il prezzo è uscito sotto il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
-   "kind": "study"
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
+   "kind": "no"
   },
   "GBPUSD": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 09:00 il prezzo è uscito sotto il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
-   "kind": "study"
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
+   "kind": "no"
   },
   "EURGBP": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 10:00 il prezzo è uscito sotto il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
-   "kind": "study"
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
+   "kind": "no"
   },
   "USDJPY": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 10:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
-   "kind": "study"
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
+   "kind": "no"
   },
   "USDCHF": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 09:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
-   "kind": "study"
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
+   "kind": "no"
   },
   "AUDUSD": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Notte troppo agitata (range 0.64692–0.64967, più largo di metà del movimento di un giorno normale): oggi non entro, su 8 anni questi giorni perdevano.",
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
    "kind": "no"
   },
   "USDCAD": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 10:00 il prezzo è uscito sopra il range nel verso del trend: segnale valido, seguito sulla carta (strumento solo di studio).",
-   "kind": "study"
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
+   "kind": "no"
   },
   "XAUUSD": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Notte troppo agitata (range 3508.80–3579.30, più largo di metà del movimento di un giorno normale): oggi non entro, su 8 anni questi giorni perdevano.",
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
    "kind": "no"
   },
   "XAGUSD": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Notte troppo agitata (range 40.113–42.303, più largo di metà del movimento di un giorno normale): oggi non entro, su 8 anni questi giorni perdevano.",
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
    "kind": "no"
   },
   "US500": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 09:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): sul conto non entro, la seguo solo sulla carta ↩️. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
    "kind": "no"
   },
   "US30": {
-   "t": "2026-12-31T21:00:00Z",
-   "text": "Alle 10:00 il prezzo è uscito sotto il range, ma CONTRO il trend (in salita): sul conto non entro, la seguo solo sulla carta ↩️. Per oggi ho finito con gli indici: la prossima occasione è domani mattina (decido dalle 9).",
+   "t": "2026-12-31T22:00:00Z",
+   "text": "Mercato chiuso per festa: oggi non apro nulla, riprendo quando riapre.",
    "kind": "no"
   }
  },
@@ -787,6 +787,10 @@
    "2026-12-31T21:00:00Z": [
     1.266715,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    1.266715,
+    "2026-12-31T22:00:00Z"
    ]
   },
   "USDJPY": {
@@ -797,12 +801,20 @@
    "2026-12-31T21:00:00Z": [
     162.98399999999998,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    162.98399999999998,
+    "2026-12-31T22:00:00Z"
    ]
   },
   "USDCHF": {
    "2026-12-31T21:00:00Z": [
     0.874505,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    0.874505,
+    "2026-12-31T22:00:00Z"
    ]
   },
   "EURUSD": {
@@ -813,6 +825,10 @@
    "2026-12-31T21:00:00Z": [
     1.0539800000000001,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    1.0539800000000001,
+    "2026-12-31T22:00:00Z"
    ]
   },
   "EURGBP": {
@@ -823,6 +839,10 @@
    "2026-12-31T21:00:00Z": [
     0.8320700000000001,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    0.8320700000000001,
+    "2026-12-31T22:00:00Z"
    ]
   },
   "AUDUSD": {
@@ -833,6 +853,10 @@
    "2026-12-31T21:00:00Z": [
     0.647545,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    0.647545,
+    "2026-12-31T22:00:00Z"
    ]
   },
   "US30": {
@@ -843,6 +867,10 @@
    "2026-12-31T21:00:00Z": [
     49440.9,
     "2026-12-31T21:59:05Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    49436.9,
+    "2026-12-31T22:00:05Z"
    ]
   },
   "GER40": {
@@ -863,12 +891,20 @@
    "2026-12-31T21:00:00Z": [
     7249.45,
     "2026-12-31T21:59:05Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    7248.95,
+    "2026-12-31T22:00:05Z"
    ]
   },
   "XAUUSD": {
    "2026-12-31T21:00:00Z": [
     3575.71,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    3575.71,
+    "2026-12-31T22:00:00Z"
    ]
   },
   "USDCAD": {
@@ -879,6 +915,10 @@
    "2026-12-31T21:00:00Z": [
     1.446565,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    1.446565,
+    "2026-12-31T22:00:00Z"
    ]
   },
   "XAGUSD": {
@@ -889,6 +929,10 @@
    "2026-12-31T21:00:00Z": [
     42.27055,
     "2026-12-31T21:55:00Z"
+   ],
+   "2026-12-31T22:00:00Z": [
+    42.27055,
+    "2026-12-31T22:00:00Z"
    ]
   }
  },
