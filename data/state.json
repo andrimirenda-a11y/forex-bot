@@ -4,7 +4,7 @@
  "margin_used": 63.03,
  "start_balance": 300.0,
  "created": "2026-12-10T10:54:29Z",
- "last_run": "2027-01-01T21:55:58Z",
+ "last_run": "2027-01-01T21:57:26Z",
  "open_positions": [
   {
    "id": "USDJPY-20261231T1400",
@@ -20,7 +20,7 @@
    "pip_value_eur": 0.1162,
    "margin_eur": 63.03,
    "opened_at": "2026-12-31T14:00:11Z",
-   "last_check": "2027-01-01T21:45:00Z",
+   "last_check": "2027-01-01T21:45:05Z",
    "last_tick": 1798754100.391,
    "score": 50,
    "reason": "Metodo di Nunzio: la candela oraria ha chiuso sopra il massimo delle 20 ore prima e la media a 4 ore va nella stessa direzione. Stop a 2 volte il movimento medio orario, stop a scatti (+15 pip → +5, +30 pip → +15, poi sale ogni 15 pip) e nessun tetto al guadagno. Nessuna chiusura a orario.",
@@ -98,7 +98,7 @@
   },
   "US500": {
    "price": 7230.645,
-   "time": "2027-01-01T21:55:57Z",
+   "time": "2027-01-01T21:57:08Z",
    "live": true
   },
   "US30": {
@@ -132,14 +132,7 @@
  "last_weekly_report": "2026-12-27T17:00:10Z",
  "last_error_notice": "2027-01-01T01:16:45Z",
  "last_calibration_seen": "2026-11-21T21:07:44Z",
- "fail_since": {
-  "m15-AUDUSD": "2027-01-01T21:50:57Z",
-  "m15-USDCAD": "2027-01-01T21:50:57Z",
-  "m15-XAUUSD": "2027-01-01T21:50:57Z",
-  "m15-XAGUSD": "2027-01-01T21:50:57Z",
-  "m15-US500": "2027-01-01T21:50:57Z",
-  "m15-US30": "2027-01-01T21:50:57Z"
- },
+ "fail_since": {},
  "status_line": "Ha 1 operazione aperta (USD/JPY): in questo momento +3,08 €.",
  "fiducia": {
   "EURUSD": {
@@ -921,7 +914,7 @@
    ],
    "2027-01-01T21:00:00Z": [
     7228.35,
-    "2027-01-01T21:55:57Z"
+    "2027-01-01T21:57:08Z"
    ]
   },
   "XAUUSD": {
@@ -974,10 +967,6 @@
  },
  "min_px": {
   "US500": [
-   [
-    29980157,
-    7255.75
-   ],
    [
     29980167,
     7257.35
@@ -1472,6 +1461,10 @@
    ],
    [
     29980675,
+    7228.35
+   ],
+   [
+    29980677,
     7228.35
    ]
   ],
