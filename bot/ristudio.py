@@ -2,7 +2,8 @@
 simili e guarda come sarebbero finite con 15 combinazioni di stop e take profit. Se una batte la regola normale di almeno
 0,20R in media, sposta stop (solo in avanti) e take profit; altrimenti lascia la regola normale.
 
-Voluto da Drew il 23/12/2026, SOLO nella Fusione (conto finto); il bot base resta con la regola normale per confronto.
+Voluto da Dre il 23/12/2026 nella Fusione, su tutti gli indici; dal 31/12/2026, sempre su sua richiesta, anche nel bot base ma
+solo sul DAX (S&P 500 e Dow Jones del base restano con la regola normale, per confronto).
 Nei test (1.737 operazioni, minuto per minuto) rende MENO della regola normale: 2018-22 +61R contro +79R, 2023-24 +45R
 contro +63R; vince però qualche volta in più. Tocca circa 1 operazione su 4. Archivio: research/ristudio_build.py.
 """
@@ -18,6 +19,11 @@ WEIGHTS = np.array([1.5, 1.5, 1, 1, 1, 1, 1, 1])
 NEIGHBOURS = 300
 MIN_GAIN = 0.20
 EVERY_S = 118
+
+
+def pairs(fusion: bool) -> tuple:
+    """Strumenti su cui il bot ristudia stop e take profit."""
+    return ("US500", "US30", "GER40") if fusion else ("GER40",)
 
 
 def features(now, best, left_h, m15, m60, vol, ma, ratr):
