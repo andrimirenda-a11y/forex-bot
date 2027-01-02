@@ -47,5 +47,8 @@ nelle prove). Restano sulla carta con le stesse regole (study.json, strategy "nu
 28/12/2026 sera: Drew le rivuole sul conto della Fusione ("fusione e' importante perche' entrambe le cose"). ON_ACCOUNT = True, rischio a meta'
 come prima. Non riproporre di toglierle prima di 30 operazioni chiuse.
 
+31/12/2026: ristudio anche nel bot base, solo sul DAX, voluto da Dre (dal vivo 2 volte su 2 la Fusione ha fatto meglio sul DAX: +5,52 contro
++4,48 EUR e -2,28 contro -4,17 EUR; nelle prove resta sotto la regola normale). S&P 500 e Dow Jones del base restano normali.
+
 Regola valute (fissata il 17/12/2026, non cambiarla): contare le rotture di Londra sulla carta sulle 7 valute dal 25/11/2026, doppioni
 dei due bot una volta sola; con almeno 60 operazioni e media >= +0,15R si propongono sul conto della Fusione a rischio 0,5%.
