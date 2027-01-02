@@ -1,4 +1,4 @@
-"""23/12/2026: ristudio ogni 2 minuti di stop e take profit sugli indici (solo Fusione)."""
+"""23/12/2026: ristudio ogni 2 minuti di stop e take profit sugli indici (base: solo DAX)."""
 import numpy as np
 import pandas as pd
 
@@ -82,12 +82,9 @@ def test_take_profit_spostato_non_scatta_su_candele_di_prima():
     assert broker.manage(st, {"GER40": df2}, {"USD": 1.07}, (T + pd.Timedelta(minutes=31)).to_pydatetime())[0]["result"] == "TP"
 
 
-def test_solo_fusione_e_solo_indici(monkeypatch):
+def test_niente_ristudio_sui_livelli(monkeypatch):
     b, p, d = setup(monkeypatch)
     b.archive.ans = (0.9, 0.1, 0.0)
-    monkeypatch.setattr(main.profile, "FUSION", False)
-    b.restudy(); assert "rs" not in p
-    monkeypatch.setattr(main.profile, "FUSION", True)
     p["strategy"] = "livelli"
     b.restudy(); assert "rs" not in p
 
@@ -100,3 +97,19 @@ def test_esiti_e_storia():
     assert ristudio.minute_moves([[i, 1.0] for i in range(50)], 50) is None
     a, h, v = ristudio.minute_moves([[i, float(i)] for i in range(121)], 120)
     assert (a, h, v) == (105.0, 60.0, 1.0)
+
+
+def test_bot_base_solo_sul_dax(monkeypatch):
+    """31/12/2026, chiesto da Dre: nel bot base il ristudio vale sul DAX, non su S&P 500 e Dow Jones."""
+    b, p, d = setup(monkeypatch)
+    monkeypatch.setattr(main.profile, "FUSION", False)
+    b.archive.ans = (0.30, 0.5, 0.0)
+    b.restudy()
+    assert p["rs_n"] == 1 and p["sl"] == 26000.0 and p["rs_moved"]
+    b, p, d = setup(monkeypatch)
+    monkeypatch.setattr(main.profile, "FUSION", False)
+    p["pair"] = "US30"
+    b.state["last_prices"]["US30"], b.state["min_px"]["US30"] = b.state["last_prices"]["GER40"], b.state["min_px"]["GER40"]
+    b.restudy()
+    assert not p.get("rs_n") and p["sl"] == p["sl_initial"]
+    assert set(ristudio.pairs(True)) == set(main.london.LIVE_PAIRS)
