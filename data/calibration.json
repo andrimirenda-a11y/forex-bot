@@ -1,7 +1,7 @@
 {
- "generated": "2026-11-21T21:07:44Z",
- "data_from": "2024-11-21T22:00:00Z",
- "data_to": "2026-11-20T21:00:00Z",
+ "generated": "2027-01-02T14:35:44Z",
+ "data_from": "2025-01-02T15:00:00Z",
+ "data_to": "2026-12-31T21:00:00Z",
  "pairs": {
   "EURUSD": {
    "enabled": false,
@@ -14,33 +14,33 @@
     "rsi_reset": 45,
     "sl_atr_min": 1.0,
     "sl_atr_max": 3.0,
-    "rr": 2.0,
+    "rr": 1.5,
     "breakeven_r": 1.0,
-    "score_min": 60,
+    "score_min": 55,
     "session_start": 7,
     "session_end": 19
    },
    "in_sample": {
-    "trades": 31,
-    "win_rate": 25.8,
-    "profit_factor": 0.89,
-    "net_r": -1.99,
-    "expectancy_r": -0.064,
-    "max_dd_r": 8.77,
-    "avg_win_r": 1.96,
-    "avg_loss_r": -0.77
+    "trades": 37,
+    "win_rate": 32.4,
+    "profit_factor": 0.77,
+    "net_r": -5.31,
+    "expectancy_r": -0.144,
+    "max_dd_r": 8.43,
+    "avg_win_r": 1.46,
+    "avg_loss_r": -0.91
    },
    "out_sample": {
-    "trades": 9,
-    "win_rate": 33.3,
-    "profit_factor": 1.36,
-    "net_r": 1.56,
-    "expectancy_r": 0.174,
-    "max_dd_r": 2.22,
-    "avg_win_r": 1.95,
-    "avg_loss_r": -0.72
+    "trades": 11,
+    "win_rate": 54.5,
+    "profit_factor": 2.73,
+    "net_r": 5.56,
+    "expectancy_r": 0.505,
+    "max_dd_r": 1.06,
+    "avg_win_r": 1.46,
+    "avg_loss_r": -0.64
    },
-   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,89)."
+   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,77)."
   },
   "GBPUSD": {
    "enabled": false,
@@ -60,26 +60,26 @@
     "session_end": 19
    },
    "in_sample": {
-    "trades": 20,
-    "win_rate": 25.0,
-    "profit_factor": 0.73,
-    "net_r": -3.65,
-    "expectancy_r": -0.183,
+    "trades": 19,
+    "win_rate": 26.3,
+    "profit_factor": 0.86,
+    "net_r": -1.64,
+    "expectancy_r": -0.086,
     "max_dd_r": 6.34,
     "avg_win_r": 1.96,
-    "avg_loss_r": -0.9
+    "avg_loss_r": -0.82
    },
    "out_sample": {
-    "trades": 7,
-    "win_rate": 42.9,
-    "profit_factor": 1.82,
-    "net_r": 2.62,
-    "expectancy_r": 0.375,
+    "trades": 11,
+    "win_rate": 36.4,
+    "profit_factor": 2.35,
+    "net_r": 4.48,
+    "expectancy_r": 0.407,
     "max_dd_r": 1.11,
-    "avg_win_r": 1.94,
-    "avg_loss_r": -0.8
+    "avg_win_r": 1.95,
+    "avg_loss_r": -0.47
    },
-   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,73)."
+   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,86)."
   },
   "EURGBP": {
    "enabled": false,
@@ -92,7 +92,7 @@
     "rsi_reset": 45,
     "sl_atr_min": 1.0,
     "sl_atr_max": 3.0,
-    "rr": 2.5,
+    "rr": 1.5,
     "breakeven_r": 1.0,
     "score_min": 70,
     "session_start": 7,
@@ -100,25 +100,25 @@
    },
    "in_sample": {
     "trades": 15,
-    "win_rate": 20.0,
-    "profit_factor": 0.8,
-    "net_r": -1.86,
-    "expectancy_r": -0.124,
-    "max_dd_r": 3.33,
-    "avg_win_r": 2.41,
-    "avg_loss_r": -0.76
+    "win_rate": 33.3,
+    "profit_factor": 0.94,
+    "net_r": -0.46,
+    "expectancy_r": -0.031,
+    "max_dd_r": 2.24,
+    "avg_win_r": 1.4,
+    "avg_loss_r": -0.75
    },
    "out_sample": {
-    "trades": 8,
-    "win_rate": 50.0,
-    "profit_factor": 6.71,
-    "net_r": 8.07,
-    "expectancy_r": 1.009,
-    "max_dd_r": 1.21,
-    "avg_win_r": 2.37,
-    "avg_loss_r": -0.35
+    "trades": 10,
+    "win_rate": 60.0,
+    "profit_factor": 3.42,
+    "net_r": 5.87,
+    "expectancy_r": 0.587,
+    "max_dd_r": 1.22,
+    "avg_win_r": 1.38,
+    "avg_loss_r": -0.61
    },
-   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,80)."
+   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,94)."
   },
   "USDJPY": {
    "enabled": false,
@@ -138,26 +138,26 @@
     "session_end": 19
    },
    "in_sample": {
-    "trades": 25,
-    "win_rate": 20.0,
-    "profit_factor": 0.62,
-    "net_r": -7.63,
-    "expectancy_r": -0.305,
-    "max_dd_r": 7.76,
+    "trades": 24,
+    "win_rate": 20.8,
+    "profit_factor": 0.65,
+    "net_r": -6.64,
+    "expectancy_r": -0.277,
+    "max_dd_r": 8.8,
     "avg_win_r": 2.48,
     "avg_loss_r": -1.0
    },
    "out_sample": {
-    "trades": 11,
-    "win_rate": 18.2,
-    "profit_factor": 1.12,
-    "net_r": 0.53,
-    "expectancy_r": 0.049,
+    "trades": 13,
+    "win_rate": 23.1,
+    "profit_factor": 1.51,
+    "net_r": 2.25,
+    "expectancy_r": 0.173,
     "max_dd_r": 3.21,
-    "avg_win_r": 2.45,
-    "avg_loss_r": -0.49
+    "avg_win_r": 2.22,
+    "avg_loss_r": -0.44
    },
-   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,62)."
+   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,65)."
   },
   "USDCHF": {
    "enabled": false,
@@ -177,26 +177,26 @@
     "session_end": 19
    },
    "in_sample": {
-    "trades": 20,
-    "win_rate": 40.0,
-    "profit_factor": 1.34,
-    "net_r": 3.71,
-    "expectancy_r": 0.185,
+    "trades": 24,
+    "win_rate": 37.5,
+    "profit_factor": 1.26,
+    "net_r": 3.39,
+    "expectancy_r": 0.141,
     "max_dd_r": 4.26,
-    "avg_win_r": 1.81,
-    "avg_loss_r": -0.9
+    "avg_win_r": 1.82,
+    "avg_loss_r": -0.87
    },
    "out_sample": {
-    "trades": 11,
-    "win_rate": 9.1,
-    "profit_factor": 0.22,
-    "net_r": -6.85,
-    "expectancy_r": -0.623,
-    "max_dd_r": 8.78,
-    "avg_win_r": 1.93,
-    "avg_loss_r": -0.88
+    "trades": 8,
+    "win_rate": 12.5,
+    "profit_factor": 0.3,
+    "net_r": -4.59,
+    "expectancy_r": -0.574,
+    "max_dd_r": 6.53,
+    "avg_win_r": 1.94,
+    "avg_loss_r": -0.93
    },
-   "note": "Disattivata: fuori campione perde (PF 0,22, -6,85 R)."
+   "note": "Disattivata: fuori campione perde (PF 0,30, -4,59 R)."
   },
   "AUDUSD": {
    "enabled": false,
@@ -219,21 +219,21 @@
     "trades": 17,
     "win_rate": 35.3,
     "profit_factor": 0.81,
-    "net_r": -2.05,
-    "expectancy_r": -0.12,
+    "net_r": -2.01,
+    "expectancy_r": -0.118,
     "max_dd_r": 5.8,
     "avg_win_r": 1.44,
     "avg_loss_r": -0.97
    },
    "out_sample": {
-    "trades": 5,
-    "win_rate": 60.0,
-    "profit_factor": 1.92,
-    "net_r": 2.06,
-    "expectancy_r": 0.411,
-    "max_dd_r": 2.24,
+    "trades": 7,
+    "win_rate": 42.9,
+    "profit_factor": 0.99,
+    "net_r": -0.05,
+    "expectancy_r": -0.008,
+    "max_dd_r": 2.92,
     "avg_win_r": 1.43,
-    "avg_loss_r": -1.12
+    "avg_loss_r": -1.09
    },
    "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,81)."
   },
@@ -248,33 +248,33 @@
     "rsi_reset": 45,
     "sl_atr_min": 1.0,
     "sl_atr_max": 3.0,
-    "rr": 1.5,
+    "rr": 3.0,
     "breakeven_r": 1.0,
-    "score_min": 55,
+    "score_min": 70,
     "session_start": 7,
     "session_end": 19
    },
    "in_sample": {
-    "trades": 22,
-    "win_rate": 27.3,
-    "profit_factor": 0.62,
-    "net_r": -5.41,
-    "expectancy_r": -0.246,
-    "max_dd_r": 7.08,
-    "avg_win_r": 1.46,
-    "avg_loss_r": -0.88
+    "trades": 15,
+    "win_rate": 20.0,
+    "profit_factor": 1.11,
+    "net_r": 0.88,
+    "expectancy_r": 0.059,
+    "max_dd_r": 6.76,
+    "avg_win_r": 2.93,
+    "avg_loss_r": -0.66
    },
    "out_sample": {
-    "trades": 14,
-    "win_rate": 35.7,
-    "profit_factor": 0.93,
-    "net_r": -0.54,
-    "expectancy_r": -0.038,
-    "max_dd_r": 3.33,
-    "avg_win_r": 1.43,
-    "avg_loss_r": -0.86
+    "trades": 6,
+    "win_rate": 16.7,
+    "profit_factor": 0.68,
+    "net_r": -1.4,
+    "expectancy_r": -0.234,
+    "max_dd_r": 2.21,
+    "avg_win_r": 2.95,
+    "avg_loss_r": -0.87
    },
-   "note": "Disattivata: nessuna combinazione di parametri guadagna nel periodo di prova (migliore PF 0,62)."
+   "note": "Disattivata: nel periodo di prova il vantaggio è troppo piccolo (PF 1,11, serve almeno 1,20)."
   }
  }
 }
