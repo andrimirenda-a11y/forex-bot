@@ -172,7 +172,7 @@ class Bot:
         self.h1_ready = {}     # storico orario già pronto per il prossimo scoccare dell'ora (vedi prepare)
         self._prep_try = {}
         self._raw_seen = {}
-        self.archive, self._arch_next = None, 0.0     # ristudio delle operazioni aperte (solo Fusione)
+        self.archive, self._arch_next = None, 0.0     # ristudio delle operazioni aperte (vedi ristudio.pairs)
         self._wait_real = {}   # ora di ogni indice da decidere solo con la candela vera (vedi too_close)
         self._live_built = {}  # ultima ora di ogni strumento costruita col prezzo live
         self.hour_px = {}      # massimo/minimo/ultimo prezzo live visto in ogni ora, per strumento
@@ -506,7 +506,7 @@ class Bot:
                 self._raw_seen[pair] = (raw, t)
             elif t - old[1] > pd.Timedelta(minutes=10):
                 return None
-        if pair in data.ALT_LIVE and profile.FUSION:     # un prezzo al minuto, ultime 2 ore: serve al ristudio
+        if pair in ristudio.pairs(profile.FUSION):     # un prezzo al minuto, ultime 2 ore: serve al ristudio
             M, k = self.state.setdefault("min_px", {}).setdefault(pair, []), int(t.timestamp() // 60)
             if M and M[-1][0] == k:
                 M[-1][1] = raw
@@ -619,10 +619,10 @@ class Bot:
         return pos
 
     def restudy(self):
-        """Ristudio ogni 2 minuti delle operazioni aperte sugli indici (vedi bot/ristudio.py). Solo Fusione."""
-        ops = [p for p in self.state["open_positions"] if p["pair"] in london.LIVE_PAIRS and p.get("strategy", "prova") == "prova"
+        """Ristudio ogni 2 minuti delle operazioni aperte sugli indici (vedi bot/ristudio.py)."""
+        ops = [p for p in self.state["open_positions"] if p["pair"] in ristudio.pairs(profile.FUSION) and p.get("strategy", "prova") == "prova"
                and p.get("trail") and not p.get("targets")]
-        if not profile.FUSION or not ops:
+        if not ops:
             return
         if self.archive is None:
             if time.time() < self._arch_next:
